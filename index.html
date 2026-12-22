@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#EAF0FA">
 <script>/* hk13：開場動畫一打開就先蓋住畫面，不等整個網頁載完 */
 try{var d=document.documentElement;if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone||/[?&]splash=1/.test(location.search)){d.classList.add("show-splash");var seen=false;try{seen=sessionStorage.getItem("hokkaidoSplashSeen")==="1";sessionStorage.setItem("hokkaidoSplashSeen","1");}catch(e){}if(!seen||/[?&]splash=1/.test(location.search)){d.classList.add("splash-now");var v=["travel","map","wakeup"][Math.floor(Math.random()*3)];d.setAttribute("data-splash",v);var l=document.createElement("link");l.rel="preload";l.as="image";l.href="images/"+({travel:"splash-bird-suitcase",map:"splash-bird-gondola",wakeup:"splash-bird-berries"})[v]+".webp";document.head.appendChild(l);}}}catch(e){}</script>
@@ -32,7 +32,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&family=Caveat:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/ChenYuluoyan-Thin-sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=hk33">
+<link rel="stylesheet" href="style.css?v=hk34">
 <link rel="stylesheet" href="splash.css?v=hk21">
 <link rel="stylesheet" href="snowbird/snowbird-widget.css?v=hk17">
 </head>
@@ -69,17 +69,18 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 </div>
 
 <aside id="desktopWorkbench" class="desktop-workbench" aria-label="桌機預覽與編輯工具">
-  <div class="workbench-title">桌機手機預覽</div>
-  <div class="workbench-sub">畫面與手機使用時保持相同寬度與操作邏輯。</div>
+  <div class="workbench-title">桌機預覽／編輯</div>
+  <div class="workbench-sub">「手機」看家人手機上的樣子；「桌機寬版」用整個螢幕編輯，景點卡排成兩欄、時間表放旁邊。</div>
   <div class="workbench-label">顯示模式</div>
   <div class="workbench-segment">
     <button type="button" data-ui-mode="edit" onclick="setUiMode('edit')">✎ 編輯</button>
     <button type="button" data-ui-mode="travel" onclick="setUiMode('travel')">旅行</button>
   </div>
-  <div class="workbench-label">預覽寬度</div>
-  <div class="workbench-segment preview-size-segment">
-    <button type="button" data-preview-width="390" onclick="setPreviewWidth(390)">390</button>
-    <button type="button" data-preview-width="430" onclick="setPreviewWidth(430)">430</button>
+  <div class="workbench-label">版面</div>
+  <div class="workbench-segment preview-size-segment three">
+    <button type="button" data-preview-width="390" onclick="setPreviewWidth(390)">手機 390</button>
+    <button type="button" data-preview-width="430" onclick="setPreviewWidth(430)">手機 430</button>
+    <button type="button" data-preview-width="wide" onclick="setPreviewWidth('wide')">🖥 桌機寬版</button>
   </div>
   <label class="desktop-search-label" for="globalSearchDesktop">搜尋全部行程</label>
   <div class="global-search-input-wrap">
@@ -357,7 +358,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <script src="config.js?v=hk12"></script>
 <script src="snowbird/snowbird-content.js?v=hk9"></script>
 <script src="snowbird/snowbird-widget.js?v=hk17"></script>
-<script src="app.js?v=hk33"></script>
+<script src="app.js?v=hk34"></script>
 
 
 
