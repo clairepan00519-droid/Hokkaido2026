@@ -3125,7 +3125,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk36-2026-12-22';
+const APP_VERSION='hk37-2026-12-22';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3617,6 +3617,7 @@ function openToolsSheet(){
   const install=isStandalone()?'<p class="sheet-note">✅ 已用 App 模式開啟。</p>':(deferredInstall?'<button type="button" class="sheet-btn primary" data-act="install">📲 安裝到主畫面</button>':(ios?'<p class="sheet-note">iPhone／iPad：用 <b>Safari</b> 開啟 → 點下方「分享」→「加入主畫面」。</p>':'<p class="sheet-note">用 Chrome 開啟 → 右上角選單 →「安裝應用程式」或「加到主畫面」。</p>'));
   const wrap=document.createElement('div');wrap.id='toolsSheet';wrap.className='sheet-wrap';
   wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="工具與設定"><div class="sheet-grab"></div><div class="sheet-head"><b>⚙️ 工具與設定</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
+    <section><h4>🐦 雪雀小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprises">查看／編輯小知識、笑話、提醒</button></div></section>
     <section><h4>💬 家庭留言板</h4><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p><div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
@@ -3641,7 +3642,8 @@ function openToolsSheet(){
     surprise:()=>{closeToolsSheet();if(window.snowbird){window.snowbird.resume&&0;window.snowbird.open();}},
     force:()=>{closeToolsSheet();forceRefreshApp();},
     syspad:()=>cycleSysPad(),
-    board:()=>{closeToolsSheet();openBoard();}
+    board:()=>{closeToolsSheet();openBoard();},
+    surprises:()=>{closeToolsSheet();openSurpriseAdmin();}
   };
   wrap.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>acts[b.dataset.act]&&acts[b.dataset.act]());
   renderDeviceStatus();updateOfflineRow();
@@ -3839,9 +3841,49 @@ const SURPRISE_LABEL={tip:'小知識',joke:'笑話',photo:'旅程照片'};
 function closeSurprise(){document.getElementById('surpriseCard')?.remove();}
 /* (v54 已改寫) */
 /* 內容庫管理（指南頁，只在編輯模式出現） */
+/* hk37：小驚喜管理改成全螢幕頁（⚙️ 與指南頁都能打開），可依類型、日子、關鍵字篩選 */
+let saFilter={type:'all',day:'all',q:''};
 function renderSurpriseAdmin(){
-  const wrap=document.getElementById('surpriseAdminWrap');if(!wrap)return;
-  wrap.innerHTML=`<div class="sa-list">${surprisesData.map(x=>`<div class="sa-row"><span class="sa-tag ${x.type}">${SURPRISE_LABEL[x.type]||x.type}</span>${surpriseDaysText(x)?`<span class="sa-days">${escHtml(surpriseDaysText(x))}</span>`:''}<div class="sa-text">${x.img?`<img src="${escAttr(x.img)}" alt="">`:''}<span>${escHtml(x.text||'（照片）')}</span></div><div class="sa-btns"><button type="button" onclick="editSurprise('${x.id}')">修改</button><button type="button" class="del" onclick="deleteSurprise('${x.id}')">刪除</button></div></div>`).join('')||'<div class="empty compact">還沒有內容。</div>'}</div><div class="tc-add-row"><button type="button" onclick="addSurprise()">＋ 新增小驚喜</button><button type="button" onclick="showSurprise()">預覽一則</button><button type="button" onclick="restoreSurprises()">還原預設內容</button></div>`;
+  const wrap=document.getElementById('surpriseAdminWrap');
+  if(wrap){const c=t=>surprisesData.filter(x=>x.type===t).length;
+    wrap.innerHTML=`<div class="sa-summary">共 <b>${surprisesData.length}</b> 則：小知識 ${c('tip')}・笑話 ${c('joke')}・溫柔提醒 ${c('care')}・旅程照片 ${c('photo')}</div><div class="tc-add-row"><button type="button" class="sa-open" onclick="openSurpriseAdmin()">📝 打開小驚喜管理</button><button type="button" onclick="addSurprise()">＋ 新增</button><button type="button" onclick="showSurprise()">預覽一則</button></div>`;}
+  renderSurpriseSheet();
+}
+function openSurpriseAdmin(){
+  closeSurpriseAdmin();closeToolsSheet&&closeToolsSheet();
+  const w=document.createElement('div');w.id='surpriseSheet';w.className='board-page sa-page';
+  const dayOpts=days.map((d,i)=>`<option value="${i}">${d.date}（${d.weekday}）${escHtml(String(d.region||d.title||'').slice(0,10))}</option>`).join('');
+  w.innerHTML=`<div class="bd-top"><button type="button" class="bd-back" onclick="closeSurpriseAdmin()" aria-label="關閉">‹ 返回</button><b>🐦 雪雀小驚喜</b><span class="bd-sync sa-count"></span></div>
+  <div class="bd-scroll">
+    <div class="sa-tools"><input type="search" id="saQ" placeholder="搜尋文字，例如：支笏湖、湯咖哩" value="${escAttr(saFilter.q)}">
+      <select id="saDay"><option value="all">全部日子</option><option value="any">只看「每天都可能出現」</option>${dayOpts}</select></div>
+    <div class="bd-filter sa-types">${[['all','全部'],['tip','小知識'],['joke','笑話'],['care','溫柔提醒'],['photo','照片']].map(([k,l])=>`<button type="button" data-t="${k}">${l} <em></em></button>`).join('')}</div>
+    <div class="tc-add-row sa-actions"><button type="button" onclick="addSurprise()">＋ 新增小驚喜</button><button type="button" onclick="previewSurpriseFor()">預覽一則</button><button type="button" onclick="restoreSurprises()">還原預設內容</button></div>
+    <div class="sa-list"></div>
+  </div>`;
+  document.body.appendChild(w);document.body.classList.add('board-open');
+  w.querySelector('#saDay').value=saFilter.day;
+  w.querySelector('#saQ').oninput=e=>{saFilter.q=e.target.value.trim();renderSurpriseSheet();};
+  w.querySelector('#saDay').onchange=e=>{saFilter.day=e.target.value;renderSurpriseSheet();};
+  w.querySelectorAll('.sa-types button').forEach(b=>b.onclick=()=>{saFilter.type=b.dataset.t;renderSurpriseSheet();});
+  renderSurpriseSheet();
+}
+function closeSurpriseAdmin(){const w=document.getElementById('surpriseSheet');if(w){w.remove();if(!document.getElementById('boardPage'))document.body.classList.remove('board-open');}}
+function renderSurpriseSheet(){
+  const w=document.getElementById('surpriseSheet');if(!w)return;
+  const dayOk=x=>saFilter.day==='all'?true:saFilter.day==='any'?!(Array.isArray(x.days)&&x.days.length):(Array.isArray(x.days)&&x.days.includes(Number(saFilter.day)));
+  const qOk=x=>!saFilter.q||String(x.text||'').toLowerCase().includes(saFilter.q.toLowerCase());
+  const base=surprisesData.filter(x=>dayOk(x)&&qOk(x));
+  w.querySelectorAll('.sa-types button').forEach(b=>{b.classList.toggle('on',b.dataset.t===saFilter.type);b.querySelector('em').textContent=b.dataset.t==='all'?base.length:base.filter(x=>x.type===b.dataset.t).length;});
+  const list=saFilter.type==='all'?base:base.filter(x=>x.type===saFilter.type);
+  w.querySelector('.sa-count').textContent=`共 ${surprisesData.length} 則`;
+  w.querySelector('.sa-list').innerHTML=list.map(x=>`<div class="sa-row"><div class="sa-main"><div class="sa-tags"><span class="sa-tag ${x.type}">${SURPRISE_LABEL[x.type]||x.type}</span>${surpriseDaysText(x)?`<span class="sa-days">📅 ${escHtml(surpriseDaysText(x))}</span>`:'<span class="sa-days any">每天</span>'}</div><div class="sa-text">${x.img?`<img src="${escAttr(x.img)}" alt="">`:''}<span>${escHtml(x.text||'（照片）')}</span></div></div><div class="sa-btns"><button type="button" onclick="editSurprise('${x.id}')">修改</button><button type="button" class="del" onclick="deleteSurprise('${x.id}')">刪除</button></div></div>`).join('')||'<div class="empty compact">沒有符合的內容。</div>';
+}
+/* 預覽：如果有選某一天，就預覽「那天」會出現的 */
+function previewSurpriseFor(){
+  const d=saFilter.day;
+  if(d!=='all'&&d!=='any'){const prev=activeDay;try{activeDay=Number(d);showSurprise();}finally{activeDay=prev;}}
+  else showSurprise();
 }
 /* (v54 已改寫) */
 async function saveSurpriseFromForm(target,v,isNew){
