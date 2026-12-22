@@ -3001,3 +3001,19 @@ body.large-text .surprise-card p{font-size:18px!important;line-height:1.7;}body.
 .sa-page .sa-btns button{min-height:36px;padding:0 12px;border:0;border-radius:999px;background:#EEF3FB;color:var(--blue);font:inherit;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;}
 .sa-page .sa-btns button.del{background:#fde4df;color:#c1502f;}
 body.board-open .surprise-card{z-index:10070;}
+/* ===== hk38：全站檢查後的優化 ===== */
+/* 標題換行平均分配，避免最後一行只剩一兩個字（例如「園）」單獨一行）；段落避免孤字 */
+:is(h1,h2,h3,h4,.region,.tl-text b,.tl-plan-tab b,.rt-route,.stay-quick-copy strong,.bd-meta b,.gall-body strong,.fc-place,.snow-banner b,.sb-text b){text-wrap:balance;}
+:is(p,li,small,.short-desc,.full-desc,.tl-text small,.sb-text span,.rule-item div,.td-text,.bd-text,.sa-text span){text-wrap:pretty;}
+/* 觸控螢幕：編輯用的小按鈕至少 34px 高，手指比較好點（桌機滑鼠維持原樣） */
+@media (pointer:coarse){
+  .spot-edit-actions button,.move-day-btn,.block-order-actions button,.field-edit-actions button,.field-add-btn,.mb-edit{min-height:34px!important;padding-top:6px!important;padding-bottom:6px!important;}
+  .block-order-actions button{min-width:40px!important;}
+  .rule-item .del{min-width:36px;min-height:36px;}
+  .amen-chip,.stay-quick-nav,.stay-quick-driver,.stay-quick-fix{min-height:34px;}
+}
+.bd-as button{padding:6px 4px!important;}
+.t-sub{display:block;margin-top:2px;font-size:.78em;font-weight:700;opacity:.82;line-height:1.35;}
+.guide-card.open>.guide-header .t-sub,.sub-spot-card.open>.sub-spot-header .t-sub{display:inline;margin:0 0 0 6px;}
+:is(.tl-text b,.tl-plan-tab b){text-wrap:pretty;}
+.tl-plan-sub{text-wrap:pretty;}

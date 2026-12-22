@@ -1578,7 +1578,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
   const displayDesc = currentFieldValue(idx, 'desc', spot.desc) || spot.desc;
   const displayFullDesc = currentFieldValue(idx, 'fullDesc', spot.fullDesc) || displayDesc;
   const navQuery = currentFieldValue(idx, 'mapQuery', null) || spot.mapQuery || displayName;
-  const safeName=escHtml(displayName),safeDesc=escHtml(displayDesc),safeFullDesc=escHtml(displayFullDesc);
+  const safeName=escHtml(displayName),titleName=spotTitleHTML(displayName),safeDesc=escHtml(displayDesc),safeFullDesc=escHtml(displayFullDesc);
   const durVal = currentFieldValue(idx, 'dur', spot.dur);
   if(durVal) infoBits.push(`<div class="info-item"><div class="k field-k-row">建議停留<span class="field-edit-actions"><button onclick="event.stopPropagation(); editSpotField(event,'${idx}','dur','建議停留時間')" title="編輯">編輯</button><button onclick="event.stopPropagation(); clearSpotField(event,'${idx}','dur')" title="清空">✕</button></span></div><div class="v">${escHtml(durVal)}</div></div>`);
   else infoBits.push(`<div class="info-item is-empty"><div class="k">建議停留</div><div class="v"><button class="field-add-btn" onclick="event.stopPropagation(); editSpotField(event,'${idx}','dur','建議停留時間')">＋ 新增</button></div></div>`);
@@ -1653,7 +1653,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
   const canMoveDay = !(fixedMeta&&fixedMeta.planned) && spot.cat!=='hotel' && typeof naturalDayOf==='function' && naturalDayOf(idx)!=null && !(typeof isMasterKey==='function'&&isMasterKey(idx));
   const moveDayBtn = canMoveDay ? `<button class="move-day-btn" onclick="event.stopPropagation(); openSpotDayModal('${idx}')">📅 改日期</button>` : '';
   const movedBadge = (canMoveDay && isSpotMoved(idx)) ? `<span class="badge moved-badge">原本 D${days[naturalDayOf(idx)].dayNum}・${days[naturalDayOf(idx)].date}</span>` : '';
-  const customBar = `<div class="spot-management-bar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;"><span style="display:flex; gap:6px; flex-wrap:wrap;">${movedBadge}${customMeta ? `<span class="badge" style="background:#EEF2FB; color:var(--blue);">${genLabel}</span>` : ''}</span><span style="display:flex; gap:6px; flex-wrap:wrap;">${orderBtns}${moveDayBtn}${editInfoBtn}${editBtn}${delBtn}${fixedDelBtn}</span></div>`;
+  const customBar = `<div class="spot-management-bar" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap;"><span style="display:flex; gap:6px; flex-wrap:wrap;">${movedBadge}${customMeta ? `<span class="badge" style="background:#EEF2FB; color:var(--blue);">${genLabel}</span>` : ''}</span><span class="spot-edit-actions" style="display:flex; gap:6px; flex-wrap:wrap;">${orderBtns}${moveDayBtn}${editInfoBtn}${editBtn}${delBtn}${fixedDelBtn}</span></div>`;
   const editSpotAreaHTML = customMeta ? `<div id="spot-edit-${idx}" style="display:none; margin-bottom:10px; background:#F7F9FC; border:1px dashed #C7D6EA; border-radius:8px; padding:10px;" onclick="event.stopPropagation()">
       <div style="font-size:11px; font-weight:700; color:var(--ink-soft); margin-bottom:4px;">簡短介紹（列表中顯示）</div>
       <textarea id="spot-edit-short-${idx}" style="width:100%; border:1px solid var(--line); border-radius:6px; padding:6px; font-size:12px; font-family:inherit; resize:vertical; min-height:40px; outline:none; margin-bottom:8px; box-sizing:border-box;">${(spot.desc||'').replace(/</g,'&lt;')}</textarea>
@@ -1666,10 +1666,10 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
     </div>` : '';
 
   if (!isMainSpot) {
-    return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${safeName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron">▼</div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+    return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${titleName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron">▼</div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
   }
 
-  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${safeName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron">▼</div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航導出</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${titleName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron">▼</div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航導出</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
 }
 
 /* 讀取檔案並自動壓縮：長邊限制在 1600px、轉存為 JPEG(品質0.82)，
@@ -2642,22 +2642,6 @@ function setTab(tab) {
   if(tab === 'weather'){ setTimeout(refreshRainRadar, 100); renderSnowPanel(); prefetchSnow(false); }
 }
 
-/* ============ 路線摘要：可收合 ============ */
-function toggleRouteSummary(force){
-  const card = document.getElementById('routeSummaryCard');
-  const heading = document.getElementById('routeSummaryHeading');
-  if(!card) return;
-  const collapsed = typeof force === 'boolean' ? force : !card.classList.contains('collapsed');
-  card.classList.toggle('collapsed', collapsed);
-  if(heading) heading.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-  try{ localStorage.setItem('hokkaido_route_summary_collapsed', collapsed ? '1' : '0'); }catch(e){}
-}
-(function initRouteSummaryState(){
-  let collapsed = false;
-  try{ collapsed = localStorage.getItem('hokkaido_route_summary_collapsed') === '1'; }catch(e){}
-  document.addEventListener('DOMContentLoaded', () => toggleRouteSummary(collapsed));
-})();
-
 function removeUnneededUtilityUI(){
   const patterns=[/跨裝置資料備份/,/匯出備份/,/匯入備份/,/輸出.*行程/,/儲存.*行程/];
   document.querySelectorAll('button,a,section,.card,.guide-card,.utility-card').forEach(el=>{
@@ -3125,7 +3109,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk37-2026-12-22';
+const APP_VERSION='hk38-2026-12-22';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3149,6 +3133,11 @@ function toggleFav(event,key){
 }
 function favBtnHTML(key,extra=''){const on=!!marksFor(key).fav;return `<button type="button" class="mark-star ${extra} ${on?'on':''}" data-fav="${escAttr(key)}" aria-pressed="${on}" aria-label="收藏" onclick="toggleFav(event,'${jsQuote(key)}')">${on?'★':'☆'}</button>`;}
 /* 京都 v104：有預約資訊的，卡片不用展開就看得到（最多兩行，點開看完整） */
+/* hk38：「日文名（中文名）」拆成兩行，中文名小一點放下面；字放大時不會出現「）」單獨一行 */
+function spotTitleHTML(name){
+  const s=String(name||'');const m=s.match(/^(.+?)\s*[（(]([^（）()]{1,24})[）)]\s*$/);
+  return m?`${escHtml(m[1])}<span class="t-sub">${escHtml(m[2])}</span>`:escHtml(s);
+}
 function bookPeekHTML(key){const m=marksFor(key);if(!m.info)return '';const s=BOOK_STATUS[m.status];return `<div class="book-peek${s?' '+s.cls:''}"><span aria-hidden="true">📌</span><span>${escHtml(String(m.info).trim())}</span></div>`;}
 function statusChipHTML(key){const m=marksFor(key),s=BOOK_STATUS[m.status];return s?`<span class="book-chip ${s.cls}">${s.label}</span>`:'';}
 function marksBoxHTML(key){
@@ -3806,20 +3795,20 @@ function dayWeatherPanelHTML(i){
 const SURPRISE_SEED=[
   {id:'sd-t01',type:'tip',text:'小雪雀（シマエナガ）是長尾山雀的北海道亞種，只住在北海道，冬天羽毛蓬起來像一顆雪球，被叫做「雪之妖精」。'},
   {id:'sd-t02',type:'tip',text:'札幌在 1972 年舉辦冬季奧運，是亞洲第一次舉辦冬奧。'},
-  {id:'sd-t03',type:'tip',text:'札幌雪祭始於 1950 年，當時只是當地中學生在大通公園堆了 6 座雪像。'},
-  {id:'sd-t04',type:'tip',text:'支笏湖是日本最北的不凍湖，冬天湖面也不會結冰，冰濤祭的冰柱是噴灑湖水凍成的。'},
-  {id:'sd-t05',type:'tip',text:'昭和新山是 1943–1945 年間從一片麥田慢慢隆起的火山，郵局局長三松正夫一路畫下它長高的過程。'},
-  {id:'sd-t06',type:'tip',text:'小樽運河在 1923 年完工，旁邊的石造倉庫當年用來存放從港口卸下的貨物。'},
-  {id:'sd-t07',type:'tip',text:'札幌市區地址像座標：「北 1 條西 2 丁目」就是從大通公園與創成川交叉點往北 1、往西 2 格。'},
+  {id:'sd-t03',days:[2,5],type:'tip',text:'札幌雪祭始於 1950 年，當時只是當地中學生在大通公園堆了 6 座雪像。'},
+  {id:'sd-t04',days:[0,1,2],type:'tip',text:'支笏湖是日本最北的不凍湖，冬天湖面也不會結冰，冰濤祭的冰柱是噴灑湖水凍成的。'},
+  {id:'sd-t05',days:[3,4],type:'tip',text:'昭和新山是 1943–1945 年間從一片麥田慢慢隆起的火山，郵局局長三松正夫一路畫下它長高的過程。'},
+  {id:'sd-t06',days:[7,8],type:'tip',text:'小樽運河在 1923 年完工，旁邊的石造倉庫當年用來存放從港口卸下的貨物。'},
+  {id:'sd-t07',days:[2,5,9],type:'tip',text:'札幌市區地址像座標：「北 1 條西 2 丁目」就是從大通公園與創成川交叉點往北 1、往西 2 格。'},
   {id:'sd-t08',type:'tip',text:'北海道路邊常見從上方垂下的紅白箭頭（矢羽根），是大雪蓋住路面時用來標示道路邊緣的。'},
   {id:'sd-t09',type:'tip',text:'北海道面積約 8.3 萬平方公里，大約是台灣的 2.3 倍。'},
-  {id:'sd-t10',type:'tip',text:'藻岩山夜景與長崎、北九州一起被選為「日本新三大夜景」。'},
-  {id:'sd-t11',type:'tip',text:'「白色戀人」的名字，據說來自創辦人滑雪時看到雪花飄落，脫口說出「白色的戀人們降下來了」。'},
+  {id:'sd-t10',days:[9],type:'tip',text:'藻岩山夜景與長崎、北九州一起被選為「日本新三大夜景」。'},
+  {id:'sd-t11',days:[9,10],type:'tip',text:'「白色戀人」的名字，據說來自創辦人滑雪時看到雪花飄落，脫口說出「白色的戀人們降下來了」。'},
   {id:'sd-t12',type:'tip',text:'在雪地走路的訣竅是像企鵝一樣：小步、腳掌整個踩下去、重心放在前腳。'},
   {id:'sd-j01',type:'joke',text:'為什麼小雪雀冬天不怕冷？因為牠自己就是一顆會飛的棉花糖。'},
   {id:'sd-j02',type:'joke',text:'雪人為什麼不敢去泡溫泉？怕泡完就「融」入當地了。'},
   {id:'sd-j03',type:'joke',text:'行李箱最怕聽到什麼？「你怎麼回程又變重了？」（白色戀人表示：不是我。）'},
-  {id:'sd-j04',type:'joke',text:'帝王蟹為什麼橫著走？因為小樽的坡太滑，直走會跌倒。'},
+  {id:'sd-j04',days:[7,8],type:'joke',text:'帝王蟹為什麼橫著走？因為小樽的坡太滑，直走會跌倒。'},
   {id:'sd-w01',type:'tip',text:'冷到手指不聽使喚時，就躲進咖啡館點一杯熱可可，北海道的冬天值得慢慢看。'}
 ];
 let surprisesData=[];
@@ -4353,7 +4342,7 @@ const SURPRISE_CARE_SEED=[
   {id:'sd-c02',type:'care',text:'行程只是參考，累了就放慢一點，留一點空白也是旅行的一部分。'},
   {id:'sd-c03',type:'care',text:'出門前摸摸口袋：護照、手機、Kitaca，都在嗎？'},
   {id:'sd-c04',type:'care',text:'天氣轉涼，記得圍上圍巾、貼好暖暖包，別讓自己著涼。'},
-  {id:'sd-c05',type:'care',text:'在寺院裡放輕腳步、輕聲說話，把安靜留給每一個人。'},
+  {id:'sd-c05',type:'care',text:'在神社裡放輕腳步、輕聲說話，把安靜留給每一個人。'},
   {id:'sd-c06',type:'care',text:'腳痠的時候，換一雙乾爽的襪子會舒服很多。'},
   {id:'sd-c07',type:'care',text:'拍照時留意身後的人和車，安全比一張好照片更重要。'},
   {id:'sd-c08',type:'care',text:'山路和海邊風大，天黑前先回到溫暖的地方。'},
@@ -4362,86 +4351,86 @@ const SURPRISE_CARE_SEED=[
 SURPRISE_SEED.push(...SURPRISE_CARE_SEED);
 /* hk36：使用者提供的 80 則雪雀小驚喜；days＝對應第幾天（0＝2/4…10＝2/14），沒有 days 的每天都可能出現 */
 const SURPRISE_TRIP_SEED=[
-  {"id": "sd-c01", "type": "tip", "text": "支笏湖水深高達 363 公尺，是全日本第二深的湖泊。冬天時表層湖水變冷下沉、底層較暖的湖水會不斷上升對流，讓它即使在零下十幾度的嚴冬也不會結冰，成為日本最北端的「不凍湖」。", "days": [0, 1, 2]},
-  {"id": "sd-c02", "type": "tip", "text": "支笏湖冰瀑祭的巨大冰雕，全都是工作人員直接抽取支笏湖水噴灑結冰而成的。因為支笏湖水質透明度極高，白天在陽光照射下會自然透出夢幻的「支笏湖藍」，晚上打上燈光後又會變成另一種奇幻的冰宮氛圍。", "days": [1]},
-  {"id": "sd-c03", "type": "tip", "text": "支笏湖溫泉屬於富含碳酸氫鈉的「美肌之湯」，水質摸起來滑潤溫和。逛完冷呼呼的冰瀑祭後，回到「水之謌」泡進溫泉裡，不只全身瞬間回暖，泡完皮膚還會像剛敷完保濕面膜一樣水嫩。", "days": [0, 1]},
-  {"id": "sd-c04", "type": "tip", "text": "北海道廳舊本廳舍用了約 250 萬塊紅磚建造，是明治時代的代表建築。當年為了抵禦北海道的嚴冬，它率先採用了「雙層玻璃窗」來隔絕冷空氣，屋頂也特別設計了防止厚重積雪滑落砸傷路人的結構，藏著滿滿的防寒智慧。", "days": [2]},
-  {"id": "sd-c05", "type": "tip", "text": "札幌車站一帶擁有非常發達的地下步行空間（チ・カ・ホ），從 JR Tower Hotel Nikko Sapporo 出發，幾乎可以一路靠地下通道串聯大通公園與狸小路周邊，在飄雪或結冰的日子裡，能少吹很多冷風。", "days": [2, 5, 9]},
-  {"id": "sd-c06", "type": "tip", "text": "洞爺湖其實是約 11 萬年前火山大噴發後塌陷形成的「破火山口湖」，湖中央浮現的四座島嶼（統稱中島）也是火山活動的產物。坐在湖畔飯店望出去，眼前的寧靜湖景其實是大地劇烈運動後留下的傑作。", "days": [3, 4]},
-  {"id": "sd-c07", "type": "tip", "text": "洞爺湖溫泉街的冬夜花火雖然只有短短幾分鐘，但在 2 月晴朗乾燥的夜空下，空氣中水氣少、能見度極高，煙火炸開時的色彩會比夏天更加銳利清澈，倒映在平靜的湖面上特別迷人。", "days": [3, 4]},
-  {"id": "sd-c08", "type": "tip", "text": "搭有珠山纜車上山時，除了俯瞰整個洞爺湖，還能近距離看到旁邊仍在冒著白煙的「昭和新山」。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。", "days": [4]},
-  {"id": "sd-c09", "type": "tip", "text": "洞爺湖溫泉光廊（Illumination Tunnel）用了超過 40 萬顆 LED 燈泡打造，全長約 70 公尺。冬天走在鋪滿白雪的溫泉街上，穿過這條被暖色燈光包圍的隧道，就像走進一條會發光的冬日雪隧。", "days": [4]},
-  {"id": "sd-c10", "type": "tip", "text": "莫埃來沼公園充滿極簡幾何美感，但它的前身其實是札幌的垃圾掩埋場！世界知名雕塑家野口勇以「將整座公園化為一件巨大的雕塑作品」為概念設計，把原本的廢棄土地變成了四季都美得像畫的藝術公園。", "days": [5]},
-  {"id": "sd-c11", "type": "tip", "text": "莫埃來沼公園的地標玻璃金字塔「HIDAMARI」，不只外觀前衛，還是一座超聰明的環保建築。它會把冬天積累的大量白雪儲存在地下室，到了夏天再引進冷空氣當作整棟建築的天然冷氣系統。", "days": [5]},
-  {"id": "sd-c12", "type": "tip", "text": "札幌場外市場緊鄰中央批發市場，每天清晨拍賣完最新鮮的漁獲與蔬果都會直接送到這裡。北海道的冬季海水特別冰冷，許多魚貝類與螃蟹為了過冬會累積更豐富的油脂，這時候來尋鮮正好是最甜美的季節。", "days": [5, 6]},
-  {"id": "sd-c13", "type": "tip", "text": "2/10 入住的「錢函（Zenibako）」，地名真的跟錢有關！江戶到明治時期這裡的鯡魚捕撈業極為興盛，當時漁獲量驚人，每家每戶門口都堆滿了裝著大把銀錢的木箱（錢箱），地名便由此而來，住一晚說不定能順便沾點財氣。", "days": [6]},
-  {"id": "sd-c14", "type": "tip", "text": "小樽老字號和菓子店「元祖雷除志ん古」，招牌點心聽起來很霸氣，其實名字源自「避雷、消災解厄」的寓意。過去人們會吃這款傳統點心祈求航海平安與生活順遂，咬下去是樸實溫柔的老味道。", "days": [7]},
-  {"id": "sd-c15", "type": "tip", "text": "小樽花窗博物館（似鳥美術館）收藏了許多 19 世紀末至 20 世紀初、真正曾在英國教堂裡使用過的彩繪玻璃。因為當年教堂拆毀，這些珍貴作品才飄洋過海來到小樽，在微暗的展廳裡看光線穿透玻璃，氣氛非常靜謐神聖。", "days": [7]},
-  {"id": "sd-c16", "type": "tip", "text": "小樽超人氣甜點店「LeTAO」的名字其實藏了浪漫巧思，它取自法文「親愛的小樽之塔（La Tour Amitié Otaru）」的字首縮寫，同時也巧妙地把小樽的羅馬拼音「OTARU」藏在裡面，去運河店吃起司蛋糕時可以順便看一下招牌。", "days": [7]},
-  {"id": "sd-c17", "type": "tip", "text": "小樽的「鱗友朝市」是當地歷史最悠久的朝市，清晨四點就開始營業。相較於觀光客雲集的大市場，這裡更保有濃濃的在地漁港日常感，許多小樽人會一大早來這裡挑魚貨、順便吃一碗熱騰騰的海鮮丼。", "days": [7, 8]},
-  {"id": "sd-c18", "type": "tip", "text": "小樽堺町通兩旁充滿異國風情的石造建築，很多都是明治到大正時期留下的銀行與倉庫。當時小樽是北海道的金融與貿易中心，甚至被稱為「北方華爾街」，如今這些老建築華麗轉身，成了玻璃工藝店與甜點鋪。", "days": [7, 8]},
-  {"id": "sd-c19", "type": "tip", "text": "你們在小樽入住的「OMO5 小樽 by 星野集團」，其中一棟建築本身就是小樽市指定的歷史建築——它是 1933 年建成的「舊小樽商工會議所」改建而成，保留了復古的石造外觀與優雅的圓弧窗框，住進去就像睡在古蹟裡。", "days": [7, 8]},
-  {"id": "sd-c20", "type": "tip", "text": "2/13 安排的圓山公園、北海道神宮與中島公園，全都是札幌市區最有名的野生雪雀（シマエナガ）出沒熱點！想遇見本尊的秘訣是早上入園、放慢腳步抬頭聽樹梢傳來細碎高音的「ジュリリ、チーチー」叫聲，看到一團白色小毛球在枝頭跳動就是牠了。", "days": [8, 9]},
-  {"id": "sd-c21", "type": "tip", "text": "被稱為「雪之妖精」的野生雪雀（銀喉長尾山雀），其實體重只有約 8 公克，大概跟一顆小草莓差不多重。冬天之所以看起來圓滾滾得像一顆麻糬大福，是因為牠們會把羽毛蓬起來鎖住空氣保暖，可愛全是為了生存。"},
-  {"id": "sd-c22", "type": "tip", "text": "在北海道神宮參拜散步時，除了抬頭找雪雀，也別忘了低頭看看雪地，這裡很常巧遇「蝦夷松鼠（エゾリス）」。牠們冬天不冬眠，耳朵上會長出長長的冬毛保暖，常常忙著在雪堆裡翻找秋天埋起來的堅果。", "days": [9]},
-  {"id": "sd-c23", "type": "tip", "text": "札幌與長崎、北九州並列「日本新三大夜景」。2 月登上標高 531 公尺的藻岩山山頂展望台，因為冬天空氣乾燥澄澈，加上地面厚厚的白雪會反射城市燈光，整片夜景的通透度與亮度都會比夏天更令人驚豔。", "days": [9]},
-  {"id": "sd-c24", "type": "tip", "text": "白色戀人餅乾誕生於 1976 年，據說當時創辦人在滑雪回家的路上，看著天空飄落的白雪脫口說出一句「白色戀人們降落了」，這句浪漫的話後來就成了北海道最經典伴手禮的名字，在 2/14 情人節當天造訪更是應景。", "days": [9, 10]},
-  {"id": "sd-c25", "type": "tip", "text": "日本其他城市習慣在聚餐或喝酒後吃一碗拉麵當作收尾（Shime），但札幌卻獨創了「締パフェ（Shime Parfait）」文化——用精緻華麗的聖代為夜晚畫下句點！清單裡的「パフェ、珈琲、酒、佐々木」正是這股夜生活風潮的超人氣代表店。", "days": [2, 5, 9]},
-  {"id": "sd-c26", "type": "tip", "text": "札幌名物「湯咖哩」其實是 1970 年代從當地喫茶店的「藥膳咖哩」演變而來的。後來各家店陸續加入北海道產的大塊甜美蔬菜與濃郁高湯，才發展出這種既能喝湯、又能配飯的獨特美食。", "days": [2, 5, 9]},
-  {"id": "sd-c27", "type": "tip", "text": "你們清單裡的五家湯咖哩其實各有絕活：奧芝商店以用大量甜蝦熬煮的濃郁蝦湯聞名，GARAKU 主打加入和風高湯的鮮美層次，拉邁（Ramai）帶著迷人的印尼香料氣息，而 Soul Store 則以超強的炸蔬菜與牛蒡讓老饕念念不忘。", "days": [2, 5, 9]},
-  {"id": "sd-c28", "type": "tip", "text": "清單裡的拉麵名店「雨は、やさしく」，最大的特色是在清爽的煮干（小魚乾）魚介湯頭上，放了一球特製的「雞肝醬」。吃法是先喝一口原味湯頭，再把雞肝醬慢慢拌開，整碗湯會瞬間從清爽轉變為濃郁滑順，像在吃兩碗不同的拉麵。", "days": [2, 5, 9]},
-  {"id": "sd-c29", "type": "tip", "text": "北海道冬天雖然室外冰天雪地，但室內暖氣通常開得非常強，因此當地人反而超愛在冬天吃冰淇淋和義式雪酪！這也是為什麼像 GELATERIA La Giostra 和 White Cosy 這類冰品聖代店，在零下的 2 月依然人氣滿滿。", "days": [2, 5, 9]},
-  {"id": "sd-c30", "type": "tip", "text": "北海道冬天日落非常早，2 月大約下午 5 點天就會全黑，雖然白天感覺變短了，但也因此能更早迎接點燈、光廊、花火與魔幻的藍調雪景。最後一天別忘了多留點時間給新千歲機場，那裡集結了幾乎所有北海道限定甜點，被公認為「全日本最容易買到忘記登機的機場」。", "days": [9, 10]},
-  {"id": "sd-c31", "type": "joke", "text": "抵達新千歲機場的第一件事不是領行李，是先確認手上的甜點雷達有沒有開機。", "days": [0]},
-  {"id": "sd-c32", "type": "joke", "text": "往支笏湖的路上窗外一片雪白，我以為螢幕當機了，結果那是北海道的預設桌布。", "days": [0]},
-  {"id": "sd-c33", "type": "joke", "text": "冰瀑祭的冰雕很壯觀，但我的鼻子比冰雕更早紅。", "days": [1]},
-  {"id": "sd-c34", "type": "joke", "text": "泡完「湖の栖」的露天溫泉，我覺得自己已經正式成為洞爺湖的常駐居民。", "days": [3, 4]},
-  {"id": "sd-c35", "type": "joke", "text": "洞爺湖溫泉光廊亮起來的時候，我決定假裝自己是偶像劇主角，只是身高不太夠。", "days": [4]},
-  {"id": "sd-c36", "type": "joke", "text": "莫埃來沼公園的雪地很大，大到我覺得自己今天走了半個北海道。", "days": [5]},
-  {"id": "sd-c37", "type": "joke", "text": "場外市場的老闆還沒喊歡迎光臨，我的眼神已經點完一輪海鮮丼了。", "days": [6]},
-  {"id": "sd-c38", "type": "joke", "text": "去「三上商店」本來只想逛一下，結果出來時覺得自己像批發商。", "days": [6]},
-  {"id": "sd-c39", "type": "joke", "text": "住在錢函的山鄉春 Villa，氣氛太安靜，安靜到我都聽見自己想吃宵夜的聲音。", "days": [6]},
-  {"id": "sd-c40", "type": "joke", "text": "在「元祖雷除志ん古」買點心，我覺得它不只除雷，還能除掉我今天走太多路的疲勞。", "days": [7]},
-  {"id": "sd-c41", "type": "joke", "text": "小樽堺町通有一種魔力，會讓「已經逛過了」變成「再進去看看也沒關係」。", "days": [8]},
-  {"id": "sd-c42", "type": "joke", "text": "住在古蹟改建的 OMO5 小樽，連我打哈欠都覺得自己很有歷史感。", "days": [7, 8]},
-  {"id": "sd-c43", "type": "joke", "text": "圓山公園的雪很厚，如果我走一走突然不見了，請往雪堆裡撈一顆白色毛球。", "days": [9]},
-  {"id": "sd-c44", "type": "joke", "text": "在中島公園散步的時候，我決定把今天的步數全數兌換成晚上的冰淇淋。", "days": [9]},
-  {"id": "sd-c45", "type": "joke", "text": "去「世壱屋」吃海膽的時候，請保持安靜，我要專心聽幸福融化的聲音。", "days": [2, 5, 9]},
-  {"id": "sd-c46", "type": "joke", "text": "吃「とんかつ檍」炸豬排的原則：卡路里在零下的氣溫裡會自動結冰，不算數。", "days": [2, 5, 9]},
-  {"id": "sd-c47", "type": "joke", "text": "去「四季花まる」吃壽司，我本來想數自己吃了幾盤，後來決定不要為難自己。", "days": [2, 5, 9]},
-  {"id": "sd-c48", "type": "joke", "text": "冬天在「GELATERIA La Giostra」吃義式冰淇淋，這叫以毒攻毒，以冷制冷。", "days": [2, 5, 9]},
-  {"id": "sd-c49", "type": "joke", "text": "去「春楡珈琲」喝杯熱咖啡，覺得自己瞬間從雪地探險家變成了文青雪雀。", "days": [2, 5, 9]},
-  {"id": "sd-c50", "type": "joke", "text": "最後一天在白色戀人公園，我對著餅乾發誓：這真的是這趟旅程最後一盒（大概吧）。", "days": [10]},
-  {"id": "sd-c51", "type": "care", "text": "提醒一下：看到結冰的路面請拿出最高敬意，不要用平地的自信挑戰北海道的摩擦力。"},
-  {"id": "sd-c52", "type": "care", "text": "提醒一下：進出室內外溫差很大，圍巾跟手套脫下來記得收好，不然它們會決定留在北海道定居。"},
-  {"id": "sd-c53", "type": "care", "text": "提醒一下：相機從寒冷的室外進到溫暖的室內容易起霧，先放進包包回溫一下再拿出來喔。"},
-  {"id": "sd-c54", "type": "care", "text": "提醒一下：冬天日落很快，想拍雪景藍調的話，下午四點半左右就可以開始找好角度了。"},
-  {"id": "sd-c55", "type": "care", "text": "提醒一下：北海道的室內暖氣很熱情，護唇膏跟護手霜請放在隨手拿得到的地方。"},
-  {"id": "sd-c56", "type": "care", "text": "提醒一下：泡完溫泉不要馬上衝去吹冷風，不然剛剛累積的暖氣會瞬間被風搶走。", "days": [0, 1, 3, 4]},
-  {"id": "sd-c57", "type": "care", "text": "提醒一下：去鱗友朝市或場外市場這種早起行程，前一晚請對飯店的床保持適當距離。", "days": [5, 6, 7, 8]},
-  {"id": "sd-c58", "type": "care", "text": "提醒一下：排隊吃湯咖哩或拉麵時，記得偶爾動動腳趾，確認它們還跟你有保持聯繫。", "days": [2, 5, 9]},
-  {"id": "sd-c59", "type": "care", "text": "提醒一下：逛小樽運河和藻岩山夜景時風特別大，帽子和暖暖包請務必全員到齊。", "days": [7, 8, 9]},
-  {"id": "sd-c60", "type": "care", "text": "提醒一下：搭 CI131 回程前記得再檢查一次隨身包包，免得把北海道的零錢或滿滿的回憶忘在候機室。", "days": [10]},
-  {"id": "sd-c61", "type": "joke", "text": "支笏湖的冰瀑很藍，我的手也很藍，但那是因為我忘了戴手套。", "days": [1]},
-  {"id": "sd-c62", "type": "joke", "text": "水之謌的溫泉太舒服了，我決定今天先不當雪雀，改當一顆溫泉蛋。", "days": [0, 1]},
-  {"id": "sd-c63", "type": "joke", "text": "洞爺湖的花火只有幾分鐘，但我在湖畔吹風的記憶可以留一年。", "days": [3, 4]},
-  {"id": "sd-c64", "type": "joke", "text": "有珠山纜車越升越高，我決定把眼睛交給風景，把尖叫交給山谷。", "days": [4]},
-  {"id": "sd-c65", "type": "joke", "text": "莫埃來沼公園大到像沒有邊界，還好我的散步速度也沒有上限。", "days": [5]},
-  {"id": "sd-c66", "type": "joke", "text": "住在「錢函」的那一晚，我夢到自己的錢包也變成了裝滿銀錢的木箱。", "days": [6]},
-  {"id": "sd-c67", "type": "joke", "text": "在小樽花窗博物館看彩繪玻璃，覺得光很有氣質，但我下一秒就想到 LeTAO。", "days": [7]},
-  {"id": "sd-c68", "type": "joke", "text": "鱗友朝市開得很早，但我對海鮮的愛比鬧鐘更早起。", "days": [8]},
-  {"id": "sd-c69", "type": "joke", "text": "圓山公園的樹上可能有我的親戚，看到圓圓白白的請先禮貌打招呼。", "days": [9]},
-  {"id": "sd-c70", "type": "joke", "text": "在北海道神宮許願的時候，我決定把「吃不胖」排在第一順位。", "days": [9]},
-  {"id": "sd-c71", "type": "joke", "text": "藻岩山山頂的風很大，但為了夜景，我願意暫時放棄瀏海。", "days": [9]},
-  {"id": "sd-c72", "type": "joke", "text": "2 月 14 日去白色戀人公園，我不是在過情人節，我是在進行伴手禮的最後衝刺。", "days": [10]},
-  {"id": "sd-c73", "type": "joke", "text": "湯咖哩清單有五家，這不是選擇障礙，這是對札幌的尊重。", "days": [2, 5, 9]},
-  {"id": "sd-c74", "type": "joke", "text": "吃完大餐再去「佐々木」吃聖代，這叫入境隨俗，不叫貪吃。", "days": [2, 5, 9]},
-  {"id": "sd-c75", "type": "care", "text": "冬天在雪地裡走路要學企鵝小步走，不要學我用滑的。"},
-  {"id": "sd-c76", "type": "care", "text": "北海道室外像冷凍庫，室內像暖爐，請用洋蔥式穿搭保護好自己的體溫。"},
-  {"id": "sd-c77", "type": "care", "text": "手機和相機在零下很容易突然想睡覺，記得幫它們準備暖暖包和行動電源。"},
-  {"id": "sd-c78", "type": "care", "text": "看到紅磚廳舍和運河別急著一直按快門，記得也用眼睛存檔。", "days": [2, 7, 8]},
-  {"id": "sd-c79", "type": "joke", "text": "排隊吃名店的時候腳很冷，但想到下一口是海膽和炸豬排，腳就暖了。", "days": [2, 5, 9]},
-  {"id": "sd-c80", "type": "joke", "text": "新千歲機場有一種結界，會讓「我只是去看看」變成「多買一盒好了」。", "days": [0, 10]}
+  {"id": "sd-u01", "type": "tip", "text": "支笏湖水深高達 363 公尺，是全日本第二深的湖泊。冬天時表層湖水變冷下沉、底層較暖的湖水會不斷上升對流，讓它即使在零下十幾度的嚴冬也不會結冰，成為日本最北端的「不凍湖」。", "days": [0, 1, 2]},
+  {"id": "sd-u02", "type": "tip", "text": "支笏湖冰瀑祭的巨大冰雕，全都是工作人員直接抽取支笏湖水噴灑結冰而成的。因為支笏湖水質透明度極高，白天在陽光照射下會自然透出夢幻的「支笏湖藍」，晚上打上燈光後又會變成另一種奇幻的冰宮氛圍。", "days": [1]},
+  {"id": "sd-u03", "type": "tip", "text": "支笏湖溫泉屬於富含碳酸氫鈉的「美肌之湯」，水質摸起來滑潤溫和。逛完冷呼呼的冰瀑祭後，回到「水之謌」泡進溫泉裡，不只全身瞬間回暖，泡完皮膚還會像剛敷完保濕面膜一樣水嫩。", "days": [0, 1]},
+  {"id": "sd-u04", "type": "tip", "text": "北海道廳舊本廳舍用了約 250 萬塊紅磚建造，是明治時代的代表建築。當年為了抵禦北海道的嚴冬，它率先採用了「雙層玻璃窗」來隔絕冷空氣，屋頂也特別設計了防止厚重積雪滑落砸傷路人的結構，藏著滿滿的防寒智慧。", "days": [2]},
+  {"id": "sd-u05", "type": "tip", "text": "札幌車站一帶擁有非常發達的地下步行空間（チ・カ・ホ），從 JR Tower Hotel Nikko Sapporo 出發，幾乎可以一路靠地下通道串聯大通公園與狸小路周邊，在飄雪或結冰的日子裡，能少吹很多冷風。", "days": [2, 5, 9]},
+  {"id": "sd-u06", "type": "tip", "text": "洞爺湖其實是約 11 萬年前火山大噴發後塌陷形成的「破火山口湖」，湖中央浮現的四座島嶼（統稱中島）也是火山活動的產物。坐在湖畔飯店望出去，眼前的寧靜湖景其實是大地劇烈運動後留下的傑作。", "days": [3, 4]},
+  {"id": "sd-u07", "type": "tip", "text": "洞爺湖溫泉街的冬夜花火雖然只有短短幾分鐘，但在 2 月晴朗乾燥的夜空下，空氣中水氣少、能見度極高，煙火炸開時的色彩會比夏天更加銳利清澈，倒映在平靜的湖面上特別迷人。", "days": [3, 4]},
+  {"id": "sd-u08", "type": "tip", "text": "搭有珠山纜車上山時，除了俯瞰整個洞爺湖，還能近距離看到旁邊仍在冒著白煙的「昭和新山」。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。", "days": [4]},
+  {"id": "sd-u09", "type": "tip", "text": "洞爺湖溫泉光廊（Illumination Tunnel）用了超過 40 萬顆 LED 燈泡打造，全長約 70 公尺。冬天走在鋪滿白雪的溫泉街上，穿過這條被暖色燈光包圍的隧道，就像走進一條會發光的冬日雪隧。", "days": [4]},
+  {"id": "sd-u10", "type": "tip", "text": "莫埃來沼公園充滿極簡幾何美感，但它的前身其實是札幌的垃圾掩埋場！世界知名雕塑家野口勇以「將整座公園化為一件巨大的雕塑作品」為概念設計，把原本的廢棄土地變成了四季都美得像畫的藝術公園。", "days": [5]},
+  {"id": "sd-u11", "type": "tip", "text": "莫埃來沼公園的地標玻璃金字塔「HIDAMARI」，不只外觀前衛，還是一座超聰明的環保建築。它會把冬天積累的大量白雪儲存在地下室，到了夏天再引進冷空氣當作整棟建築的天然冷氣系統。", "days": [5]},
+  {"id": "sd-u12", "type": "tip", "text": "札幌場外市場緊鄰中央批發市場，每天清晨拍賣完最新鮮的漁獲與蔬果都會直接送到這裡。北海道的冬季海水特別冰冷，許多魚貝類與螃蟹為了過冬會累積更豐富的油脂，這時候來尋鮮正好是最甜美的季節。", "days": [5, 6]},
+  {"id": "sd-u13", "type": "tip", "text": "2/10 入住的「錢函（Zenibako）」，地名真的跟錢有關！江戶到明治時期這裡的鯡魚捕撈業極為興盛，當時漁獲量驚人，每家每戶門口都堆滿了裝著大把銀錢的木箱（錢箱），地名便由此而來，住一晚說不定能順便沾點財氣。", "days": [6]},
+  {"id": "sd-u14", "type": "tip", "text": "小樽老字號和菓子店「元祖雷除志ん古」，招牌點心聽起來很霸氣，其實名字源自「避雷、消災解厄」的寓意。過去人們會吃這款傳統點心祈求航海平安與生活順遂，咬下去是樸實溫柔的老味道。", "days": [7]},
+  {"id": "sd-u15", "type": "tip", "text": "小樽花窗博物館（似鳥美術館）收藏了許多 19 世紀末至 20 世紀初、真正曾在英國教堂裡使用過的彩繪玻璃。因為當年教堂拆毀，這些珍貴作品才飄洋過海來到小樽，在微暗的展廳裡看光線穿透玻璃，氣氛非常靜謐神聖。", "days": [7]},
+  {"id": "sd-u16", "type": "tip", "text": "小樽超人氣甜點店「LeTAO」的名字其實藏了浪漫巧思，它取自法文「親愛的小樽之塔（La Tour Amitié Otaru）」的字首縮寫，同時也巧妙地把小樽的羅馬拼音「OTARU」藏在裡面，去運河店吃起司蛋糕時可以順便看一下招牌。", "days": [7]},
+  {"id": "sd-u17", "type": "tip", "text": "小樽的「鱗友朝市」是當地歷史最悠久的朝市，清晨四點就開始營業。相較於觀光客雲集的大市場，這裡更保有濃濃的在地漁港日常感，許多小樽人會一大早來這裡挑魚貨、順便吃一碗熱騰騰的海鮮丼。", "days": [7, 8]},
+  {"id": "sd-u18", "type": "tip", "text": "小樽堺町通兩旁充滿異國風情的石造建築，很多都是明治到大正時期留下的銀行與倉庫。當時小樽是北海道的金融與貿易中心，甚至被稱為「北方華爾街」，如今這些老建築華麗轉身，成了玻璃工藝店與甜點鋪。", "days": [7, 8]},
+  {"id": "sd-u19", "type": "tip", "text": "你們在小樽入住的「OMO5 小樽 by 星野集團」，其中一棟建築本身就是小樽市指定的歷史建築——它是 1933 年建成的「舊小樽商工會議所」改建而成，保留了復古的石造外觀與優雅的圓弧窗框，住進去就像睡在古蹟裡。", "days": [7, 8]},
+  {"id": "sd-u20", "type": "tip", "text": "2/13 安排的圓山公園、北海道神宮與中島公園，全都是札幌市區最有名的野生雪雀（シマエナガ）出沒熱點！想遇見本尊的秘訣是早上入園、放慢腳步抬頭聽樹梢傳來細碎高音的「ジュリリ、チーチー」叫聲，看到一團白色小毛球在枝頭跳動就是牠了。", "days": [8, 9]},
+  {"id": "sd-u21", "type": "tip", "text": "被稱為「雪之妖精」的野生雪雀（銀喉長尾山雀），其實體重只有約 8 公克，大概跟一顆小草莓差不多重。冬天之所以看起來圓滾滾得像一顆麻糬大福，是因為牠們會把羽毛蓬起來鎖住空氣保暖，可愛全是為了生存。"},
+  {"id": "sd-u22", "type": "tip", "text": "在北海道神宮參拜散步時，除了抬頭找雪雀，也別忘了低頭看看雪地，這裡很常巧遇「蝦夷松鼠（エゾリス）」。牠們冬天不冬眠，耳朵上會長出長長的冬毛保暖，常常忙著在雪堆裡翻找秋天埋起來的堅果。", "days": [9]},
+  {"id": "sd-u23", "type": "tip", "text": "札幌與長崎、北九州並列「日本新三大夜景」。2 月登上標高 531 公尺的藻岩山山頂展望台，因為冬天空氣乾燥澄澈，加上地面厚厚的白雪會反射城市燈光，整片夜景的通透度與亮度都會比夏天更令人驚豔。", "days": [9]},
+  {"id": "sd-u24", "type": "tip", "text": "白色戀人餅乾誕生於 1976 年，據說當時創辦人在滑雪回家的路上，看著天空飄落的白雪脫口說出一句「白色戀人們降落了」，這句浪漫的話後來就成了北海道最經典伴手禮的名字，在 2/14 情人節當天造訪更是應景。", "days": [9, 10]},
+  {"id": "sd-u25", "type": "tip", "text": "日本其他城市習慣在聚餐或喝酒後吃一碗拉麵當作收尾（Shime），但札幌卻獨創了「締パフェ（Shime Parfait）」文化——用精緻華麗的聖代為夜晚畫下句點！清單裡的「パフェ、珈琲、酒、佐々木」正是這股夜生活風潮的超人氣代表店。", "days": [2, 5, 9]},
+  {"id": "sd-u26", "type": "tip", "text": "札幌名物「湯咖哩」其實是 1970 年代從當地喫茶店的「藥膳咖哩」演變而來的。後來各家店陸續加入北海道產的大塊甜美蔬菜與濃郁高湯，才發展出這種既能喝湯、又能配飯的獨特美食。", "days": [2, 5, 9]},
+  {"id": "sd-u27", "type": "tip", "text": "你們清單裡的五家湯咖哩其實各有絕活：奧芝商店以用大量甜蝦熬煮的濃郁蝦湯聞名，GARAKU 主打加入和風高湯的鮮美層次，拉邁（Ramai）帶著迷人的印尼香料氣息，而 Soul Store 則以超強的炸蔬菜與牛蒡讓老饕念念不忘。", "days": [2, 5, 9]},
+  {"id": "sd-u28", "type": "tip", "text": "清單裡的拉麵名店「雨は、やさしく」，最大的特色是在清爽的煮干（小魚乾）魚介湯頭上，放了一球特製的「雞肝醬」。吃法是先喝一口原味湯頭，再把雞肝醬慢慢拌開，整碗湯會瞬間從清爽轉變為濃郁滑順，像在吃兩碗不同的拉麵。", "days": [2, 5, 9]},
+  {"id": "sd-u29", "type": "tip", "text": "北海道冬天雖然室外冰天雪地，但室內暖氣通常開得非常強，因此當地人反而超愛在冬天吃冰淇淋和義式雪酪！這也是為什麼像 GELATERIA La Giostra 和 White Cosy 這類冰品聖代店，在零下的 2 月依然人氣滿滿。", "days": [2, 5, 9]},
+  {"id": "sd-u30", "type": "tip", "text": "北海道冬天日落非常早，2 月大約下午 5 點天就會全黑，雖然白天感覺變短了，但也因此能更早迎接點燈、光廊、花火與魔幻的藍調雪景。最後一天別忘了多留點時間給新千歲機場，那裡集結了幾乎所有北海道限定甜點，被公認為「全日本最容易買到忘記登機的機場」。", "days": [9, 10]},
+  {"id": "sd-u31", "type": "joke", "text": "抵達新千歲機場的第一件事不是領行李，是先確認手上的甜點雷達有沒有開機。", "days": [0]},
+  {"id": "sd-u32", "type": "joke", "text": "往支笏湖的路上窗外一片雪白，我以為螢幕當機了，結果那是北海道的預設桌布。", "days": [0]},
+  {"id": "sd-u33", "type": "joke", "text": "冰瀑祭的冰雕很壯觀，但我的鼻子比冰雕更早紅。", "days": [1]},
+  {"id": "sd-u34", "type": "joke", "text": "泡完「湖の栖」的露天溫泉，我覺得自己已經正式成為洞爺湖的常駐居民。", "days": [3, 4]},
+  {"id": "sd-u35", "type": "joke", "text": "洞爺湖溫泉光廊亮起來的時候，我決定假裝自己是偶像劇主角，只是身高不太夠。", "days": [4]},
+  {"id": "sd-u36", "type": "joke", "text": "莫埃來沼公園的雪地很大，大到我覺得自己今天走了半個北海道。", "days": [5]},
+  {"id": "sd-u37", "type": "joke", "text": "場外市場的老闆還沒喊歡迎光臨，我的眼神已經點完一輪海鮮丼了。", "days": [6]},
+  {"id": "sd-u38", "type": "joke", "text": "去「三上商店」本來只想逛一下，結果出來時覺得自己像批發商。", "days": [6]},
+  {"id": "sd-u39", "type": "joke", "text": "住在錢函的山鄉春 Villa，氣氛太安靜，安靜到我都聽見自己想吃宵夜的聲音。", "days": [6]},
+  {"id": "sd-u40", "type": "joke", "text": "在「元祖雷除志ん古」買點心，我覺得它不只除雷，還能除掉我今天走太多路的疲勞。", "days": [7]},
+  {"id": "sd-u41", "type": "joke", "text": "小樽堺町通有一種魔力，會讓「已經逛過了」變成「再進去看看也沒關係」。", "days": [8]},
+  {"id": "sd-u42", "type": "joke", "text": "住在古蹟改建的 OMO5 小樽，連我打哈欠都覺得自己很有歷史感。", "days": [7, 8]},
+  {"id": "sd-u43", "type": "joke", "text": "圓山公園的雪很厚，如果我走一走突然不見了，請往雪堆裡撈一顆白色毛球。", "days": [9]},
+  {"id": "sd-u44", "type": "joke", "text": "在中島公園散步的時候，我決定把今天的步數全數兌換成晚上的冰淇淋。", "days": [9]},
+  {"id": "sd-u45", "type": "joke", "text": "去「世壱屋」吃海膽的時候，請保持安靜，我要專心聽幸福融化的聲音。", "days": [2, 5, 9]},
+  {"id": "sd-u46", "type": "joke", "text": "吃「とんかつ檍」炸豬排的原則：卡路里在零下的氣溫裡會自動結冰，不算數。", "days": [2, 5, 9]},
+  {"id": "sd-u47", "type": "joke", "text": "去「四季花まる」吃壽司，我本來想數自己吃了幾盤，後來決定不要為難自己。", "days": [2, 5, 9]},
+  {"id": "sd-u48", "type": "joke", "text": "冬天在「GELATERIA La Giostra」吃義式冰淇淋，這叫以毒攻毒，以冷制冷。", "days": [2, 5, 9]},
+  {"id": "sd-u49", "type": "joke", "text": "去「春楡珈琲」喝杯熱咖啡，覺得自己瞬間從雪地探險家變成了文青雪雀。", "days": [2, 5, 9]},
+  {"id": "sd-u50", "type": "joke", "text": "最後一天在白色戀人公園，我對著餅乾發誓：這真的是這趟旅程最後一盒（大概吧）。", "days": [10]},
+  {"id": "sd-u51", "type": "care", "text": "提醒一下：看到結冰的路面請拿出最高敬意，不要用平地的自信挑戰北海道的摩擦力。"},
+  {"id": "sd-u52", "type": "care", "text": "提醒一下：進出室內外溫差很大，圍巾跟手套脫下來記得收好，不然它們會決定留在北海道定居。"},
+  {"id": "sd-u53", "type": "care", "text": "提醒一下：相機從寒冷的室外進到溫暖的室內容易起霧，先放進包包回溫一下再拿出來喔。"},
+  {"id": "sd-u54", "type": "care", "text": "提醒一下：冬天日落很快，想拍雪景藍調的話，下午四點半左右就可以開始找好角度了。"},
+  {"id": "sd-u55", "type": "care", "text": "提醒一下：北海道的室內暖氣很熱情，護唇膏跟護手霜請放在隨手拿得到的地方。"},
+  {"id": "sd-u56", "type": "care", "text": "提醒一下：泡完溫泉不要馬上衝去吹冷風，不然剛剛累積的暖氣會瞬間被風搶走。", "days": [0, 1, 3, 4]},
+  {"id": "sd-u57", "type": "care", "text": "提醒一下：去鱗友朝市或場外市場這種早起行程，前一晚請對飯店的床保持適當距離。", "days": [5, 6, 7, 8]},
+  {"id": "sd-u58", "type": "care", "text": "提醒一下：排隊吃湯咖哩或拉麵時，記得偶爾動動腳趾，確認它們還跟你有保持聯繫。", "days": [2, 5, 9]},
+  {"id": "sd-u59", "type": "care", "text": "提醒一下：逛小樽運河和藻岩山夜景時風特別大，帽子和暖暖包請務必全員到齊。", "days": [7, 8, 9]},
+  {"id": "sd-u60", "type": "care", "text": "提醒一下：搭 CI131 回程前記得再檢查一次隨身包包，免得把北海道的零錢或滿滿的回憶忘在候機室。", "days": [10]},
+  {"id": "sd-u61", "type": "joke", "text": "支笏湖的冰瀑很藍，我的手也很藍，但那是因為我忘了戴手套。", "days": [1]},
+  {"id": "sd-u62", "type": "joke", "text": "水之謌的溫泉太舒服了，我決定今天先不當雪雀，改當一顆溫泉蛋。", "days": [0, 1]},
+  {"id": "sd-u63", "type": "joke", "text": "洞爺湖的花火只有幾分鐘，但我在湖畔吹風的記憶可以留一年。", "days": [3, 4]},
+  {"id": "sd-u64", "type": "joke", "text": "有珠山纜車越升越高，我決定把眼睛交給風景，把尖叫交給山谷。", "days": [4]},
+  {"id": "sd-u65", "type": "joke", "text": "莫埃來沼公園大到像沒有邊界，還好我的散步速度也沒有上限。", "days": [5]},
+  {"id": "sd-u66", "type": "joke", "text": "住在「錢函」的那一晚，我夢到自己的錢包也變成了裝滿銀錢的木箱。", "days": [6]},
+  {"id": "sd-u67", "type": "joke", "text": "在小樽花窗博物館看彩繪玻璃，覺得光很有氣質，但我下一秒就想到 LeTAO。", "days": [7]},
+  {"id": "sd-u68", "type": "joke", "text": "鱗友朝市開得很早，但我對海鮮的愛比鬧鐘更早起。", "days": [8]},
+  {"id": "sd-u69", "type": "joke", "text": "圓山公園的樹上可能有我的親戚，看到圓圓白白的請先禮貌打招呼。", "days": [9]},
+  {"id": "sd-u70", "type": "joke", "text": "在北海道神宮許願的時候，我決定把「吃不胖」排在第一順位。", "days": [9]},
+  {"id": "sd-u71", "type": "joke", "text": "藻岩山山頂的風很大，但為了夜景，我願意暫時放棄瀏海。", "days": [9]},
+  {"id": "sd-u72", "type": "joke", "text": "2 月 14 日去白色戀人公園，我不是在過情人節，我是在進行伴手禮的最後衝刺。", "days": [10]},
+  {"id": "sd-u73", "type": "joke", "text": "湯咖哩清單有五家，這不是選擇障礙，這是對札幌的尊重。", "days": [2, 5, 9]},
+  {"id": "sd-u74", "type": "joke", "text": "吃完大餐再去「佐々木」吃聖代，這叫入境隨俗，不叫貪吃。", "days": [2, 5, 9]},
+  {"id": "sd-u75", "type": "care", "text": "冬天在雪地裡走路要學企鵝小步走，不要學我用滑的。"},
+  {"id": "sd-u76", "type": "care", "text": "北海道室外像冷凍庫，室內像暖爐，請用洋蔥式穿搭保護好自己的體溫。"},
+  {"id": "sd-u77", "type": "care", "text": "手機和相機在零下很容易突然想睡覺，記得幫它們準備暖暖包和行動電源。"},
+  {"id": "sd-u78", "type": "care", "text": "看到紅磚廳舍和運河別急著一直按快門，記得也用眼睛存檔。", "days": [2, 7, 8]},
+  {"id": "sd-u79", "type": "joke", "text": "排隊吃名店的時候腳很冷，但想到下一口是海膽和炸豬排，腳就暖了。", "days": [2, 5, 9]},
+  {"id": "sd-u80", "type": "joke", "text": "新千歲機場有一種結界，會讓「我只是去看看」變成「多買一盒好了」。", "days": [0, 10]}
 ];
 SURPRISE_SEED.push(...SURPRISE_TRIP_SEED);
 function mergeNewSeeds(){
@@ -4547,7 +4536,26 @@ document.addEventListener('click',e=>{
   const t=e.target;
   if(t&&t.id==='attachModalImg'){const z=!t.classList.contains('zoomed');t.classList.toggle('zoomed',z);document.getElementById('attachModal').classList.toggle('zoomed',z);}
 },true);
-document.addEventListener('DOMContentLoaded',()=>{mergeNewSeeds();renderSurpriseAdmin();});
+/* hk38：修正 hk36 的 id 撞號（使用者的 80 則用了 sd-c01…，和舊的溫柔提醒 sd-c01–c09 重複，前 9 則沒進來）。
+   改成 sd-u01…；已經存了 hk36 版的裝置，把那些舊 id 的副本清掉，再由 mergeNewSeeds 補進新的。
+   同時把舊內建小知識補上對應日子、把「寺院」改成「神社」。 */
+function migrateSurprisesHk38(){
+  try{if(localStorage.getItem('hokkaido_surp_mig_hk38'))return;}catch(e){}
+  const tripTexts=new Set(SURPRISE_TRIP_SEED.map(x=>x.text));
+  const seedById=Object.fromEntries(SURPRISE_SEED.filter(x=>!/^sd-u/.test(x.id)).map(x=>[x.id,x]));
+  const before=JSON.stringify(surprisesData);
+  surprisesData=surprisesData.filter(x=>!(/^sd-c\d\d$/.test(x.id)&&tripTexts.has(x.text)));
+  const have=new Set(surprisesData.map(x=>x.id));
+  SURPRISE_CARE_SEED.forEach(x=>{if(!have.has(x.id))surprisesData.push(structuredClone(x));});
+  surprisesData.forEach(x=>{const s=seedById[x.id];if(!s)return;
+    if(s.days&&!(Array.isArray(x.days)&&x.days.length))x.days=s.days.slice();
+    if(x.text==='在寺院裡放輕腳步、輕聲說話，把安靜留給每一個人。')x.text=s.text;});
+  /* 讓 mergeNewSeeds 重新考慮新的 sd-u 項目 */
+  try{const seen=JSON.parse(localStorage.getItem('hokkaido_seed_seen_v1'))||[];localStorage.setItem('hokkaido_seed_seen_v1',JSON.stringify(seen.filter(id=>!/^sd-u/.test(id))));}catch(e){}
+  if(JSON.stringify(surprisesData)!==before)persistSurprises();
+  try{localStorage.setItem('hokkaido_surp_mig_hk38','1');}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',()=>{migrateSurprisesHk38();mergeNewSeeds();renderSurpriseAdmin();});
 
 /* =====================================================================
    v55：MaMa 標題與可見的編輯／刪除、卡片收合、開啟畫面
