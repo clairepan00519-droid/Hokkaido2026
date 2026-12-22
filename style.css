@@ -3017,3 +3017,62 @@ body.board-open .surprise-card{z-index:10070;}
 .guide-card.open>.guide-header .t-sub,.sub-spot-card.open>.sub-spot-header .t-sub{display:inline;margin:0 0 0 6px;}
 :is(.tl-text b,.tl-plan-tab b){text-wrap:pretty;}
 .tl-plan-sub{text-wrap:pretty;}
+/* ===== hk40：打烊提醒 ===== */
+#dayCloseSlot .close-card{margin:12px 0 4px;}
+.close-card{padding:10px 12px;border-radius:16px;background:#FFF8EC;border:1.5px solid #F0D39A;}
+.close-card.urgent{background:#FFF1EE;border-color:#EDA08F;}
+.cc-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:15.5px;font-weight:900;color:#7A4A0E;}
+.close-card.urgent .cc-head{color:#A12B2B;}
+.cc-head small{font-size:11.5px;font-weight:700;color:#9A7A55;}
+.close-card ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px;}
+.close-card li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;align-items:baseline;padding:6px 8px;border-radius:10px;background:#fff;}
+.close-card li b{font-size:15px;font-weight:900;color:var(--ink);min-width:0;}
+.close-card li .cc-t{font-size:13.5px;font-weight:800;color:#7A4A0E;white-space:nowrap;}
+.close-card li em{grid-column:1/-1;font-style:normal;font-size:12.5px;font-weight:800;color:#6F7FA0;}
+.close-card li.soon{background:#FFE4DE;}
+.close-card li.soon em{color:#B3261E;}
+.close-card li.gone{opacity:.5;}
+.tl-warn{display:block;margin-top:3px;font-style:normal;font-size:12.5px;font-weight:800;color:#9A5A0E;}
+.tl-warn.bad{color:#B3261E;}
+body.large-text :is(.cc-head small,.close-card li em,.tl-warn){font-size:13.6px!important;}
+/* ===== hk40：旅行回憶 ===== */
+.rv-mem{display:block;width:100%;min-height:44px;margin-top:8px;border:0;border-radius:14px;background:#EEF3FB;color:var(--blue);font:inherit;font-size:15px;font-weight:900;cursor:pointer;}
+.mem-print{margin-left:auto;min-height:40px;padding:0 14px;border:0;border-radius:999px;background:#2B5BAA;color:#fff;font:inherit;font-size:14px;font-weight:900;cursor:pointer;white-space:nowrap;}
+.mem-cover{text-align:center;padding:14px 10px 6px;}
+.mem-cover img{width:120px;height:auto;}
+.mem-cover h2{margin:6px 0 2px;font-size:22px;color:#1F3E78;}
+.mem-cover p{margin:2px 0;font-size:14px;color:#5A6683;}
+.mem-hint{max-width:440px;margin:8px auto!important;line-height:1.6;}
+.mem-toggle{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13.5px;font-weight:800;color:#4F5B78;}
+.mem-toggle input{width:18px;height:18px;margin:0;}
+.mem-page.hide-empty .mem-day.empty{display:none;}
+.mem-day{margin:14px 0;padding:12px;background:#fff;border:1.5px solid #E2E8F4;border-radius:18px;}
+.mem-day-head{display:flex;gap:10px;align-items:center;margin-bottom:8px;}
+.mem-day-head img{width:84px;height:56px;object-fit:cover;border-radius:10px;flex:none;}
+.mem-day-head small{display:block;font-size:12px;font-weight:800;color:#2B5BAA;}
+.mem-day-head b{display:block;font-size:17px;color:var(--ink);}
+.mem-day-head span{display:block;font-size:13px;color:#6A7590;}
+.mem-none{margin:4px 2px;font-size:14px;color:#8A93A8;}
+.mem-rv{padding:10px;border-radius:14px;background:#F7F4FC;margin-bottom:8px;}
+.mem-rv-head{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.mem-rv-head img{width:34px;height:34px;object-fit:contain;}
+.mem-rv-head b{font-size:15.5px;margin-left:4px;}
+.mem-rv-head small{font-size:12.5px;color:#7a6a8a;margin-left:4px;}
+.mem-rv p{margin:6px 2px 0;font-size:15.5px;line-height:1.7;white-space:pre-wrap;color:var(--ink);}
+.mem-rv-img{display:block;max-width:100%;max-height:300px;margin-top:8px;border-radius:12px;object-fit:cover;cursor:zoom-in;}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.mem-grid figure{margin:0;}
+.mem-grid img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;cursor:zoom-in;}
+.mem-grid figcaption{margin-top:3px;font-size:12px;color:#6A7590;line-height:1.35;}
+body.large-text .mem-page{zoom:1.12;}
+@media print{
+  body.mem-open>*:not(#memoriesPage){display:none!important;}
+  body.mem-open{background:#fff!important;padding:0!important;}
+  #memoriesPage{position:static!important;transform:none!important;width:auto!important;box-shadow:none!important;background:#fff!important;}
+  #memoriesPage .bd-top{display:none!important;}
+  #memoriesPage .bd-scroll{overflow:visible!important;padding:0!important;}
+  #memoriesPage .mem-toggle,#memoriesPage .mem-hint,#memoriesPage .mem-day.empty{display:none!important;}
+  .mem-day{break-inside:avoid;border-color:#ddd;}
+  .mem-grid{grid-template-columns:repeat(3,1fr);}
+  .mem-grid figure{break-inside:avoid;}
+}
