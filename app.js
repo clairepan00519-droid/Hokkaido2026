@@ -209,11 +209,17 @@ function setUiMode(mode,{persist=true}={}){
   if(persist)try{localStorage.setItem(UI_MODE_KEY,next);}catch(e){}
   if(typeof syncHeaderControls==='function')syncHeaderControls();
 }
+/* hk34：除了手機寬度預覽，再加「桌機寬版」編輯模式（只在 1050px 以上的螢幕生效；手機不受影響） */
 function setPreviewWidth(width,{persist=true}={}){
-  const next=Number(width)===390?390:430;
-  document.documentElement.style.setProperty('--phone-preview-width',next+'px');
-  document.querySelectorAll('[data-preview-width]').forEach(btn=>btn.classList.toggle('active',Number(btn.dataset.previewWidth)===next));
-  if(persist)try{localStorage.setItem(PREVIEW_WIDTH_KEY,String(next));}catch(e){}
+  const wide=width==='wide';
+  const next=wide?'wide':(Number(width)===390?390:430);
+  if(!wide)document.documentElement.style.setProperty('--phone-preview-width',next+'px');
+  const wasWide=document.body&&document.body.classList.contains('layout-wide');
+  if(document.body)document.body.classList.toggle('layout-wide',wide);
+  document.querySelectorAll('[data-preview-width]').forEach(btn=>btn.classList.toggle('active',String(btn.dataset.previewWidth)===String(next)));
+  if(persist){try{localStorage.setItem(PREVIEW_WIDTH_KEY,String(next));}catch(e){}
+    if(wide&&!wasWide&&!document.body.classList.contains('mode-edit'))setUiMode('edit');}
+  if(persist&&wasWide!==wide){window.dispatchEvent(new Event('resize'));if(typeof mapUI!=='undefined'&&mapUI.map)setTimeout(()=>{try{mapUI.map.invalidateSize();}catch(e){}},80);}
 }
 const savedUiMode=localStorage.getItem(UI_MODE_KEY);
 setUiMode(savedUiMode||defaultUiMode(),{persist:false});
@@ -235,7 +241,7 @@ const SUPABASE_ANON_KEY = ((window.HOKKAIDO_CONFIG||{}).SUPABASE_ANON_KEY||"").t
 const CLOUD_CONFIGURED = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 const SYNC_META_KEY = 'hokkaido_sync_meta_v3';
-const SYNC_KEYS = ['hokkaido_notes','hokkaido_info_overrides','hokkaido_field_overrides','hokkaido_photos','hokkaido_covers','hokkaido_custom_spots','hokkaido_order','hokkaido_block_order','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps','hokkaido_pack','hokkaido_shop','hokkaido_rules','hokkaido_docs','hokkaido_hidden_fixed_spots','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_photo_pos','hokkaido_marks','hokkaido_livelinks','hokkaido_mama','hokkaido_surprises','hokkaido_tips_seen','hokkaido_eat_area','hokkaido_eat_plan','hokkaido_detail_covers','hokkaido_hidden_orig','hokkaido_transport_custom','hokkaido_eat_area_custom','hokkaido_sub_spots','hokkaido_spot_day','hokkaido_eat_area_order','hokkaido_todos','hokkaido_reviews','hokkaido_place_pos','hokkaido_place_ug'];
+const SYNC_KEYS = ['hokkaido_notes','hokkaido_info_overrides','hokkaido_field_overrides','hokkaido_photos','hokkaido_covers','hokkaido_custom_spots','hokkaido_order','hokkaido_block_order','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps','hokkaido_pack','hokkaido_shop','hokkaido_rules','hokkaido_docs','hokkaido_hidden_fixed_spots','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_photo_pos','hokkaido_marks','hokkaido_livelinks','hokkaido_mama','hokkaido_surprises','hokkaido_tips_seen','hokkaido_eat_area','hokkaido_eat_plan','hokkaido_detail_covers','hokkaido_hidden_orig','hokkaido_transport_custom','hokkaido_eat_area_custom','hokkaido_sub_spots','hokkaido_spot_day','hokkaido_eat_area_order','hokkaido_todos','hokkaido_reviews','hokkaido_place_pos','hokkaido_place_ug','hokkaido_timeline'];
 const MEDIA_SYNC_KEYS = new Set(['hokkaido_photos','hokkaido_covers','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps']);
 const STRUCTURED_LIST_KEYS = new Set(['hokkaido_shop','hokkaido_rules','hokkaido_todos','hokkaido_docs','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_livelinks','hokkaido_surprises']);
 const cloudSync = {enabled:false, starting:false, applyingRemote:false, pending:{}, timer:null, pollTimer:null, lastError:null, ready:false};
@@ -676,7 +682,7 @@ function flushPendingDayRender(){
 }
 function applyStoreUpdate(key,jsonStr){
   let parsed;try{parsed=JSON.parse(jsonStr);}catch(e){return;}
-  switch(key){case'hokkaido_notes':notesStore=parsed;break;case'hokkaido_info_overrides':infoOverrideStore=parsed||{};break;case'hokkaido_field_overrides':fieldOverrideStore=parsed||{};break;case'hokkaido_photos':photoStore=parsed;break;case'hokkaido_covers':coverStore=parsed;break;case'hokkaido_custom_spots':customSpotsStore=parsed;break;case'hokkaido_order':orderStore=parsed;break;case'hokkaido_block_order':blockOrderStore=parsed;break;case'hokkaido_route_maps':routeMapStore=parsed;break;case'hokkaido_transport_extras':transportExtrasStore=parsed||{};break;case'hokkaido_foliage_maps':foliageMapStore=Array.isArray(parsed)?parsed:[];renderFoliageMaps();return;case'hokkaido_pack':packData=migratePackCategoryNames(parsed);window._packLive=packData;if(isPackComposerEditing()){window._packRemoteRenderPending=true;}else{renderPackList();}return;case'hokkaido_shop':shopData=normalizeStructuredList('hokkaido_shop',parsed);renderShopList();return;case'hokkaido_rules':rulesData=normalizeStructuredList('hokkaido_rules',parsed);renderRulesList();return;case'hokkaido_docs':docsData=mergeDocsWithDefaults(parsed);persistDocs();renderDocsList();return;case'hokkaido_transport_cards':transportCardsData=normalizeStructuredList('hokkaido_transport_cards',parsed);renderTransportCards();return;case'hokkaido_eatshop':eatShopStore=normalizeStructuredList('hokkaido_eatshop',parsed);if(typeof activeDay==='string')renderDayContent();return;case'hokkaido_photo_pos':photoPosStore=parsed||{};safeRenderDayContent();return;case'hokkaido_marks':marksStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderMarksBar();safeRenderDayContent();return;case'hokkaido_livelinks':liveData=normalizeStructuredList('hokkaido_livelinks',parsed);renderLive();return;case'hokkaido_surprises':surprisesData=normalizeStructuredList('hokkaido_surprises',parsed);renderSurpriseAdmin();return;case'hokkaido_tips_seen':tipsSeen=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};return;case'hokkaido_transport_custom':transportCustomStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_detail_covers':detailCoverStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_hidden_orig':hiddenOrigStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_plan':eatPlanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area':eatAreaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_mama':mamaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};refreshMamaButtons(null);if(document.getElementById('mamaModal'))renderMamaList();return;case'hokkaido_hidden_fixed_spots':hiddenFixedSpotsStore=parsed||{};safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();return;case'hokkaido_sub_spots':subSpotStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area_custom':eatAreaCustom=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;case'hokkaido_spot_day':spotDayStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderDayChips();safeRenderDayContent();return;case'hokkaido_place_pos':placePosStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_place_ug':placeUgStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_reviews':reviewStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_todos':todoData=normalizeStructuredList('hokkaido_todos',parsed);renderTodos();return;case'hokkaido_eat_area_order':eatAreaOrder=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;default:return;}
+  switch(key){case'hokkaido_notes':notesStore=parsed;break;case'hokkaido_info_overrides':infoOverrideStore=parsed||{};break;case'hokkaido_field_overrides':fieldOverrideStore=parsed||{};break;case'hokkaido_photos':photoStore=parsed;break;case'hokkaido_covers':coverStore=parsed;break;case'hokkaido_custom_spots':customSpotsStore=parsed;break;case'hokkaido_order':orderStore=parsed;break;case'hokkaido_block_order':blockOrderStore=parsed;break;case'hokkaido_route_maps':routeMapStore=parsed;break;case'hokkaido_transport_extras':transportExtrasStore=parsed||{};break;case'hokkaido_foliage_maps':foliageMapStore=Array.isArray(parsed)?parsed:[];renderFoliageMaps();return;case'hokkaido_pack':packData=migratePackCategoryNames(parsed);window._packLive=packData;if(isPackComposerEditing()){window._packRemoteRenderPending=true;}else{renderPackList();}return;case'hokkaido_shop':shopData=normalizeStructuredList('hokkaido_shop',parsed);renderShopList();return;case'hokkaido_rules':rulesData=normalizeStructuredList('hokkaido_rules',parsed);renderRulesList();return;case'hokkaido_docs':docsData=mergeDocsWithDefaults(parsed);persistDocs();renderDocsList();return;case'hokkaido_transport_cards':transportCardsData=normalizeStructuredList('hokkaido_transport_cards',parsed);renderTransportCards();return;case'hokkaido_eatshop':eatShopStore=normalizeStructuredList('hokkaido_eatshop',parsed);if(typeof activeDay==='string')renderDayContent();return;case'hokkaido_photo_pos':photoPosStore=parsed||{};safeRenderDayContent();return;case'hokkaido_marks':marksStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderMarksBar();safeRenderDayContent();return;case'hokkaido_livelinks':liveData=normalizeStructuredList('hokkaido_livelinks',parsed);renderLive();return;case'hokkaido_surprises':surprisesData=normalizeStructuredList('hokkaido_surprises',parsed);renderSurpriseAdmin();return;case'hokkaido_tips_seen':tipsSeen=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};return;case'hokkaido_transport_custom':transportCustomStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_detail_covers':detailCoverStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_hidden_orig':hiddenOrigStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_plan':eatPlanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area':eatAreaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_mama':mamaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};refreshMamaButtons(null);if(document.getElementById('mamaModal'))renderMamaList();return;case'hokkaido_hidden_fixed_spots':hiddenFixedSpotsStore=parsed||{};safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();return;case'hokkaido_sub_spots':subSpotStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area_custom':eatAreaCustom=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;case'hokkaido_spot_day':spotDayStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderDayChips();safeRenderDayContent();return;case'hokkaido_place_pos':placePosStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_place_ug':placeUgStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_timeline':timelineStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_reviews':reviewStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_todos':todoData=normalizeStructuredList('hokkaido_todos',parsed);renderTodos();return;case'hokkaido_eat_area_order':eatAreaOrder=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;default:return;}
   safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();
 }
 function scheduleCloudPush(key,valueObj){
@@ -1660,10 +1666,10 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
     </div>` : '';
 
   if (!isMainSpot) {
-    return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${safeName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron">▼</div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+    return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${safeName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron">▼</div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
   }
 
-  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${safeName}</h3><p class="short-desc">${safeDesc}</p></div>${favBtnHTML(idx,"on-cover")}<div class="chevron">▼</div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航導出</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${safeName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron">▼</div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航導出</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
 }
 
 /* 讀取檔案並自動壓縮：長邊限制在 1600px、轉存為 JPEG(品質0.82)，
@@ -1817,6 +1823,7 @@ function renderDayContent(){
       ${stayQuickHTML}
       <div id="daySnowSlot">${daySnowBannerHTML(activeDay)}</div>
     </div>
+    ${dayTimelineHTML(activeDay)}
     <div id="day-card-${activeDay}">
       <div class="subtab-content${['weather','transport','routemap','eat'].includes(curSubTab)?'':' active'}" data-type="spots">
         <div class="spots-seg" role="tablist"><button type="button" role="tab" data-view="main" class="${curSubTab==='more'?'':'on'}" onclick="setSpotsView(${activeDay},'main')">今日亮點<em>${mainList.length}</em></button><button type="button" role="tab" data-view="life" class="${curSubTab==='more'?'on':''}" onclick="setSpotsView(${activeDay},'life')">食衣住<em>${lifeList.length}</em></button></div>
@@ -1918,7 +1925,7 @@ async function fetchWeatherFor(k, attempt){
   const timeout = setTimeout(()=>controller.abort(), 9000);
   try{
     if(!navigator.onLine) throw new Error('OFFLINE');
-    const base = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation,snowfall,weather_code&daily=sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTokyo`;
+    const base = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_gusts_10m,precipitation,snowfall,weather_code&daily=sunrise,sunset,uv_index_max,temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Asia%2FTokyo`;
     /* 優先使用日本氣象廳（JMA）模式的數值；若該模式暫時無資料，自動退回一般預報，避免整個天氣頁空白。 */
     let res = await fetch(base + '&models=jma_seamless', { signal: controller.signal }).catch(()=>null);
     let data = (res && res.ok) ? await res.json().catch(()=>null) : null;
@@ -2146,26 +2153,32 @@ function snowAdvice(r){
   return out;
 }
 function daySnowBannerHTML(dayIdx){try{return daySnowBannerHTML_(dayIdx);}catch(e){return '';}}
+/* hk34（移植京都 v105 精簡版）：左邊大大的「❄ 12cm」，右邊一行重點；詳細建議看「天氣」分頁 */
 function daySnowBannerHTML_(dayIdx){
   if(typeof dayIdx!=='number'||!days[dayIdx])return '';
-  const lines=[];let lv=0;
-  const r=daySnowInfo(dayIdx);
-  if(r){lv=snowLevel(r);
-    if(r.snow>=1)lines.push(`預報這天降雪約 <b>${fmtCm(r.snow)} cm</b>（${escHtml(r.city)}）${r.tmin!=null?`，氣溫 ${Math.round(r.tmin)}～${Math.round(r.tmax)}°C`:''}。`);
-    snowAdvice(r).forEach(x=>lines.push(escHtml(x)));
-  }
+  const r=daySnowInfo(dayIdx);let lv=r?snowLevel(r):0;
+  const today=[];
   if(dayIdx===tripTodayIndex()){
     (DAY_CITIES[dayIdx]||['Sapporo']).forEach(k=>{const s=snowNow(k);if(!s)return;
       const parts=[];
-      if(s.depth!=null)parts.push(`積雪約 ${s.depth} cm`);
-      if(s.past>=0.5)parts.push(`過去 24 小時新雪 ${fmtCm(s.past)} cm`);
-      if(s.next12>=0.5)parts.push(`${s.startIn<=0?'現在到':s.startIn+' 小時後起'} 12 小時內再下 ${fmtCm(s.next12)} cm`);
-      if(parts.length)lines.push(`<b>${escHtml(CITIES[k].label)}今日雪況</b>：${parts.join('，')}。${escHtml(roadHint(s))}`);
+      if(s.depth!=null&&s.depth>0)parts.push(`積雪 ${s.depth}cm`);
+      if(s.next12>=0.5)parts.push(`${s.startIn<=0?'現在起':s.startIn+' 小時後起'} 12 小時再下 ${fmtCm(s.next12)}cm`);
+      else if(s.past>=0.5)parts.push(`昨晚到今天新雪 ${fmtCm(s.past)}cm`);
+      if(parts.length)today.push(`${escHtml(CITIES[k].label)}：${parts.join('・')}`);
       if(s.next12>=5)lv=Math.max(lv,2);
     });
   }
-  if(!lines.length)return '';
-  return `<div class="snow-banner${lv>=2?' heavy':''}">${SNOW_ICON}<div><b>${lv>=2?'大雪提醒':'降雪提醒'}</b>${lines.map(x=>`<p>${x}</p>`).join('')}</div></div>`;
+  if(lv<1&&!today.length)return '';
+  const cm=r&&r.snow>=1?fmtCm(r.snow):'';
+  const title=lv>=2?'這天大雪':lv>=1?'這天會下雪':'今日雪況';
+  const tips=[];
+  if(r&&lv>=1)tips.push(escHtml(r.city));
+  if(lv>=2)tips.push('交通易延誤，多留時間');else if(lv>=1)tips.push('穿防滑鞋、步伐放小');
+  const extra=[];
+  if(r&&r.gust>=50)extra.push('強風，纜車可能停駛');
+  if(r&&r.tmin!=null&&lv>=1)extra.push(`${Math.round(r.tmin)}～${Math.round(r.tmax)}°C`);
+  if(extra.length)today.unshift(extra.join('・'));
+  return `<div class="snow-banner day ${lv>=2?'hi':'mid'}" role="note" onclick="switchSubTab(${dayIdx},'weather');document.getElementById('day-card-${dayIdx}')?.scrollIntoView({behavior:'smooth',block:'start'})"><span class="sb-pct">❄${cm?`<b>${cm}</b><small>cm</small>`:''}</span><div class="sb-text"><b>${title}</b>${tips.length?`<span>${tips.join('・')}</span>`:''}${today.length?`<small>${today.join('；')}</small>`:''}</div><span class="sb-more" aria-hidden="true">›</span></div>`;
 }
 function ensureSnowForDay(){
   Promise.all(Object.keys(CITIES).map(k=>fetchSnowFor(k,false))).then(r=>{if(r.some(Boolean))onSnowUpdated();}).catch(()=>{});
@@ -2691,7 +2704,7 @@ function openFormModal({title,fields,onSave,onDelete,saveText='儲存'}){
   document.body.appendChild(wrap);
   wrap.querySelector('[data-close]').onclick=()=>closeFormModal();
   wrap.querySelector('[data-save]').onclick=()=>{
-    const v={};wrap.querySelectorAll('[data-f]').forEach(el=>{v[el.dataset.f]=el.type==='file'?(el.dataset.multi?[...(el.files||[])]:((el.files&&el.files[0])||null)):el.value.trim();});
+    const v={};wrap.querySelectorAll('[data-f]').forEach(el=>{v[el.dataset.f]=el.type==='file'?(el.dataset.multi?[...(el.files||[])]:((el.files&&el.files[0])||null)):el.type==='checkbox'?el.checked:el.value.trim();});
     const r=onSave(v);
     if(r&&typeof r.then==='function'){const btn=wrap.querySelector('[data-save]');btn.disabled=true;btn.textContent='儲存中…';r.then(ok=>{if(ok===false){btn.disabled=false;btn.textContent=saveText;}else closeFormModal();}).catch(()=>{btn.disabled=false;btn.textContent=saveText;});}
     else if(r!==false)closeFormModal();
@@ -3112,7 +3125,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk33-2026-12-18';
+const APP_VERSION='hk34-2026-12-22';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3135,6 +3148,8 @@ function toggleFav(event,key){
   if(typeof activeDay==='string'&&window._eatFavOnly)renderDayContent();
 }
 function favBtnHTML(key,extra=''){const on=!!marksFor(key).fav;return `<button type="button" class="mark-star ${extra} ${on?'on':''}" data-fav="${escAttr(key)}" aria-pressed="${on}" aria-label="收藏" onclick="toggleFav(event,'${jsQuote(key)}')">${on?'★':'☆'}</button>`;}
+/* 京都 v104：有預約資訊的，卡片不用展開就看得到（最多兩行，點開看完整） */
+function bookPeekHTML(key){const m=marksFor(key);if(!m.info)return '';const s=BOOK_STATUS[m.status];return `<div class="book-peek${s?' '+s.cls:''}"><span aria-hidden="true">📌</span><span>${escHtml(String(m.info).trim())}</span></div>`;}
 function statusChipHTML(key){const m=marksFor(key),s=BOOK_STATUS[m.status];return s?`<span class="book-chip ${s.cls}">${s.label}</span>`:'';}
 function marksBoxHTML(key){
   const m=marksFor(key),s=BOOK_STATUS[m.status];
@@ -3463,6 +3478,107 @@ function switchSubTab(dayIdx,tabType){
   if(!isTool)applySpotsView(container,tabType==='more'?'life':'main');
 }
 
+/* ============ hk34（移植京都 v109）：日本氣象廳（JMA）官方預報 ============
+   石狩・空知・後志 016000（石狩地方 016010、後志地方 016030，氣溫點：札幌）、胆振・日高 015000（胆振地方 015010，氣溫點：室蘭）。
+   短期預報＝今天～後天（天氣文字、每 6 小時降水機率、最高最低）；週間預報＝之後到第 7 天。
+   抓不到（離線、被擋）時改用 Open-Meteo 每日預報，不會整塊空白。 */
+const JMA_REGION={Chitose:'is',Sapporo:'is',Otaru:'sr',Toya:'ib'};
+const JMA_REG_INFO={is:{pref:'016000',area:'016010',temp:'札幌',label:'石狩地方（札幌・千歲）'},sr:{pref:'016000',area:'016030',temp:'札幌',label:'後志地方（小樽）'},ib:{pref:'015000',area:'015010',temp:'室蘭',label:'胆振地方（洞爺湖）'}};
+var jmaCache=(()=>{try{return JSON.parse(localStorage.getItem('hokkaido_jma_cache'))||{};}catch(e){return {};}})();
+let jmaLoading=null;
+function jmaDate(t){return String(t||'').slice(0,10);}
+async function fetchJMA(force){
+  const fresh=Object.keys(JMA_REG_INFO).every(r=>jmaCache[r]&&Date.now()-jmaCache[r].at<60*60*1000);
+  if(!force&&fresh)return false;
+  if(!navigator.onLine)return false;
+  if(jmaLoading)return jmaLoading;
+  jmaLoading=(async()=>{
+    let changed=false;
+    for(const pref of [...new Set(Object.values(JMA_REG_INFO).map(v=>v.pref))]){
+      try{
+        const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),9000);
+        const r=await fetch(`https://www.jma.go.jp/bosai/forecast/data/forecast/${pref}.json`,{signal:ctl.signal,cache:'no-store'});clearTimeout(to);
+        if(!r.ok)continue;const j=await r.json();
+        Object.entries(JMA_REG_INFO).filter(([,v])=>v.pref===pref).forEach(([reg,info])=>{const d=parseJMA(j,info);if(d&&Object.keys(d).length){jmaCache[reg]={at:Date.now(),days:d};changed=true;}});
+      }catch(e){}
+    }
+    if(changed){try{localStorage.setItem('hokkaido_jma_cache',JSON.stringify(jmaCache));}catch(e){}}
+    jmaLoading=null;return changed;
+  })();
+  return jmaLoading;
+}
+/* 解析成 {'2026-11-27':{code,text,max,min,pops:[..4],pop}} */
+function parseJMA(j,info){
+  const out={};const day=d=>(out[d]=out[d]||{});
+  const pickArea=(areas,code,name)=>(areas||[]).find(a=>a.area&&(a.area.code===code||a.area.name===name))||null;
+  try{
+    const st=j[0]&&j[0].timeSeries||[];
+    const w=st[0];if(w){const a=pickArea(w.areas,info.area)||(w.areas||[])[0];if(a)w.timeDefines.forEach((t,k)=>{const o=day(jmaDate(t));o.code=a.weatherCodes&&a.weatherCodes[k];o.text=a.weathers&&a.weathers[k]?String(a.weathers[k]).replace(/　/g,' '):'';});}
+    const p=st[1];if(p){const a=pickArea(p.areas,info.area)||(p.areas||[])[0];if(a)p.timeDefines.forEach((t,k)=>{const v=a.pops&&a.pops[k];if(v===''||v==null)return;const o=day(jmaDate(t));const h=Number(String(t).slice(11,13));o.pops=o.pops||[null,null,null,null];o.pops[Math.min(3,Math.floor(h/6))]=Number(v);});}
+    const tt=st[2];if(tt){const a=pickArea(tt.areas,null,info.temp);if(a)tt.timeDefines.forEach((t,k)=>{const v=a.temps&&a.temps[k];if(v===''||v==null)return;const o=day(jmaDate(t));const h=Number(String(t).slice(11,13));if(h<6)o.min=Number(v);else o.max=Number(v);o.tp=a.area.name;});
+      /* 早上發布時，今天的「最低」與「最高」可能相同（代表已過），只保留最高 */
+      Object.values(out).forEach(o=>{if(o.min!=null&&o.max!=null&&o.min===o.max)delete o.min;});}
+    const wk=j[1]&&j[1].timeSeries||[];
+    const w2=wk[0];if(w2){const a=(w2.areas||[])[0];if(a)w2.timeDefines.forEach((t,k)=>{const o=day(jmaDate(t));if(o.code==null&&a.weatherCodes)o.code=a.weatherCodes[k];const pv=a.pops&&a.pops[k];if(!o.pops&&pv!==''&&pv!=null)o.pop=Number(pv);if(a.reliabilities&&a.reliabilities[k])o.rel=a.reliabilities[k];o.weekly=o.weekly||!o.text;});}
+    const t2=wk[1];if(t2){const a=pickArea(t2.areas,null,info.temp)||(t2.areas||[])[0];if(a)t2.timeDefines.forEach((t,k)=>{const o=day(jmaDate(t));const mx=a.tempsMax&&a.tempsMax[k],mn=a.tempsMin&&a.tempsMin[k];let used=false;if(o.max==null&&mx!==''&&mx!=null){o.max=Number(mx);used=true;}if(o.min==null&&mn!==''&&mn!=null){o.min=Number(mn);used=true;}if(used&&!o.tp)o.tp=a.area.name;});}
+  }catch(e){}
+  return out;
+}
+function jmaIcon(code){
+  const c=Number(code);if(!c)return '🌡️';
+  const g=Math.floor(c/100);
+  if(g===1)return c===100?'☀️':[101,110,111].includes(c)?'🌤️':'🌦️';
+  if(g===2)return c===200?'☁️':[201,210,211].includes(c)?'⛅':(String(c).match(/^2(0[4-6]|1[5-7]|2[0-9]|3[0-9]|50|60|70)$/)?'🌨️':'🌧️');
+  if(g===3)return [303,304,309,314,322,329,340,350,361,371].includes(c)?'🌨️':'🌧️';
+  if(g===4)return '❄️';
+  return '🌡️';
+}
+function jmaText(code){
+  const c=Number(code),g=Math.floor(c/100);
+  if(g===1)return c===100?'晴':[101,110,111].includes(c)?'晴時多雲':'晴偶雨';
+  if(g===2)return c===200?'多雲':[201,210,211].includes(c)?'多雲時晴':'多雲偶雨';
+  if(g===3)return '雨';if(g===4)return '雪';return '';
+}
+/* 簡單把常見日文天氣詞換成中文 */
+function jmaTextZh(t){
+  if(!t)return '';
+  return t.replace(/夜のはじめ頃/g,'入夜').replace(/夜遅く/g,'深夜').replace(/明け方/g,'清晨').replace(/日中/g,'白天').replace(/雪か雨/g,'雪或雨').replace(/雨か雪/g,'雨或雪').replace(/ふぶく/g,'暴風雪').replace(/吹雪/g,'暴風雪').replace(/風雪強く/g,'風雪強').replace(/(^|\s)後(\s|$)/g,' → ').replace(/晴れ/g,'晴').replace(/くもり/g,'多雲').replace(/曇り/g,'多雲').replace(/時々/g,'時').replace(/一時/g,'短暫').replace(/のち/g,'→').replace(/所により/g,'局部').replace(/雷を伴う/g,'伴隨雷').replace(/激しく降る/g,'大').replace(/夜/g,'晚上').replace(/朝/g,'早上').replace(/昼前/g,'中午前').replace(/昼過ぎ/g,'中午後').replace(/夕方/g,'傍晚').replace(/から/g,'起').replace(/では/g,'').replace(/ +/g,' ').trim();
+}
+function omDaily(k,iso){
+  const e=weatherEntryFor(k),d=e&&e.data&&e.data.daily;if(!d||!d.time)return null;const x=d.time.indexOf(iso);if(x<0)return null;
+  const v=f=>d[f]&&d[f][x]!=null?d[f][x]:null;
+  if(v('temperature_2m_max')==null)return null;
+  return {max:v('temperature_2m_max'),min:v('temperature_2m_min'),code:v('weather_code'),pop:v('precipitation_probability_max')};
+}
+function dayForecastHTML(i){
+  const iso=dayISO(i),d=days[i],cities=DAY_CITIES[i]||['Sapporo'];
+  const regs=[...new Set(cities.map(k=>JMA_REGION[k]).filter(Boolean))];
+  const rows=[];const seen={};
+  regs.forEach(reg=>{
+    const f=jmaCache[reg]&&jmaCache[reg].days&&jmaCache[reg].days[iso];
+    if(!f||(f.code==null&&f.max==null))return;
+    /* 週間預報是整個府縣一起的：同一府縣內容一樣就合成一行 */
+    const dk=[JMA_REG_INFO[reg].pref,f.code,f.text||'',f.max,f.min,f.pop,(f.pops||[]).join(',')].join('|');
+    if(seen[dk]!=null){rows[seen[dk]]=rows[seen[dk]].replace(/<div class="fc-place">([^<]*)/,(m,x)=>`<div class="fc-place">${x}`);return;}
+    seen[dk]=rows.length;
+    const temp=`${f.max!=null?`<b class="hi">${Math.round(f.max)}°</b>`:''}${f.min!=null?`<b class="lo">${Math.round(f.min)}°</b>`:''}`;
+    const pops=f.pops&&f.pops.some(v=>v!=null)?`<div class="fc-pops">${['0–6','6–12','12–18','18–24'].map((l,k)=>`<span class="${f.pops[k]>=50?'wet':''}"><small>${l}時</small>${f.pops[k]==null?'—':f.pops[k]+'%'}</span>`).join('')}</div>`:(f.pop!=null?`<div class="fc-pops one"><span class="${f.pop>=50?'wet':''}"><small>降水機率</small>${f.pop}%</span>${f.rel?`<em>可信度 ${escHtml(f.rel)}</em>`:''}</div>`:'');
+    rows.push(`<div class="fc-row"><div class="fc-ic">${jmaIcon(f.code)}</div><div class="fc-main"><div class="fc-place">${JMA_REG_INFO[reg].label}<small>（氣溫：${escHtml(f.tp||JMA_REG_INFO[reg].temp)}）</small></div><div class="fc-text">${escHtml(f.text?jmaTextZh(f.text):jmaText(f.code))}</div>${pops}</div><div class="fc-temp">${temp}</div></div>`);
+  });
+  let src='日本氣象廳';
+  if(!rows.length){
+    cities.forEach(k=>{const f=omDaily(k,iso);if(!f)return;const [ic,ds]=wmoInfo(f.code);
+      rows.push(`<div class="fc-row"><div class="fc-ic">${ic}</div><div class="fc-main"><div class="fc-place">${escHtml(CITIES[k].label)}</div><div class="fc-text">${escHtml(ds)}</div>${f.pop!=null?`<div class="fc-pops one"><span class="${f.pop>=50?'wet':''}"><small>降水機率</small>${Math.round(f.pop)}%</span></div>`:''}</div><div class="fc-temp"><b class="hi">${Math.round(f.max)}°</b><b class="lo">${Math.round(f.min)}°</b></div></div>`);});
+    src='Open-Meteo（日本氣象廳模型）';
+  }
+  const t0=new Date(iso+'T00:00:00+09:00').getTime(),past=t0+86400000<Date.now();
+  const body=rows.length?rows.join(''):`<div class="fc-empty">${past?'這天已經過了。':'還太遠，大約前 7 天會出現氣象廳預報。'}</div>`;
+  return `<div class="fc-card"><div class="fc-title">📅 ${d.date}（${d.weekday}）的預報<small>${rows.length?src:''}</small></div>${body}</div>`;
+}
+function refreshJMAAndRender(force){fetchJMA(force).then(ch=>{if(ch&&typeof activeDay==='number'&&(activeSubTabStore[activeDay]==='weather'))safeRenderDayContent();}).catch(()=>{});}
+setTimeout(()=>refreshJMAAndRender(false),3000);
+window.addEventListener('online',()=>refreshJMAAndRender(true));
+
 /* ---------- MaMa 專頁（可貼上整篇部落格文章） ---------- */
 let mamaStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_mama'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistMama(){safeSetItem('hokkaido_mama',mamaStore);}
@@ -3501,6 +3617,7 @@ function openToolsSheet(){
   const install=isStandalone()?'<p class="sheet-note">✅ 已用 App 模式開啟。</p>':(deferredInstall?'<button type="button" class="sheet-btn primary" data-act="install">📲 安裝到主畫面</button>':(ios?'<p class="sheet-note">iPhone／iPad：用 <b>Safari</b> 開啟 → 點下方「分享」→「加入主畫面」。</p>':'<p class="sheet-note">用 Chrome 開啟 → 右上角選單 →「安裝應用程式」或「加到主畫面」。</p>'));
   const wrap=document.createElement('div');wrap.id='toolsSheet';wrap.className='sheet-wrap';
   wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="工具與設定"><div class="sheet-grab"></div><div class="sheet-head"><b>⚙️ 工具與設定</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
+    <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p><div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
     <section><h4>📲 安裝成 App</h4>${install}</section>
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
@@ -3521,7 +3638,8 @@ function openToolsSheet(){
     precache:()=>startOfflinePrecache(true),
     logout:()=>{closeToolsSheet();logoutFamily();},
     surprise:()=>{closeToolsSheet();if(window.snowbird){window.snowbird.resume&&0;window.snowbird.open();}},
-    force:()=>{closeToolsSheet();forceRefreshApp();}
+    force:()=>{closeToolsSheet();forceRefreshApp();},
+    syspad:()=>cycleSysPad()
   };
   wrap.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>acts[b.dataset.act]&&acts[b.dataset.act]());
   renderDeviceStatus();updateOfflineRow();
@@ -3677,7 +3795,7 @@ function dayWeatherPanelHTML(i){
     const when=e.fetchedAt?new Date(e.fetchedAt).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
     return `<div class="dw-card2 ${tone}"><div class="dw-place2">${escHtml(CITIES[k].label)}${e.stale?'<em>快取</em>':''}</div><div class="dw-main2"><span class="dw-ico2">${wxImgHTML(cw.weather_code,cw.wind_speed_10m)}</span><b>${temp}°</b></div><div class="dw-desc2">${desc}${cw.apparent_temperature!=null?`・<b class="dw-feels">體感 ${Math.round(cw.apparent_temperature)}°</b>`:''}</div><div class="dw-metrics2"><span>💨 ${cw.wind_speed_10m} km/h</span><span>${cw.snowfall?`❄ ${cw.snowfall} cm`:`☔ ${cw.precipitation} mm`}</span></div>${snowLineHTML(k)}${sunRow}${when?`<small class="dw-when2">更新 ${when}</small>`:''}${tenki}</div>`;
   }).join('');
-  return `<div class="day-panel dw2"><div class="dw2-head"><div><small>${d.date}（${d.weekday}）</small><strong>今日天氣與穿搭</strong></div><img src="images/nav-weather.webp" alt="" width="64" height="64"></div><div class="dw2-wear"><span class="dw2-wear-ic">🧣</span><div><small>建議穿搭</small><span>${escHtml(d.wear||'')}</span></div></div><div class="dw2-grid${cities.length>1?' two':''}">${cards}</div><button type="button" class="dp-btn" onclick="refreshDayWeather()">更新即時氣象</button><p class="dp-note">日出日落依 ${d.date} 計算；氣溫是「現在」的天氣，出發前 2–3 天再看 tenki.jp 預報。</p><button type="button" class="dp-link" onclick="setTab('weather')">看完整天氣與雨雲圖 ›</button></div>`;
+  return `<div class="day-panel dw2"><div class="dw2-head"><div><small>${d.date}（${d.weekday}）</small><strong>今日天氣與穿搭</strong></div><img src="images/nav-weather.webp" alt="" width="64" height="64"></div><div class="dw2-wear"><span class="dw2-wear-ic">🧣</span><div><small>建議穿搭</small><span>${escHtml(d.wear||'')}</span></div></div>${dayForecastHTML(i)}<div class="dw2-now-label">🕒 現在的天氣（不是那天的預報）</div><div class="dw2-grid${cities.length>1?' two':''}">${cards}</div><button type="button" class="dp-btn" onclick="refreshDayWeather()">更新即時氣象</button><p class="dp-note">日出日落依 ${d.date} 計算；上面「📅 預報」來自日本氣象廳，大約前 7 天才會出現；下面氣溫是「現在」的天氣，出發前 2–3 天再看 tenki.jp 預報。</p><button type="button" class="dp-link" onclick="setTab('weather')">看完整天氣與雨雲圖 ›</button></div>`;
 }
 
 /* ---------- 小驚喜（點角落的小動物：小知識、笑話、旅程照片；同帳號盡量不重複） ---------- */
@@ -4448,7 +4566,7 @@ function gallCardHTML(o){
   if(o.planDay!=null)planBtn=(p===o.planDay)?`<button type="button" class="on" onclick="unplanItem('${q}')">移出今天</button>`:`<button type="button" class="pri" onclick="planTodayQuick('${q}',${o.planDay})">排入今天</button>`;
   else planBtn=`<button type="button" class="${p!=null?'on':'pri'}" onclick="openPlanModal('${q}')">${p!=null?'改日期':'排入日期'}</button>`;
   const edit=o.editId?`<button type="button" class="edit-only" onclick="editEatShop('${o.editId}')">修改</button><button type="button" class="edit-only" onclick="deleteEatShop('${o.editId}')">刪除</button>`:(o.areaKey?`<button type="button" class="edit-only" onclick="editEatArea('${o.areaKey}')">區域</button>`:'');
-  return `<article class="gall-card"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${walk}${(typeof isSapporoArea==='function'&&isSapporoArea(o.area))?`<button type="button" onclick="openPlaceOnMap('${q}')">地圖</button>`:''}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${resv}${planBtn}${edit}</div></div></article>`;
+  return `<article class="gall-card"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${walk}${(typeof isSapporoArea==='function'&&isSapporoArea(o.area))?`<button type="button" onclick="openPlaceOnMap('${q}')">地圖</button>`:''}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${resv}${planBtn}${edit}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
@@ -4895,6 +5013,229 @@ function goToTodos(){const sec=document.getElementById('todoSection');if(sec)sec
 
 /* v99：自己按的按鈕一定立即重畫（不走背景同步的「正在打字」保護） */
 function userRender(){const go=()=>{if(document.getElementById('formModal'))return void setTimeout(go,60);window._dayRemoteRenderPending=false;renderDayContent();};go();}
+/* ============ hk34（移植京丹雅行 v92–v99）：今日時間表（每天一張，點一行就能改，同步給家人） ============ */
+const DAY_TIMELINE=[
+`08:35 桃園起飛｜中華航空 CI130
+13:35 抵達新千歲機場｜入境、領行李
+14:30 新千歲機場逛逛｜國內線美食街、甜點、伴手禮
+16:30 前往支笏湖｜車程約 45 分
+17:30 入住支笏湖 水之謌｜泡湯、旅館晚餐`,
+`08:00 旅館早餐、晨間泡湯
+10:00 支笏湖溫泉街散步
+12:00 溫泉街午餐｜熱食暖身
+13:30 千歲・支笏湖冰濤祭（白天）｜冰柱、冰雕
+15:00 回旅館休息、泡湯
+17:00 冰濤祭夜間點燈｜穿暖、防滑鞋；點燈時間出發前確認
+19:00 旅館晚餐`,
+`08:00 早餐、泡湯
+11:00 退房，溫泉街喝杯熱飲
+13:35 支笏湖巴士出發｜到千歲站轉 JR
+15:15 抵達札幌，入住日航札幌｜札幌站直結
+16:00 北海道廳舊本廳舍（紅磚廳舍）｜從飯店步行約 8 分
+17:00 札幌雪祭 大通會場｜點燈後最漂亮
+19:00 晚餐｜札幌吃逛地圖
+21:00 回飯店休息`,
+`08:30 早餐
+10:00 退房，前往洞爺湖｜飯店接駁，或 JR＋巴士（出發前確認）
+13:00 抵達洞爺湖溫泉，午餐
+15:00 入住 湖の栖｜泡湯、休息
+18:00 晚餐
+20:30 洞爺湖溫泉花火｜約 20 分，湖畔或房間看`,
+`08:00 早餐
+10:00 有珠山纜車｜俯瞰洞爺湖、昭和新山；強風會停駛
+12:00 午餐
+14:00 回旅館休息、泡湯
+18:00 晚餐
+19:30 洞爺湖溫泉 燈光隧道｜點燈時間出發前確認
+20:30 洞爺湖溫泉花火`,
+'',
+`08:00 早餐
+09:30 札幌場外市場｜海鮮丼早午餐
+10:30 マルサン三上商店｜挑活蟹（約 15:00 打烊）
+12:00 回日航札幌拿行李、退房
+13:30 JR 往錢函站｜再搭住宿接駁車
+15:00 入住 山鄉春 Villa -SHUN
+18:00 晚餐，享受山鄉的夜`,
+`09:00 早餐、退房
+10:30 錢函站搭 JR 往南小樽
+11:15 元祖雷除志ん古｜和菓子
+12:00 午餐
+13:30 花窗玻璃美術館（舊高橋倉庫）｜約 17:00 打烊
+15:00 LeTAO 運河店｜下午茶
+16:00 入住 OMO5小樽
+17:30 小樽雪あかりの路｜運河、手宮線點燈
+19:30 晚餐`,
+`07:30 鱗友朝市｜海鮮早餐
+10:00 小樽堺町通り商店街｜玻璃、音樂盒、甜點
+12:30 午餐
+14:00 回飯店休息
+17:30 雪あかりの路再逛一次（可選）
+19:00 晚餐`,
+'',
+`08:00 早餐、退房
+09:00 白い恋人パーク｜札幌站搭地下鐵東西線到宮の沢
+11:00 回札幌站拿行李
+11:45 JR 快速エアポート往新千歲｜約 40 分，大雪多留時間
+12:45 新千歲機場報到、逛伴手禮
+15:05 起飛 → 18:15 抵達桃園｜中華航空 CI131`
+];
+var timelineStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_timeline'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
+function persistTimeline(){safeSetItem('hokkaido_timeline',timelineStore);}
+/* 京都 v96：有多個方案的日子（晴天版／大雪備案）。決定的方案存在 timelineStore['5_plan']，全家同步；各方案的時間表各自可改 */
+const DAY_PLANS={5:[
+  {id:'A',name:'晴天・莫埃來沼',sub:'莫埃來沼公園：玻璃金字塔、冬季雪原散步',level:'戶外，天氣好再去',tl:`09:00 早餐、退房
+11:00 從洞爺湖返回札幌｜交通待確認
+14:00 抵達日航札幌，寄放行李
+15:00 前往莫埃來沼公園｜地下鐵＋巴士，出發前查班次
+15:45 莫埃來沼公園｜玻璃金字塔、冬季雪原
+17:30 回札幌市區
+19:00 晚餐｜札幌吃逛地圖`},
+  {id:'B',name:'大雪・室內逛',sub:'札幌站地下街、百貨與吃逛地圖',level:'不用走雪地',tl:`09:00 早餐、退房
+11:00 從洞爺湖返回札幌｜交通待確認，大雪多留時間
+14:00 抵達日航札幌，寄放行李
+15:00 札幌站地下街、Stellar Place、大丸｜全程室內
+16:30 チ・カ・ホ往大通、ポールタウン｜走地下到狸小路
+18:30 晚餐｜札幌吃逛地圖「只看不用走雪地」`}],
+9:[
+  {id:'A',name:'晴天・藻岩山',sub:'圓山公園、北海道神宮、中島公園、藻岩山夜景',level:'纜車要天氣好',tl:`09:00 早餐、退房
+10:00 JR 小樽 → 札幌｜約 40 分
+11:00 日航札幌寄放行李
+12:00 午餐
+13:00 圓山公園｜雪林散步
+13:45 北海道神宮｜雪中參拜
+15:30 中島公園
+17:00 藻岩山 山頂展望台｜纜車＋迷你纜車，看夜景
+19:30 晚餐
+21:00 回飯店`},
+  {id:'B',name:'風雪・JR塔',sub:'纜車停駛時：北海道神宮＋JR塔 T38 展望室夜景',level:'室內為主',tl:`09:00 早餐、退房
+10:00 JR 小樽 → 札幌｜大雪時可能延誤，出發前查運行
+11:00 日航札幌寄放行李
+12:00 午餐
+13:30 北海道神宮｜地下鐵圓山公園站，雪大就縮短
+15:30 回札幌站，地下街逛逛
+17:00 JR塔 T38 展望室｜飯店同一棟，看夜景（出發前確認開放）
+19:00 晚餐｜札幌吃逛地圖「只看不用走雪地」`}]};
+const tlViewPlan={};
+function dayPlanDecided(i){const v=timelineStore[i+'_plan'];return (DAY_PLANS[i]||[]).some(p=>p.id===v)?v:'';}
+function dayPlanView(i){const ps=DAY_PLANS[i];if(!ps)return '';return ps.some(p=>p.id===tlViewPlan[i])?tlViewPlan[i]:(dayPlanDecided(i)||ps[0].id);}
+function tlKey(i){const p=dayPlanView(i);return p?i+'_'+p:String(i);}
+function timelineText(i){const k=tlKey(i);if(typeof timelineStore[k]==='string')return timelineStore[k];const p=dayPlanView(i);return p?DAY_PLANS[i].find(x=>x.id===p).tl:(DAY_TIMELINE[i]||'');}
+function viewDayPlan(i,id){tlViewPlan[i]=id;userRender();}
+function decideDayPlan(i,id){
+  const prev=timelineStore[i+'_plan'];timelineStore[i+'_plan']=id;tlViewPlan[i]=id;persistTimeline();userRender();
+  const p=DAY_PLANS[i].find(x=>x.id===id);
+  offerUndo(`決定了：${p.id} ${p.name}！全家都會看到 ❄️`,()=>{if(prev===undefined)delete timelineStore[i+'_plan'];else timelineStore[i+'_plan']=prev;persistTimeline();userRender();});
+}
+function dayPlanBarHTML(i){
+  const ps=DAY_PLANS[i];if(!ps)return '';
+  const view=dayPlanView(i),dec=dayPlanDecided(i),cur=ps.find(p=>p.id===view);
+  return `<div class="tl-plans"><div class="tl-plan-status">${dec?`✅ 已決定：<b>${dec} ${escHtml(ps.find(p=>p.id===dec).name)}</b>`:'🤔 還沒決定，看當天天氣再選'}</div><div class="tl-plan-tabs" role="tablist">${ps.map(p=>`<button type="button" role="tab" aria-selected="${p.id===view}" class="tl-plan-tab${p.id===view?' on':''}${p.id===dec?' decided':''}" onclick="viewDayPlan(${i},'${p.id}')"><b>${p.id} ${escHtml(p.name)}</b><small>${escHtml(p.level)}</small>${p.id===dec?'<i>已選</i>':''}</button>`).join('')}</div><div class="tl-plan-sub">${escHtml(cur.sub)}</div>${view!==dec?`<button type="button" class="tl-plan-decide" onclick="decideDayPlan(${i},'${view}')">✅ 就決定 ${view} ${escHtml(cur.name)}！</button>`:''}</div>`;
+}
+function parseTimeline(text){
+  return String(text||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const m=l.match(/^(\d{1,2})[:：](\d{2})\s*(.*)$/);
+    return m?{t:`${m[1].padStart(2,'0')}:${m[2]}`,text:m[3]}:{t:'',text:l};
+  });
+}
+function nowHHMM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function dayTimelineHTML(i){
+  const rows=parseTimeline(timelineText(i));if(!rows.length&&!DAY_PLANS[i])return '';
+  const isToday=typeof tripTodayIndex==='function'&&tripTodayIndex()===i;
+  let nextIdx=-1;
+  if(isToday){const now=nowHHMM();nextIdx=rows.findIndex(r=>r.t&&r.t>=now);}
+  const items=rows.map((r,k)=>{
+    const cls=isToday?(nextIdx>=0&&k<nextIdx-1?' past':k===nextIdx-1&&nextIdx>0?' now':k===nextIdx?' next':(nextIdx<0&&r.t?' past':'')):'';
+    const [title,...rest]=r.text.split('｜');
+    return `<li class="tl-row${cls}" role="button" tabindex="0" title="點一下修改這一項" onclick="editTimelineRow(${i},${k})" onkeydown="if(event.key==='Enter')editTimelineRow(${i},${k})"><span class="tl-time">${escHtml(r.t||'')}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text"><b>${escHtml(title)}</b>${rest.length?`<small>${escHtml(rest.join('｜'))}</small>`:''}${cls===' now'?'<em>進行中</em>':cls===' next'?'<em>下一個</em>':''}</span><span class="tl-pen" aria-hidden="true">✏️</span></li>`;
+  }).join('');
+  const edited=typeof timelineStore[tlKey(i)]==='string';
+  let closed=false;try{closed=!isToday&&!!localStorage.getItem('hokkaido_tl_closed_'+i);}catch(e){}
+  const peek=rows.find(r=>r.t)||rows[0];
+  return `<div class="day-timeline${closed?' closed':''}" data-tl-day="${i}"><button type="button" class="tl-head" aria-expanded="${!closed}" onclick="toggleTimeline(this)"><span class="tl-head-title"><img class="tl-icon" src="images/bird-suitcase.webp" alt="" width="34" height="34">今日時間表</span><span class="tl-head-hint"><span class="tl-when-open">收起 ▲</span><span class="tl-when-closed">點開看 ▼</span></span></button><div class="tl-peek">${peek?`${escHtml(peek.t||'')} ${escHtml(peek.text.split('｜')[0])}… 共 ${rows.length} 項`:''}</div><div class="tl-body">${dayPlanBarHTML(i)}<ol class="tl-list">${items}</ol><div class="tl-foot"><span>點任一行就能修改；時間是建議，依現場與天氣調整。</span><span class="tl-btns"><button type="button" class="tl-add" onclick="editTimelineRow(${i},-1)">＋ 新增一項</button><button type="button" onclick="editTimeline(${i})">整張修改</button>${edited?`<button type="button" class="tl-reset" onclick="resetTimeline(${i})">還原建議</button>`:''}</span></div></div></div>`;
+}
+function toggleTimeline(btn){
+  const card=btn.closest('.day-timeline');if(!card)return;
+  const closed=!card.classList.contains('closed');card.classList.toggle('closed',closed);btn.setAttribute('aria-expanded',String(!closed));
+  try{const k='hokkaido_tl_closed_'+card.dataset.tlDay;closed?localStorage.setItem(k,'1'):localStorage.removeItem(k);}catch(e){}
+}
+function editTimeline(i){
+  openFormModal({title:`修改時間表：D${days[i].dayNum}・${days[i].date}`,fields:[{id:'t',label:'一行一項，開頭寫時間，例如「07:20 搭計程車出發」。想加小字說明，用「｜」隔開。',type:'textarea',rows:14,value:timelineText(i)}],saveText:'儲存',
+    onSave:v=>{if(!v.t){alert('時間表不能是空的；要回到建議版請按「還原建議」。');return false;}const k=tlKey(i),prev=timelineStore[k];timelineStore[k]=v.t;persistTimeline();userRender();offerUndo('已更新時間表',()=>{if(prev===undefined)delete timelineStore[k];else timelineStore[k]=prev;persistTimeline();userRender();});}});
+}
+/* 單行修改：時間＋內容＋小字說明；k=-1 代表新增 */
+function timelineLine(r){return (r.t?r.t+' ':'')+r.text;}
+function saveTimelineRows(i,rows,msg){
+  // 依時間排序（沒寫時間的行跟著前一行），保持原本相對順序
+  let last='';const keyed=rows.map((r,n)=>{if(r.t)last=r.t;return {r,n,key:r.t||last};});
+  keyed.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:a.n-b.n);
+  const text=keyed.map(x=>timelineLine(x.r)).join('\n');
+  const k=tlKey(i),prev=timelineStore[k];timelineStore[k]=text;persistTimeline();userRender();
+  offerUndo(msg,()=>{if(prev===undefined)delete timelineStore[k];else timelineStore[k]=prev;persistTimeline();userRender();});
+}
+function hhmmToMin(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null;}
+function minToHHMM(n){n=((n%1440)+1440)%1440;return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+/* 京都 v94：直觀的時間調整器：大大的時間、± 按鈕、前後項目即時預覽、可整段往後挪 */
+function timeAdjHTML(t,hasLater){
+  const steps=[[-60,'−1 小時'],[-30,'−30 分'],[-10,'−10 分'],[-5,'−5 分'],[5,'+5 分'],[10,'+10 分'],[30,'+30 分'],[60,'+1 小時']];
+  return `<input type="hidden" data-f="t" value="${escAttr(t)}"><div class="ta">
+    <div class="ta-ctx ta-prev"></div>
+    <div class="ta-clock"><button type="button" class="ta-big" aria-label="點一下用轉盤選時間"><span class="ta-val">${t||'--:--'}</span><small>點這裡用轉盤選</small></button><input type="time" class="ta-native" tabindex="-1" aria-hidden="true" value="${escAttr(t)}"></div>
+    <div class="ta-steps">${steps.map(([d,l])=>`<button type="button" data-d="${d}" class="${d<0?'minus':'plus'}">${l}</button>`).join('')}</div>
+    <div class="ta-ctx ta-next"></div>
+    <div class="ta-opts"><button type="button" class="ta-clear">不寫時間</button>${hasLater?'<label class="ta-shift"><input type="checkbox" data-f="shift"> <span>後面時間一起挪<b class="ta-delta"></b></span></label>':''}</div>
+  </div>`;
+}
+function initTimeAdj(wrap,rows,k,origT){
+  const hid=wrap.querySelector('[data-f="t"]'),val=wrap.querySelector('.ta-val'),nat=wrap.querySelector('.ta-native');
+  const prevEl=wrap.querySelector('.ta-prev'),nextEl=wrap.querySelector('.ta-next'),delta=wrap.querySelector('.ta-delta');
+  const others=rows.map((r,n)=>({r,n})).filter(x=>x.n!==k&&x.r.t);
+  const label=r=>escHtml(r.text.split('｜')[0]);
+  const refresh=()=>{
+    const t=hid.value,m=hhmmToMin(t);val.textContent=t||'--:--';nat.value=t||'';
+    const before=m==null?null:others.filter(x=>hhmmToMin(x.r.t)<=m).pop();
+    const after=m==null?null:others.find(x=>hhmmToMin(x.r.t)>m);
+    prevEl.innerHTML=before?`<span>前一項</span><b>${before.r.t}</b> ${label(before.r)}`:(m==null?'沒寫時間的話，會留在原本的位置':'<span>這會是今天第一項</span>');
+    nextEl.innerHTML=after?`<span>下一項</span><b>${after.r.t}</b> ${label(after.r)}`:(m==null?'':'<span>這會是今天最後一項</span>');
+    if(delta){const o=hhmmToMin(origT),d=(o==null||m==null)?0:m-o;delta.textContent=d?`（${d>0?'+':'−'}${Math.abs(d)} 分）`:'';wrap.querySelector('.ta-shift').classList.toggle('dim',!d);}
+  };
+  wrap.querySelectorAll('.ta-steps button').forEach(b=>b.onclick=()=>{const m=hhmmToMin(hid.value);hid.value=minToHHMM((m==null?hhmmToMin(origT)??540:m)+Number(b.dataset.d));refresh();});
+  nat.addEventListener('click',()=>{try{nat.showPicker&&nat.showPicker();}catch(e){}});
+  nat.addEventListener('input',()=>{if(nat.value){hid.value=nat.value.slice(0,5);refresh();}});
+  nat.addEventListener('change',()=>{if(nat.value){hid.value=nat.value.slice(0,5);refresh();}});
+  wrap.querySelector('.ta-clear').onclick=()=>{hid.value='';refresh();};
+  refresh();
+}
+function editTimelineRow(i,k){
+  const rows=parseTimeline(timelineText(i));const isNew=k<0||!rows[k];
+  const cur=isNew?{t:'',text:''}:rows[k];const [title,...rest]=cur.text.split('｜');
+  let startT=cur.t;
+  if(isNew){const last=[...rows].reverse().find(r=>r.t);startT=last?minToHHMM(hhmmToMin(last.t)+30):'09:00';}
+  const hasLater=!isNew&&!!cur.t&&rows.some((r,n)=>n>k&&r.t);
+  openFormModal({title:isNew?'＋ 新增一項':'✏️ 修改這一項',fields:[
+    {id:'title',label:'要做什麼',value:isNew?'':title,placeholder:'例如：搭 JR 去小樽'},
+    {id:'t',type:'custom',label:'幾點？',html:timeAdjHTML(startT,hasLater),init:w=>initTimeAdj(w,rows,isNew?-1:k,cur.t),noFocus:!isNew},
+    {id:'note',label:'小字說明（選填）',value:rest.join('｜'),placeholder:'例如：約 40 分、¥750'}],saveText:'儲存',
+    onDelete:isNew?null:()=>{if(rows.length<=1){alert('至少要留一項；要回到建議版請按「還原建議」。');return;}rows.splice(k,1);saveTimelineRows(i,rows,'已刪除這一項');},
+    onSave:v=>{
+      const t=(v.title||'').replace(/[\n｜]/g,' ').trim();if(!t){alert('請寫上要做什麼。');return false;}
+      const note=(v.note||'').replace(/\n/g,' ').trim();
+      const tm=/^\d{1,2}:\d{2}/.test(v.t||'')?v.t.slice(0,5).padStart(5,'0'):'';
+      const row={t:tm,text:note?`${t}｜${note}`:t};
+      let msg=isNew?'已新增一項':'已修改這一項';
+      if(!isNew&&v.shift&&cur.t&&tm){
+        const d=hhmmToMin(tm)-hhmmToMin(cur.t);
+        if(d){let moved=0;rows.forEach((r,n)=>{if(n>k&&r.t){r.t=minToHHMM(hhmmToMin(r.t)+d);moved++;}});msg=`已修改，後面 ${moved} 項也${d>0?'延後':'提早'} ${Math.abs(d)} 分`;}
+      }
+      if(isNew)rows.push(row);else rows[k]=row;
+      saveTimelineRows(i,rows,msg);
+    }});
+}
+function resetTimeline(i){
+  if(!confirm('把這天的時間表還原成建議版本？'))return;
+  const k=tlKey(i),prev=timelineStore[k];delete timelineStore[k];persistTimeline();userRender();
+  offerUndo('已還原建議時間表',()=>{timelineStore[k]=prev;persistTimeline();userRender();});
+}
+
 /* ============ hk22（移植京丹雅行 v92–v95）：每日回顧（每個帳號各寫一則，全家都看得到） ============ */
 var reviewStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_reviews'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistReviews(){safeSetItem('hokkaido_reviews',reviewStore);}
@@ -5467,5 +5808,60 @@ CRITTER_IMGS.length=0;for(let i=1;i<=8;i++)CRITTER_IMGS.push(`snowbird/assets/sn
 (function(){const d=document.querySelector('.route-timeline-card');if(!d)return;
   try{if(localStorage.getItem('hokkaido_rt_open')==='0')d.open=false;}catch(e){}
   d.addEventListener('toggle',()=>{try{localStorage.setItem('hokkaido_rt_open',d.open?'1':'0')}catch(e){}});})();
+
+/* 京都 v106：上方工具列（★／編輯／字放大／⚙️）捲動後固定在畫面最上面；
+   下方導覽列依瀏覽器實際可見範圍往上抬（Samsung 瀏覽器有時會被手機導覽列蓋住） */
+(function pinToolsAndNav(){
+  function init(){
+    const top=document.querySelector('#main-header .header-top');if(!top||!('IntersectionObserver' in window))return;
+    const sentinel=document.createElement('div');sentinel.className='tools-sentinel';top.parentNode.insertBefore(sentinel,top);
+    const holder=document.createElement('div');holder.className='tools-holder';top.parentNode.insertBefore(holder,top.nextSibling);
+    let pinned=false;
+    const place=()=>{if(!pinned)return;const app=document.querySelector('.app')||document.body;const r=app.getBoundingClientRect();
+      const bar=document.querySelector('.edit-mode-bar');let bh=0;if(bar&&getComputedStyle(bar).display!=='none'){const br=bar.getBoundingClientRect();if(br.top<=1&&br.bottom>0)bh=br.bottom;}
+      top.style.left=r.left+'px';top.style.width=r.width+'px';const st=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sys-top'))||0;top.style.top=(bh+st)+'px';document.documentElement.style.setProperty('--pin-top',Math.round(bh+st+top.offsetHeight)+'px');};
+    const setPinned=on=>{if(on===pinned)return;pinned=on;
+      if(on){holder.style.height=top.offsetHeight+'px';document.body.classList.add('tools-pinned');place();}
+      else{document.body.classList.remove('tools-pinned');holder.style.height='0';top.style.left=top.style.width=top.style.top='';document.documentElement.style.removeProperty('--pin-top');}};
+    new IntersectionObserver(es=>es.forEach(e=>setPinned(!e.isIntersecting&&e.boundingClientRect.top<0)),{threshold:0}).observe(sentinel);
+    let raf=0;const later=()=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;place();});};
+    window.addEventListener('resize',later);window.addEventListener('scroll',later,{passive:true});document.addEventListener('click',()=>setTimeout(place,50),true);
+  }
+  function navGap(){
+    const vv=window.visualViewport;if(!vv)return;
+    const gap=window.innerHeight-(vv.height+vv.offsetTop);
+    /* 太大的差距通常是鍵盤打開，不跟著抬 */
+    document.documentElement.style.setProperty('--vv-gap',(gap>0&&gap<140?Math.round(gap):0)+'px');
+  }
+  if(window.visualViewport){visualViewport.addEventListener('resize',navGap);visualViewport.addEventListener('scroll',navGap);}
+  window.addEventListener('resize',navGap);
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{init();navGap();});else{init();navGap();}
+})();
+
+/* 京都 v108：有些手機（例如 Samsung）把安裝的 App 畫到狀態列和底部按鈕下面，卻不告訴網頁要留多少空間。
+   偵測到「App 高度＝整個螢幕高度」且瀏覽器回報 0 時，自己留出上下空間；⚙️ 裡也可以手動開關。 */
+function sysPadMode(){try{return localStorage.getItem('hokkaido_sys_pad')||'auto';}catch(e){return 'auto';}}
+function applySysInsets(){
+  const root=document.documentElement;
+  const probe=document.createElement('div');probe.style.cssText='position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);';
+  document.body.appendChild(probe);const cs=getComputedStyle(probe);const envT=parseFloat(cs.paddingTop)||0,envB=parseFloat(cs.paddingBottom)||0;probe.remove();
+  const portrait=window.innerHeight>window.innerWidth;
+  const fullScreen=portrait&&screen.height&&Math.abs(window.innerHeight-screen.height)<=6;
+  const mode=sysPadMode();
+  const on=mode==='on'||(mode==='auto'&&fullScreen&&envT<1&&envB<1);
+  root.style.setProperty('--sys-top',on?'32px':'0px');
+  root.style.setProperty('--sys-bottom',on?'48px':'0px');
+  document.body.classList.toggle('sys-pad',on);
+}
+function cycleSysPad(){
+  const order={auto:'on',on:'off',off:'auto'};const next=order[sysPadMode()]||'auto';
+  try{localStorage.setItem('hokkaido_sys_pad',next);}catch(e){}
+  applySysInsets();
+  const lbl={auto:'自動',on:'開（一定留空間）',off:'關'};if(typeof showToast==='function')showToast('上下留空間：'+lbl[next]);
+  const b=document.querySelector('#toolsSheet [data-act="syspad"]');if(b)b.textContent='上下留空間：'+lbl[next];
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',applySysInsets);else applySysInsets();
+window.addEventListener('resize',()=>setTimeout(applySysInsets,100));
+
 /* hk14：主程式跑完的記號（給 index.html 的啟動檢查用） */
 window.__appReady=true;

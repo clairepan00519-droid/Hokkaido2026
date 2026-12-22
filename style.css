@@ -2750,3 +2750,159 @@ body.large-text .pk-near button:nth-child(n+2){display:none;}
 .lg.ug{background:#3F6CC4!important;border-radius:3px!important;height:6px!important;width:18px!important;}
 .lg.roof{background:repeating-linear-gradient(90deg,#D9A93B 0 3px,transparent 3px 7px)!important;border-radius:3px!important;height:6px!important;width:18px!important;}
 .pm-opts [data-act="ugonly"].on{background:var(--blue)!important;color:#fff!important;}
+/* ===== hk34：移植京丹雅行 v104–v108 ===== */
+/* v104：預約資訊不用展開就看得到 */
+.book-peek{display:flex;gap:5px;align-items:flex-start;margin-top:6px;padding:5px 9px;border-radius:10px;background:#eef7f0;border:1px solid #cfe6d6;color:#1f5e37;font-size:13px;font-weight:700;line-height:1.45;}
+.book-peek>span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;word-break:break-word;}
+.book-peek.todo{background:#fff6e6;border-color:#f3dcae;color:#8a5a12;}
+.book-peek.paid{background:#eef3fb;border-color:#cfdcf0;color:#2c4f86;}
+.guide-card.open .book-peek>span:last-child,.sub-spot-card.open .book-peek>span:last-child{-webkit-line-clamp:unset;}
+.guide-header .book-peek{background:rgba(238,247,240,.94);}
+.guide-header .book-peek.todo{background:rgba(255,246,230,.94);}
+.guide-header .book-peek.paid{background:rgba(238,243,251,.94);}
+/* v106：上方工具列捲動後固定；下方導覽列不被手機導覽列蓋住 */
+.tools-sentinel{height:1px;margin-bottom:-1px;}
+.tools-holder{height:0;}
+body.tools-pinned #main-header .header-top{position:fixed;z-index:650;box-sizing:border-box;padding:calc(6px + env(safe-area-inset-top,0px)) 12px 6px;background:rgba(244,247,253,.94);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px -8px rgba(25,36,67,.45);border-radius:0 0 16px 16px;}
+.bottom-nav{bottom:calc(max(12px, env(safe-area-inset-bottom)) + var(--vv-gap,0px))!important;}
+body.tools-pinned .guide-card.open>.guide-header,body.tools-pinned .sub-spot-card.open>.sub-spot-header{top:var(--pin-top,0px)!important;}
+/* v108：手機沒回報安全區時，自己留出狀態列／底部按鈕的空間 */
+body.sys-pad{padding-top:var(--sys-top,0px);}
+body.sys-pad .bottom-nav{bottom:calc(12px + var(--sys-bottom,0px) + var(--vv-gap,0px))!important;}
+body.sys-pad{padding-bottom:calc(110px + var(--sys-bottom,0px));}
+body.sys-pad.mode-edit .edit-mode-bar{top:var(--sys-top,0px);}
+body.sys-pad .undo-toast,body.sys-pad .update-banner{bottom:calc(84px + var(--sys-bottom,0px))!important;}
+/* hk34：今日時間表、時間調整器、一天多方案（移植京丹雅行 v92–v99，改成北海道藍） */
+.day-timeline{margin:0 0 14px;padding:4px 14px 10px;border-radius:20px;background:#FBFCFF;border:1.5px solid #D6E0F2;box-shadow:0 6px 16px -14px rgba(25,40,80,.5);}
+.day-timeline summary{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;list-style:none;}
+.day-timeline summary::-webkit-details-marker{display:none;}
+.day-timeline summary span{font-size:17px;font-weight:900;color:var(--ink);}
+.day-timeline summary small{margin-left:auto;font-size:12.5px;color:#6F7FA0;}
+.tl-list{list-style:none;margin:2px 0 6px;padding:0;position:relative;}
+.tl-row{display:grid;grid-template-columns:52px 14px 1fr;align-items:start;gap:8px;padding:7px 0;position:relative;}
+.tl-row::before{content:'';position:absolute;left:66px;top:0;bottom:0;width:2px;background:#D6E0F2;}
+.tl-row:first-child::before{top:16px;}.tl-row:last-child::before{bottom:calc(100% - 16px);}
+.tl-time{font-size:15px;font-weight:900;color:#2B5BAA;font-variant-numeric:tabular-nums;padding-top:1px;}
+.tl-dot{width:12px;height:12px;margin-top:5px;border-radius:50%;background:#fff;border:3px solid #5B86D6;position:relative;z-index:1;}
+.tl-text b{display:block;font-size:15.5px;font-weight:800;color:var(--ink);line-height:1.45;}
+.tl-text small{display:block;margin-top:2px;font-size:13px;color:#6A7590;line-height:1.5;}
+.tl-text em{display:inline-block;margin-top:4px;font-style:normal;font-size:12px;font-weight:900;padding:1px 10px;border-radius:999px;background:#EAF1FD;color:#2B5BAA;}
+.tl-row.past{opacity:.45;}
+.tl-row.now .tl-dot{background:#5B86D6;}
+.tl-row.now em{background:#2B5BAA;color:#fff;}
+.tl-row.next .tl-dot{border-color:#2f8a52;}
+.tl-row.next em{background:#e6f4ea;color:#23683d;}
+.tl-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;font-size:12.5px;color:#6F7FA0;}
+.tl-foot button{min-height:38px;padding:0 14px;border:0;border-radius:999px;background:#eef3fb;color:var(--blue);font:inherit;font-size:13.5px;font-weight:800;cursor:pointer;margin-left:6px;}
+.tl-foot button.tl-reset{background:#fde4df;color:#c1502f;}
+body.large-text .tl-text b{font-size:16px!important;}
+.tl-row{grid-template-columns:52px 14px 1fr 22px;cursor:pointer;border-radius:10px;-webkit-tap-highlight-color:transparent;}
+.tl-row:active{background:#F1F5FD;}
+.tl-pen{font-size:13px;opacity:.45;padding-top:3px;text-align:center;}
+.tl-btns{display:flex;flex-wrap:wrap;gap:6px;}
+.tl-foot .tl-btns button{margin-left:0;}
+.tl-foot button.tl-add{background:#e6f4ea;color:#23683d;}
+.day-timeline summary span{display:inline-flex;align-items:center;gap:6px;}
+.tl-icon{width:34px;height:34px;object-fit:contain;margin:-6px 0;}
+.ta{display:flex;flex-direction:column;gap:10px;}
+.ta-ctx{font-size:13.5px;color:#5A6683;background:#F3F6FB;border-radius:10px;padding:8px 10px;line-height:1.5;min-height:20px;}
+.ta-ctx:empty{display:none;}
+.ta-ctx span{display:inline-block;font-size:11.5px;font-weight:800;color:#6F7FA0;margin-right:6px;}
+.ta-ctx b{color:#2B5BAA;margin-right:4px;font-variant-numeric:tabular-nums;}
+.ta-clock{position:relative;}
+.ta-big{width:100%;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 0 8px;border:2px solid #D6E0F2;border-radius:18px;background:#fff;font:inherit;cursor:pointer;}
+.ta-val{font-size:46px;font-weight:900;color:#2B5BAA;letter-spacing:2px;font-variant-numeric:tabular-nums;line-height:1.15;}
+.ta-big small{font-size:12px;color:#6F7FA0;}
+.spot-edit-field .ta-native{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;margin:0;cursor:pointer;-webkit-appearance:none;appearance:none;}
+.ta-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.ta-steps button{min-height:46px;border:0;border-radius:12px;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;}
+.ta-steps .minus{background:#eef3fb;color:var(--blue);}
+.ta-steps .plus{background:#EAF1FD;color:#2B5BAA;}
+.ta-steps button:active{transform:scale(.95);}
+.ta-opts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.ta-clear{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:#6A7590;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
+.ta-shift{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-height:44px;padding:4px 12px;border-radius:12px;background:#e6f4ea;color:#23683d;font-size:14px;font-weight:800;cursor:pointer;}
+.spot-edit-field .ta-shift input{width:22px;height:22px;flex:0 0 22px;margin:0;}
+.ta-shift.dim{opacity:.55;}
+.tl-plans{margin:4px 0 8px;padding:10px;border-radius:14px;background:#F6F9FE;border:1px solid #D6E0F2;}
+.tl-plan-status{font-size:13.5px;color:#4F5B78;margin-bottom:8px;}
+.tl-plan-status b{color:#23683d;}
+.tl-plan-tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;}
+.tl-plan-tab{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-height:54px;padding:7px 10px;border:2px solid #D6E0F2;border-radius:12px;background:#fff;font:inherit;text-align:left;cursor:pointer;}
+.tl-plan-tab b{font-size:15px;font-weight:900;color:var(--ink);}
+.tl-plan-tab small{font-size:11.5px;color:#6F7FA0;line-height:1.35;}
+.tl-plan-tab.on{border-color:#5B86D6;background:#E3ECFC;box-shadow:0 3px 10px rgba(91,134,214,.2);}
+.tl-plan-tab.on b{color:#2B5BAA;}
+.tl-plan-tab i{position:absolute;top:-8px;right:6px;font-style:normal;font-size:11px;font-weight:900;padding:1px 8px;border-radius:999px;background:#2f8a52;color:#fff;}
+.tl-plan-sub{margin:8px 2px 0;font-size:13.5px;font-weight:800;color:#1F3E78;}
+.tl-plan-decide{display:block;width:100%;min-height:46px;margin-top:8px;border:0;border-radius:999px;background:#2f8a52;color:#fff;font:inherit;font-size:15px;font-weight:900;cursor:pointer;}
+.tl-head{display:flex;align-items:center;gap:8px;width:100%;min-height:52px;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.tl-head-title{display:inline-flex;align-items:center;gap:6px;font-size:17px;font-weight:900;color:var(--ink);}
+.tl-head-hint{margin-left:auto;font-size:13px;font-weight:800;color:#2B5BAA;background:#EAF1FD;border-radius:999px;padding:5px 12px;}
+.tl-when-closed{display:none;}
+.day-timeline.closed .tl-when-open{display:none;}
+.day-timeline.closed .tl-when-closed{display:inline;}
+.day-timeline.closed .tl-body{display:none;}
+.tl-peek{display:none;font-size:13.5px;color:#6A7590;padding:0 2px 6px;}
+.day-timeline.closed .tl-peek{display:block;}
+/* hk34：降雪提醒精簡版（左邊大字、右邊一行重點） */
+#daySnowSlot .snow-banner.day{margin:12px 0 4px;}
+.snow-banner.day{align-items:center;gap:10px;padding:8px 12px;border-radius:14px;border:0;cursor:pointer;box-shadow:0 6px 14px -8px rgba(30,70,150,.55);}
+.snow-banner.day.hi{background:linear-gradient(135deg,#3A64C8,#24418C);color:#fff;}
+.snow-banner.day.mid{background:#E8F0FF;color:#1E3F7E;border:1.5px solid #A9C1EE;box-shadow:none;}
+.snow-banner.day .sb-pct{flex:none;display:inline-flex;align-items:baseline;gap:2px;font-size:20px;line-height:1;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.2);}
+.snow-banner.day.mid .sb-pct{background:#fff;}
+.snow-banner.day .sb-pct b{font-size:22px;font-weight:900;margin-left:2px;}
+.snow-banner.day .sb-pct small{font-size:12px;font-weight:800;}
+.snow-banner.day .sb-text{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.35;}
+.snow-banner.day .sb-text b{font-size:15px;font-weight:900;}
+.snow-banner.day .sb-text span{font-size:13px;opacity:.95;}
+.snow-banner.day .sb-text small{font-size:12px;margin-top:2px;opacity:.9;}
+.snow-banner.day .sb-more{flex:none;font-size:22px;font-weight:900;opacity:.6;}
+/* hk34：日本氣象廳官方預報（移植京都 v109） */
+.fc-card{margin:10px 0 12px;padding:12px;border-radius:16px;background:#fff;border:1.5px solid #d9e6f5;box-shadow:0 6px 16px -12px rgba(30,80,150,.45);}
+.fc-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:16px;font-weight:900;color:#1d4a80;margin-bottom:6px;}
+.fc-title small{font-size:11.5px;font-weight:700;color:#7a8ba3;}
+.fc-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #e3ebf5;}
+.fc-row:first-of-type{border-top:0;}
+.fc-ic{font-size:32px;text-align:center;line-height:1;}
+.fc-place{font-size:14.5px;font-weight:900;color:var(--ink);}
+.fc-place small{font-size:12px;font-weight:700;color:#8a96a8;}
+.fc-text{font-size:13.5px;color:#4a5a70;line-height:1.45;margin-top:1px;}
+.fc-temp{display:flex;flex-direction:column;align-items:flex-end;gap:0;line-height:1.15;}
+.fc-temp .hi{font-size:22px;font-weight:900;color:#d0532c;}
+.fc-temp .lo{font-size:17px;font-weight:800;color:#2f6fb8;}
+.fc-pops{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap;}
+.fc-pops span{display:flex;flex-direction:column;align-items:center;min-width:46px;padding:3px 6px;border-radius:8px;background:#f1f5fa;font-size:13.5px;font-weight:800;color:#3d5677;}
+.fc-pops span small{font-size:10.5px;font-weight:700;color:#8a96a8;}
+.fc-pops span.wet{background:#2f7fd8;color:#fff;}
+.fc-pops span.wet small{color:#dceaff;}
+.fc-pops.one em{align-self:center;font-style:normal;font-size:11.5px;color:#8a96a8;margin-left:4px;}
+.fc-empty{font-size:13.5px;color:#7a8ba3;padding:6px 0;}
+.dw2-now-label{margin:12px 2px 6px;font-size:14px;font-weight:900;color:#4a5a70;}
+/* ===== hk34：桌機寬版編輯模式（只在 1050px 以上生效） ===== */
+@media(min-width:1050px){
+  .workbench-segment.three{grid-template-columns:1fr 1fr;}
+  .workbench-segment.three button:last-child{grid-column:1/-1;}
+  body.layout-wide{--wide-w:min(1180px,calc(100vw - 350px));--wide-l:max(310px,calc(50vw - 447px));padding-top:20px;}
+  body.layout-wide .desktop-workbench{left:22px;top:20px;}
+  body.layout-wide .app{width:var(--wide-w);max-width:none;margin:0 0 130px var(--wide-l);border:0;border-radius:26px;box-shadow:0 24px 60px -20px rgba(25,36,67,.28);}
+  body.layout-wide .app::before{display:none;}
+  body.layout-wide .header{padding-top:12px;}
+  body.layout-wide .bottom-nav{left:calc(var(--wide-l) + var(--wide-w) / 2);width:min(640px,calc(var(--wide-w) - 40px));}
+  body.layout-wide .undo-toast{left:calc(var(--wide-l) + var(--wide-w) / 2);}
+  body.layout-wide .update-banner{left:calc(var(--wide-l) + 20px);right:auto;width:min(560px,calc(var(--wide-w) - 40px));}
+  /* 每日頁：上方「今天概要」和「今日時間表」左右並排，下面景點卡兩欄 */
+  body.layout-wide #dayContent{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px;align-items:start;}
+  body.layout-wide #dayContent>*{grid-column:1/-1;min-width:0;}
+  body.layout-wide #dayContent>.day-card-head{grid-column:1;}
+  body.layout-wide #dayContent>.day-timeline{grid-column:2;margin-top:14px;max-height:calc(100vh - 140px);overflow:auto;}
+  body.layout-wide #dayContent>.day-card-head:not(:has(+ .day-timeline)){grid-column:1/-1;}
+  body.layout-wide .spots-pane.active{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;align-items:start;}
+  body.layout-wide .spots-pane.active>*{grid-column:1/-1;min-width:0;}
+  body.layout-wide .spots-pane.active>.guide-card:not(.open),body.layout-wide .spots-pane.active>.sub-spot-card:not(.open){grid-column:auto;}
+  body.layout-wide .day-review{max-width:none;}
+  body.layout-wide .detail-sheet,body.layout-wide .mama-page{width:min(100%,760px)!important;}
+}
+.ta-delta{white-space:nowrap;margin-left:4px;}
+.fc-place small{display:block;margin-top:1px;}
