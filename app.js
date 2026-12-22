@@ -815,7 +815,7 @@ const days = [
     hotel(H_TOYA,"湖畔旅館，連住兩晚。",SCENE.fireworks,{tags:["連住2晚"]})
   ]},
 {dayNum:"5",date:"2/8",weekday:"一",region:"有珠山纜車・燈光隧道",enRegion:"有珠山纜車・燈光隧道",drive:"🚡 洞爺湖溫泉周邊",title:"往山上，往光裡",dayDesc:"有珠山纜車與湖畔光廊",wear:"山頂強風，防風外套必備",weatherIco:"🚡",spots:[
-    S("有珠山纜車","activity","搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。",{dur:"約1.5–2小時",fullDesc:"山頂有展望台可同時看到洞爺湖與昭和新山。天氣晴朗時視野最好；強風時纜車可能停駛，出發前先查營運。",img:SCENE.gondola}),
+    S("有珠山纜車","activity","搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。",{hours:"冬季約 9:00–16:00，強風停駛（出發前確認）",dur:"約1.5–2小時",fullDesc:"山頂有展望台可同時看到洞爺湖與昭和新山。天氣晴朗時視野最好；強風時纜車可能停駛，出發前先查營運。",img:SCENE.gondola}),
     S("洞爺湖溫泉 燈光隧道","attraction","Lake Toya Onsen Illumination Tunnel，冬季夜間的燈光隧道。",{tags:["夜間"],fullDesc:"溫泉街上的冬季點燈，晚餐後散步過去即可。點燈期間與時間請出發前確認。",img:SCENE.fireworks})
   ],moreSpots:[
     hotel(H_TOYA,"第二晚，續住。",SCENE.gondola)
@@ -826,7 +826,7 @@ const days = [
     hotel(H_NIKKO,"回到札幌站的飯店。",SCENE.moerenuma)
   ]},
 {dayNum:"7",date:"2/10",weekday:"三",region:"場外市場 → 錢函",enRegion:"場外市場 → 錢函",drive:"🚆 JR 往錢函站，再搭住宿接駁車",title:"吃飽，住進山鄉",dayDesc:"場外市場尋鮮，錢函小住",wear:"市場早晨冷，海邊風大",weatherIco:"🦀",spots:[
-    S("札幌場外市場","attraction","札幌中央批發市場旁的市場街，海鮮丼與帝王蟹。",{tags:["早餐"],dur:"約1–1.5小時",fullDesc:"一早來吃海鮮丼最划算，許多店家下午就收攤。螃蟹可以請店家現場處理。",img:SCENE.crab}),
+    S("札幌場外市場","attraction","札幌中央批發市場旁的市場街，海鮮丼與帝王蟹。",{hours:"多數店家約 6:00–14:00（出發前確認）",tags:["早餐"],dur:"約1–1.5小時",fullDesc:"一早來吃海鮮丼最划算，許多店家下午就收攤。螃蟹可以請店家現場處理。",img:SCENE.crab}),
     S("マルサン三上商店","attraction","場外市場的鮮魚店，可現場挑活蟹請店家處理；附設食堂「まるさん亭」。",{tags:["活蟹"],dur:"約1小時",hours:"打烊約 15:00（出發前確認）",fullDesc:"可以在水槽挑選活螃蟹，請店家幫忙剪殼方便食用。附設的まるさん亭可以吃市場定食，評論常推薦加價升級半隻蟹的味噌湯。下午 3 點左右打烊，早點去選擇較多。",mapQuery:"マルサン三上商店",img:SCENE.crab})
   ],moreSpots:[
     hotel(H_SHUN,"錢函海邊的獨棟別墅。",SCENE.crab)
@@ -839,21 +839,21 @@ const days = [
     hotel(H_OMO,"小樽運河附近，連住兩晚。",SCENE.cheesecake,{tags:["連住2晚"]})
   ]},
 {dayNum:"9",date:"2/12",weekday:"五",region:"小樽・鱗友朝市 → 堺町通",enRegion:"鱗友朝市 → 堺町通",drive:"🚶 小樽市區步行",title:"喜歡的，再逛一次",dayDesc:"鱗友朝市與堺町的小店",wear:"注意結冰路面，手套方便拿東西",weatherIco:"🛍️",spots:[
-    S("鱗友朝市","attraction","小樽在地人也會去的朝市，海鮮早餐。",{tags:["早餐"],fullDesc:"朝市一早開門、中午前後就陸續收攤，早點出門。",img:SCENE.market}),
-    S("小樽堺町通り商店街","shopping","玻璃工藝、音樂盒、甜點與伴手禮集中的街道。",{dur:"半天",fullDesc:"街道不長但店家密集，慢慢逛很容易就半天。坡道與人行道可能結冰。",img:SCENE.market})
+    S("鱗友朝市","attraction","小樽在地人也會去的朝市，海鮮早餐。",{hours:"約 4:00–14:00，週日公休（出發前確認）",tags:["早餐"],fullDesc:"朝市一早開門、中午前後就陸續收攤，早點出門。",img:SCENE.market}),
+    S("小樽堺町通り商店街","shopping","玻璃工藝、音樂盒、甜點與伴手禮集中的街道。",{hours:"多數店家約 9:00–18:00（出發前確認）",dur:"半天",fullDesc:"街道不長但店家密集，慢慢逛很容易就半天。坡道與人行道可能結冰。",img:SCENE.market})
   ],moreSpots:[
     hotel(H_OMO,"第二晚，續住。",SCENE.market)
   ]},
 {dayNum:"10",date:"2/13",weekday:"六",region:"小樽 → 札幌・圓山 → 藻岩山",enRegion:"小樽 → 圓山 → 藻岩山",drive:"🚆 小樽回札幌，市內地下鐵／市電",title:"許個願，等城亮起",dayDesc:"北海道神宮到藻岩山夜景",wear:"夜景展望台極冷，全副武裝",weatherIco:"⛩️",spots:[
     S("圓山公園","attraction","北海道神宮旁的公園，冬天是安靜的雪林。",{fullDesc:"從地下鐵圓山公園站步行即到，可順路走到北海道神宮。",img:SCENE.shrine}),
-    S("北海道神宮","attraction","札幌最重要的神社，雪中參拜。",{dur:"約1小時",fullDesc:"參道兩旁的樹林積雪很美。境內有六花亭的茶屋，可以吃剛烤好的判官餅。",img:SCENE.shrine}),
+    S("北海道神宮","attraction","札幌最重要的神社，雪中參拜。",{hours:"冬季約 9:00–16:00（出發前確認）",dur:"約1小時",fullDesc:"參道兩旁的樹林積雪很美。境內有六花亭的茶屋，可以吃剛烤好的判官餅。",img:SCENE.shrine}),
     S("中島公園","attraction","市中心的公園，冬季雪景與豐平館。",{fullDesc:"有時間再去，前往藻岩山纜車前的順路一站。",img:SCENE.shrine}),
-    S("藻岩山 山頂展望台","activity","搭纜車與迷你纜車上山，看札幌夜景。",{tags:["夜間"],dur:"約1.5小時",fullDesc:"札幌夜景名所，可以看到整片城市燈海。山頂非常冷，看完夜景就下山。強風時纜車可能停駛。",img:SCENE.shrine})
+    S("藻岩山 山頂展望台","activity","搭纜車與迷你纜車上山，看札幌夜景。",{hours:"纜車約 10:30–22:00，上山末班約 21:30（出發前確認）",tags:["夜間"],dur:"約1.5小時",fullDesc:"札幌夜景名所，可以看到整片城市燈海。山頂非常冷，看完夜景就下山。強風時纜車可能停駛。",img:SCENE.shrine})
   ],moreSpots:[
     hotel(H_NIKKO,"最後一晚，回到札幌站。",SCENE.shrine)
   ]},
 {dayNum:"11",date:"2/14",weekday:"日",region:"白色戀人公園 → 返程",enRegion:"白色戀人公園 → 新千歲 → 桃園",drive:"✈️ CI131 15:05 起飛，預留大雪緩衝",title:"最後一口，留給甜",dayDesc:"白色戀人與返家的航程",wear:"機艙備薄外套，羽絨可收納",weatherIco:"💌",spots:[
-    S("白い恋人パーク（白色戀人公園）","attraction","石屋製菓的觀光工廠與歐風庭園。",{dur:"約1.5小時",fullDesc:"可以參觀白色戀人的生產線與巧克力工廠，冬天庭園有點燈裝飾。上午去，之後直接前往機場。",img:SCENE.koibito}),
+    S("白い恋人パーク（白色戀人公園）","attraction","石屋製菓的觀光工廠與歐風庭園。",{hours:"約 10:00–17:00（出發前確認）",dur:"約1.5小時",fullDesc:"可以參觀白色戀人的生產線與巧克力工廠，冬天庭園有點燈裝飾。上午去，之後直接前往機場。",img:SCENE.koibito}),
     S("15:05 CTS → 18:15 TPE","transport","中華航空 CI131，新千歲飛桃園。",{dur:"約4小時10分",fullDesc:"國際線建議 2 小時前抵達機場。大雪可能影響機場交通，回程日不要排太緊。",img:SCENE.airport})
   ],moreSpots:[]}
 ];
@@ -1823,6 +1823,7 @@ function renderDayContent(){
       ${stayQuickHTML}
       <div id="daySnowSlot">${daySnowBannerHTML(activeDay)}</div>
     </div>
+    <div id="dayCloseSlot">${typeof closingCardHTML==='function'?closingCardHTML(activeDay):''}</div>
     ${dayTimelineHTML(activeDay)}
     <div id="day-card-${activeDay}">
       <div class="subtab-content${['weather','transport','routemap','eat'].includes(curSubTab)?'':' active'}" data-type="spots">
@@ -3109,7 +3110,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk39-2026-12-22';
+const APP_VERSION='hk40-2026-12-22';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3607,6 +3608,8 @@ function openToolsSheet(){
   const wrap=document.createElement('div');wrap.id='toolsSheet';wrap.className='sheet-wrap';
   wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="工具與設定"><div class="sheet-grab"></div><div class="sheet-head"><b>⚙️ 工具與設定</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
     <section><h4>🐦 雪雀小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprises">查看／編輯小知識、笑話、提醒</button></div></section>
+    <section><h4>📸 旅行回憶</h4><div class="sheet-row one"><button type="button" data-act="memories">打開旅行回憶（可列印／存 PDF）</button></div></section>
+    <section><h4>⏰ 打烊提醒</h4><p class="sheet-note">旅行當天，快打烊前 60 分、30 分會提醒（時間取自景點的「營業／開放時間」）。App 開著或剛切到背景時才會跳；iPhone 要先加到主畫面才能跳通知。</p><div class="sheet-row"><button type="button" data-act="closealert">打烊提醒：${closeAlertOn()?'開':'關'}</button><button type="button" data-act="notify">${notifyBtnText()}</button></div></section>
     <section><h4>💬 家庭留言板</h4><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p><div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
@@ -3632,6 +3635,9 @@ function openToolsSheet(){
     force:()=>{closeToolsSheet();forceRefreshApp();},
     syspad:()=>cycleSysPad(),
     board:()=>{closeToolsSheet();openBoard();},
+    memories:()=>{closeToolsSheet();openMemories();},
+    closealert:()=>toggleCloseAlert(),
+    notify:()=>askNotifyPermission(),
     surprises:()=>{closeToolsSheet();openSurpriseAdmin();}
   };
   wrap.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>acts[b.dataset.act]&&acts[b.dataset.act]());
@@ -5298,10 +5304,11 @@ function dayTimelineHTML(i){
   const isToday=typeof tripTodayIndex==='function'&&tripTodayIndex()===i;
   let nextIdx=-1;
   if(isToday){const now=nowHHMM();nextIdx=rows.findIndex(r=>r.t&&r.t>=now);}
+  const closeSpots=(()=>{try{return closingSpotsFor(i);}catch(e){return [];}})();
   const items=rows.map((r,k)=>{
     const cls=isToday?(nextIdx>=0&&k<nextIdx-1?' past':k===nextIdx-1&&nextIdx>0?' now':k===nextIdx?' next':(nextIdx<0&&r.t?' past':'')):'';
     const [title,...rest]=r.text.split('｜');
-    return `<li class="tl-row${cls}" role="button" tabindex="0" title="點一下修改這一項" onclick="editTimelineRow(${i},${k})" onkeydown="if(event.key==='Enter')editTimelineRow(${i},${k})"><span class="tl-time">${escHtml(r.t||'')}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text"><b>${escHtml(title)}</b>${rest.length?`<small>${escHtml(rest.join('｜'))}</small>`:''}${cls===' now'?'<em>進行中</em>':cls===' next'?'<em>下一個</em>':''}</span><span class="tl-pen" aria-hidden="true">✏️</span></li>`;
+    return `<li class="tl-row${cls}" role="button" tabindex="0" title="點一下修改這一項" onclick="editTimelineRow(${i},${k})" onkeydown="if(event.key==='Enter')editTimelineRow(${i},${k})"><span class="tl-time">${escHtml(r.t||'')}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text"><b>${escHtml(title)}</b>${rest.length?`<small>${escHtml(rest.join('｜'))}</small>`:''}${timelineCloseWarn(closeSpots,r)}${cls===' now'?'<em>進行中</em>':cls===' next'?'<em>下一個</em>':''}</span><span class="tl-pen" aria-hidden="true">✏️</span></li>`;
   }).join('');
   const edited=typeof timelineStore[tlKey(i)]==='string';
   let closed=false;try{closed=!isToday&&!!localStorage.getItem('hokkaido_tl_closed_'+i);}catch(e){}
@@ -5421,7 +5428,7 @@ function dayReviewHTML(i){
   const card=([k,r])=>{const ms=moodList(r.mood).map(moodInfo);const mi=ms[0];return `<div class="rv-item${k===me?' mine':''}"><div class="rv-head">${mi?`<img class="rv-deer" src="${mi.img}" alt="${escAttr(mi.label)}" width="56" height="56">`:`<span class="rv-av">${escHtml(String(r.name||'?').slice(0,1).toUpperCase())}</span>`}<div class="rv-who"><b>${escHtml(r.name||'家人')}${k===me?'<em>（我）</em>':''}</b></div></div>${ms.length?`<div class="rv-moods">${ms.map((x,n)=>`<span class="rv-mood">${n?`<img src="${x.img}" alt="" width="26" height="26">`:''}${escHtml(x.label)}</span>`).join('')}</div>`:''}${r.text?`<p>${brText(r.text)}</p>`:''}${r.img?`<img class="rv-img" src="${escAttr(r.img)}" data-src="${escAttr(r.img)}" alt="" loading="lazy" onclick="openAttachModal(this.dataset.src)">`:''}${k===me?`<div class="rv-acts"><button type="button" onclick="editMyReview(${i})">修改</button><button type="button" class="rv-del" onclick="deleteMyReview(${i})">刪除</button></div>`:''}</div>`;};
   const mine=day[me]&&(day[me].text||day[me].img||day[me].mood);
   const email=myEmail();
-  return `<section class="day-review"><h3><img src="images/mood-happy.webp" alt="" width="40" height="40">今日回顧</h3><p class="rv-sub">今天過得怎麼樣呀？選幾隻小雪雀代表你的心情，再說說今天最喜歡的瞬間～全家都看得到喔 ❄️</p>${entries.map(card).join('')||'<div class="rv-empty">還沒有人寫喔～<br>睡前來跟小雪雀說說今天吧！</div>'}${mine?'':`<button type="button" class="rv-add" onclick="editMyReview(${i})">＋ 寫我的回顧</button>`}${CLOUD_CONFIGURED?'':'<!--'}<p class="rv-acct">${email?`目前用 <b>${escHtml(email)}</b> 寫`:'目前沒有登入'}・<button type="button" class="rv-switch" onclick="logoutFamily()">不是你？換帳號</button></p>${CLOUD_CONFIGURED?'':'-->'}</section>`;
+  return `<section class="day-review"><h3><img src="images/mood-happy.webp" alt="" width="40" height="40">今日回顧</h3><p class="rv-sub">今天過得怎麼樣呀？選幾隻小雪雀代表你的心情，再說說今天最喜歡的瞬間～全家都看得到喔 ❄️</p>${entries.map(card).join('')||'<div class="rv-empty">還沒有人寫喔～<br>睡前來跟小雪雀說說今天吧！</div>'}${mine?'':`<button type="button" class="rv-add" onclick="editMyReview(${i})">＋ 寫我的回顧</button>`}<button type="button" class="rv-mem" onclick="openMemories()">📸 看整趟旅行回憶 ›</button>${CLOUD_CONFIGURED?'':'<!--'}<p class="rv-acct">${email?`目前用 <b>${escHtml(email)}</b> 寫`:'目前沒有登入'}・<button type="button" class="rv-switch" onclick="logoutFamily()">不是你？換帳號</button></p>${CLOUD_CONFIGURED?'':'-->'}</section>`;
 }
 function moodPickerHTML(cur){
   const sel=moodList(cur);
@@ -5612,6 +5619,146 @@ function onBoardRemote(prev){
 }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(updateBoardBadge,300));
 setInterval(()=>{if(document.getElementById('boardPage'))renderBoard();},60000);
+
+/* =====================================================================
+   hk40：打烊提醒（6）＋旅行回憶頁（5）
+   ===================================================================== */
+/* ---------- 打烊提醒：時間取自景點的「營業／開放時間」欄位（可在景點卡上自己改） ---------- */
+function closeTimeOf(text){
+  const s=String(text||'');if(!s)return null;
+  const T='(\\d{1,2})[:：](\\d{2})';
+  let m=s.match(new RegExp('(末班|最後入場|最後入館|入場截止)[^\\d]{0,4}'+T));
+  if(m)return {t:`${m[2].padStart(2,'0')}:${m[3]}`,label:m[1]==='末班'?'末班':'最後入場'};
+  m=s.match(new RegExp('(打烊|閉館|關門|營業至)[^\\d]{0,4}'+T));
+  if(m)return {t:`${m[2].padStart(2,'0')}:${m[3]}`,label:'打烊'};
+  m=s.match(new RegExp(T+'\\s*[–\\-~〜～至]\\s*'+T));
+  if(m)return {t:`${m[3].padStart(2,'0')}:${m[4]}`,label:'打烊'};
+  return null;
+}
+function closingSpotsFor(dayIdx){
+  if(typeof dayIdx!=='number'||!days[dayIdx])return [];
+  const out=[];
+  ['main','life'].forEach(lt=>getNaturalList(dayIdx,lt).forEach(o=>{
+    if(['hotel','transport'].includes(o.spot.cat))return;
+    const c=closeTimeOf(currentFieldValue(o.key,'hours',o.spot.hours));if(!c)return;
+    const name=currentFieldValue(o.key,'name',o.spot.name)||o.spot.name;
+    if(!out.some(x=>x.key===o.key))out.push({key:o.key,name,short:String(name).replace(/[（(].*$/,'').trim(),...c});
+  }));
+  return out.sort((a,b)=>a.t.localeCompare(b.t));
+}
+function closeMatchRow(spots,title){
+  const t=String(title||'');
+  return spots.find(s=>s.short&&(t.includes(s.short)||(s.short.length>=4&&t.includes(s.short.slice(0,4)))));
+}
+function remainText(min){if(min<=0)return '已過';const h=Math.floor(min/60),m=min%60;return h?`還有 ${h} 小時${m?` ${m} 分`:''}`:`還有 ${m} 分鐘`;}
+function closingCardHTML(dayIdx){
+  try{
+    if(typeof tripTodayIndex!=='function'||tripTodayIndex()!==dayIdx)return '';
+    const list=closingSpotsFor(dayIdx);if(!list.length)return '';
+    const now=hhmmToMin(nowHHMM());
+    const rows=list.map(s=>{const rem=hhmmToMin(s.t)-now;const cls=rem<=0?'gone':rem<=60?'soon':'';
+      return `<li class="${cls}"><b>${escHtml(s.short)}</b><span class="cc-t">${s.label==='末班'?'末班 ':'約 '}${s.t}${s.label==='末班'?'':' '+s.label}</span><em>${rem<=0?(s.label==='末班'?'已過末班':'已打烊'):remainText(rem)}</em></li>`;}).join('');
+    const urgent=list.some(s=>{const r=hhmmToMin(s.t)-now;return r>0&&r<=60;});
+    return `<div class="close-card${urgent?' urgent':''}"><div class="cc-head">⏰ 今天會打烊的地方<small>時間是參考，出發前確認</small></div><ul>${rows}</ul></div>`;
+  }catch(e){return '';}
+}
+function refreshClosingCard(){const s=document.getElementById('dayCloseSlot');if(s&&typeof activeDay==='number')s.innerHTML=closingCardHTML(activeDay);}
+/* 時間表上：排的時間太接近打烊（30 分內）或已經過了，就標出來 */
+function timelineCloseWarn(spots,r){
+  if(!r.t)return '';const s=closeMatchRow(spots,r.text.split('｜')[0]);if(!s)return '';
+  const gap=hhmmToMin(s.t)-hhmmToMin(r.t);
+  if(gap<0)return `<i class="tl-warn bad">⚠️ ${s.label==='末班'?'末班':'約'} ${s.t}${s.label==='末班'?'':' 打烊'}，排的時間已經過了</i>`;
+  if(gap<=30)return `<i class="tl-warn">⏰ ${s.label==='末班'?'末班':'約'} ${s.t}${s.label==='末班'?'':' 打烊'}，只剩 ${gap} 分鐘</i>`;
+  return '';
+}
+function closeAlertOn(){try{return localStorage.getItem('hokkaido_close_alert')!=='0';}catch(e){return true;}}
+function toggleCloseAlert(){
+  const on=!closeAlertOn();try{localStorage.setItem('hokkaido_close_alert',on?'1':'0');}catch(e){}
+  showToast(on?'打烊提醒：開':'打烊提醒：關');
+  const b=document.querySelector('#toolsSheet [data-act="closealert"]');if(b)b.textContent='打烊提醒：'+(on?'開':'關');
+}
+async function askNotifyPermission(){
+  if(!('Notification' in window)){alert('這支手機的瀏覽器不支援通知。iPhone 請先「加入主畫面」，從主畫面打開再試一次。');return;}
+  try{const r=await Notification.requestPermission();showToast(r==='granted'?'好的！快打烊時會跳通知 ⏰':'沒有開啟通知，提醒會只顯示在畫面上');}catch(e){}
+  const b=document.querySelector('#toolsSheet [data-act="notify"]');if(b)b.textContent=notifyBtnText();
+}
+function notifyBtnText(){if(!('Notification' in window))return '這支手機不支援跳通知';return Notification.permission==='granted'?'✅ 已允許跳通知':'允許手機跳通知';}
+function fireCloseAlert(msg){
+  showToast(msg);
+  try{if('Notification' in window&&Notification.permission==='granted'){
+    const opt={body:msg,icon:'images/icon-192.png',badge:'images/icon-192.png',tag:'close-'+msg.slice(0,12)};
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification('⏰ 快打烊了',opt)).catch(()=>{try{new Notification('⏰ 快打烊了',opt);}catch(e){}});
+    else new Notification('⏰ 快打烊了',opt);}}catch(e){}
+}
+function checkClosingAlerts(){
+  try{
+    refreshClosingCard();
+    if(!closeAlertOn())return;
+    const ti=tripTodayIndex();if(ti<0)return;
+    const spots=closingSpotsFor(ti);if(!spots.length)return;
+    const now=hhmmToMin(nowHHMM()),iso=dayISO(ti);
+    let fired={};try{fired=JSON.parse(localStorage.getItem('hokkaido_close_fired'))||{};}catch(e){}
+    if(fired.day!==iso)fired={day:iso,keys:[]};
+    const rows=parseTimeline(timelineText(ti));
+    spots.forEach(s=>{
+      const rem=hhmmToMin(s.t)-now;
+      /* 時間表上這一項早就排過了（開始超過 90 分鐘），大概已經去過，就不吵 */
+      const row=rows.find(r=>r.t&&closeMatchRow([s],r.text.split('｜')[0]));
+      if(row&&hhmmToMin(row.t)+90<now)return;
+      [60,30].forEach(th=>{const k=s.key+'@'+th;
+        if(rem<=th&&rem>th-15&&!fired.keys.includes(k)){fired.keys.push(k);
+          fireCloseAlert(`${s.short}${s.label==='末班'?' 末班 ':' 約 '}${s.t}${s.label==='末班'?'':' 打烊'}，還剩 ${rem} 分鐘`);}
+      });
+    });
+    try{localStorage.setItem('hokkaido_close_fired',JSON.stringify(fired));}catch(e){}
+  }catch(e){}
+}
+setInterval(checkClosingAlerts,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(checkClosingAlerts,1500);});
+document.addEventListener('DOMContentLoaded',()=>setTimeout(checkClosingAlerts,4000));
+
+/* ---------- 旅行回憶頁：每天的回顧、景點照片、路線圖、留言板照片，可列印／存成 PDF ---------- */
+function tokyoDateOf(iso){const t=new Date(iso);if(isNaN(t))return '';return new Date(t.getTime()+9*3600e3).toISOString().slice(0,10);}
+function memoriesFor(d){
+  const reviews=Object.values(reviewStore[d]||{}).filter(r=>r&&(r.text||r.img||r.mood)).sort((a,b)=>String(a.at||'').localeCompare(String(b.at||'')));
+  const photos=[];
+  Object.entries(photoStore||{}).forEach(([k,arr])=>{
+    if(!Array.isArray(arr)||!arr.length)return;
+    let day=null;try{day=spotDayOf(k);if(day==null&&typeof planOf==='function')day=planOf(k);}catch(e){}
+    if(day!==d)return;
+    const sp=spotByKey(k);const nm=sp?(currentFieldValue(k,'name',sp.name)||sp.name):'';
+    arr.forEach(u=>photos.push({url:u,cap:nm}));
+  });
+  (routeMapStore[d]||[]).forEach(u=>photos.push({url:u,cap:'路線圖'}));
+  const iso=dayISO(d);
+  boardMsgs().filter(m=>m.img&&tokyoDateOf(m.at)===iso).forEach(m=>photos.push({url:m.img,cap:`${m.name||'家人'}・留言板`}));
+  return {reviews,photos};
+}
+function memDayHTML(d){
+  const day=days[d],{reviews,photos}=memoriesFor(d);
+  const has=reviews.length||photos.length;
+  const rv=reviews.map(r=>{const ms=moodList(r.mood).map(moodInfo).filter(Boolean);
+    return `<div class="mem-rv"><div class="mem-rv-head">${ms.length?ms.map(mi=>`<img src="${mi.img}" alt="${escAttr(mi.label)}" title="${escAttr(mi.label)}">`).join(''):''}<b>${escHtml(r.name||'家人')}</b>${ms.length?`<small>${ms.map(mi=>escHtml(mi.label)).join('、')}</small>`:''}</div>${r.text?`<p>${escHtml(r.text)}</p>`:''}${r.img?`<img class="mem-rv-img" src="${escAttr(r.img)}" alt="" loading="lazy" onclick="openAttachModal('${escAttr(r.img)}')">`:''}</div>`;}).join('');
+  const ph=photos.length?`<div class="mem-grid">${photos.map(x=>`<figure><img src="${escAttr(x.url)}" alt="${escAttr(x.cap)}" loading="lazy" onclick="openAttachModal('${escAttr(x.url)}')">${x.cap?`<figcaption>${escHtml(x.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:'';
+  return `<section class="mem-day${has?'':' empty'}"><div class="mem-day-head"><img src="images/day${String(d+1).padStart(2,'0')}.webp" alt="" loading="lazy"><div><small>DAY ${String(day.dayNum).padStart(2,'0')}・${day.date}（${day.weekday}）</small><b>${escHtml(day.title||'')}</b>${day.dayDesc?`<span>${escHtml(day.dayDesc)}</span>`:''}</div></div>${has?rv+ph:'<p class="mem-none">這天還沒有回顧或照片。</p>'}</section>`;
+}
+function openMemories(){
+  closeMemories();
+  const w=document.createElement('div');w.id='memoriesPage';w.className='board-page mem-page';
+  let nR=0,nP=0;days.forEach((_,d)=>{const m=memoriesFor(d);nR+=m.reviews.length;nP+=m.photos.length;});
+  w.innerHTML=`<div class="bd-top"><button type="button" class="bd-back" onclick="closeMemories()" aria-label="關閉">‹ 返回</button><b>📸 旅行回憶</b><button type="button" class="mem-print" onclick="printMemories()">🖨️ 列印／存 PDF</button></div>
+  <div class="bd-scroll"><div class="mem-cover"><img src="images/logo.webp" alt="" onerror="this.remove()"><h2>雪羽慢旅・北海道 2027</h2><p>2/4 – 2/14・${nR} 篇回顧・${nP} 張照片</p>${(nR||nP)?'':'<p class="mem-hint">旅行中每天寫的「今日回顧」、景點上傳的照片、路線圖和留言板的照片，都會自動整理到這裡。</p>'}<label class="mem-toggle"><input type="checkbox" id="memHideEmpty" ${nR||nP?'checked':''}> 只顯示有內容的日子</label></div>
+  <div class="mem-days">${days.map((_,d)=>memDayHTML(d)).join('')}</div></div>`;
+  document.body.appendChild(w);document.body.classList.add('board-open','mem-open');
+  const t=w.querySelector('#memHideEmpty');const apply=()=>w.classList.toggle('hide-empty',t.checked);t.onchange=apply;apply();
+}
+function closeMemories(){const w=document.getElementById('memoriesPage');if(w){w.remove();document.body.classList.remove('mem-open');if(!document.getElementById('boardPage')&&!document.getElementById('surpriseSheet'))document.body.classList.remove('board-open');}}
+function printMemories(){
+  const w=document.getElementById('memoriesPage');if(!w)return;
+  /* 先讓所有照片載入完再列印 */
+  const imgs=[...w.querySelectorAll('img')];imgs.forEach(i=>i.loading='eager');
+  Promise.race([Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))),new Promise(r=>setTimeout(r,6000))]).then(()=>window.print());
+}
 
 /* =====================================================================
    hk29：札幌吃逛地圖（移植京丹雅行 v75／v76／v82）＋地下街判斷
