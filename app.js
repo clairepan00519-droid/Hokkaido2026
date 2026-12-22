@@ -1412,7 +1412,7 @@ const dayContent = document.getElementById('dayContent');
 let activeDay = 0;
 
 const FALLBACK_IMAGE='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CDDBF3"/><stop offset="1" stop-color="#ABC2EC"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M0 520 L260 330 L430 450 L640 260 L900 480 L1200 360 V700 H0Z" fill="#7DA1DE" opacity=".55"/><path d="M0 600 Q300 520 600 590 T1200 580 V700 H0Z" fill="#F7F3EA"/><text x="600" y="315" text-anchor="middle" font-size="58" font-family="sans-serif" fill="#27478C">北海道冬旅</text><text x="600" y="380" text-anchor="middle" font-size="26" font-family="sans-serif" fill="#27478C">圖片暫時無法載入</text></svg>`);
-function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied)return;img.dataset.fallbackApplied='1';img.src=FALLBACK_IMAGE;}
+function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied)return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';img.src=FALLBACK_IMAGE;}
 function mapsLink(value){
   const v=String(value||'').trim();
   if(/^https?:\/\//i.test(v))return v;
@@ -3110,7 +3110,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk40-2026-12-22';
+const APP_VERSION='hk41-2026-12-22';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
