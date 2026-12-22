@@ -2966,3 +2966,16 @@ body.board-open{overflow:hidden;}
 .bd-empty{text-align:center;padding:30px 10px;color:#6F7FA0;font-size:15px;line-height:1.7;}
 .bd-empty img{object-fit:contain;opacity:.9;}
 body.large-text .board-page{zoom:1.15;}
+/* ===== hk36：字放大檢查後補強（實測：放大後重要資訊至少約 16px、次要說明約 15px） ===== */
+/* 重要資訊（今晚住宿、航班時間、穿搭、日出日落、到期日、降雪細節…） */
+body.large-text :is(.stay-quick-copy small,.weather-strip .txt span,.dw2-wear small,.dw-sun2 span,.voucher-sub,.rt-hotel,.rt-route,.td-due,.sb-text small,.sb-pct small,.amen-chip span,.amen-chip b,.stay-quick-driver,.flight-row span,.tp-head small,.snow-sum small,.rule-item div,.live-link small,.transport-compact-title small,.tl-plan-tab small,.tl-foot span,.voucher-status,.voucher-upload,.transport-day,.cat-label){font-size:13.6px!important;line-height:1.5;}
+/* 次要說明與按鈕 */
+body.large-text :is(.btn-note-toggle,.dp-link,.dw-tenki2,.add-row button,.section-card a,.tp-live small,.pm-extlink small,.pm-legend span,.rt-hint,.map-zoom-hint,.transport-principles-head small,.transport-principles-head em,.compact-section-summary em,.transport-quick-nav button,.checklist-group-head small,.empty){font-size:13px!important;}
+body.large-text .net-txt{font-size:13px!important;}
+body.large-text .preview-note{font-size:14px!important;}
+/* 留言板、工具（不在 .view 裡，另外放大的） */
+body.large-text :is(.bd-as,.bd-as b,.bd-as button,.bd-sync,.bd-filter em){font-size:13.5px!important;}
+body.large-text .leaflet-tooltip{font-size:15px!important;}
+body.large-text .rt-hint{display:none!important;}
+.sa-days{display:inline-block;margin-left:4px;font-size:11px;font-weight:800;color:#2B5BAA;background:#EAF1FD;border-radius:999px;padding:1px 7px;vertical-align:middle;}
+body.large-text .surprise-card p{font-size:18px!important;line-height:1.7;}body.large-text .surprise-card .sc-more{font-size:16px!important;}
