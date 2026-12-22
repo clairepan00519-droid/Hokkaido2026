@@ -241,7 +241,7 @@ const SUPABASE_ANON_KEY = ((window.HOKKAIDO_CONFIG||{}).SUPABASE_ANON_KEY||"").t
 const CLOUD_CONFIGURED = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 const SYNC_META_KEY = 'hokkaido_sync_meta_v3';
-const SYNC_KEYS = ['hokkaido_notes','hokkaido_info_overrides','hokkaido_field_overrides','hokkaido_photos','hokkaido_covers','hokkaido_custom_spots','hokkaido_order','hokkaido_block_order','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps','hokkaido_pack','hokkaido_shop','hokkaido_rules','hokkaido_docs','hokkaido_hidden_fixed_spots','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_photo_pos','hokkaido_marks','hokkaido_livelinks','hokkaido_mama','hokkaido_surprises','hokkaido_tips_seen','hokkaido_eat_area','hokkaido_eat_plan','hokkaido_detail_covers','hokkaido_hidden_orig','hokkaido_transport_custom','hokkaido_eat_area_custom','hokkaido_sub_spots','hokkaido_spot_day','hokkaido_eat_area_order','hokkaido_todos','hokkaido_reviews','hokkaido_place_pos','hokkaido_place_ug','hokkaido_timeline'];
+const SYNC_KEYS = ['hokkaido_notes','hokkaido_info_overrides','hokkaido_field_overrides','hokkaido_photos','hokkaido_covers','hokkaido_custom_spots','hokkaido_order','hokkaido_block_order','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps','hokkaido_pack','hokkaido_shop','hokkaido_rules','hokkaido_docs','hokkaido_hidden_fixed_spots','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_photo_pos','hokkaido_marks','hokkaido_livelinks','hokkaido_mama','hokkaido_surprises','hokkaido_tips_seen','hokkaido_eat_area','hokkaido_eat_plan','hokkaido_detail_covers','hokkaido_hidden_orig','hokkaido_transport_custom','hokkaido_eat_area_custom','hokkaido_sub_spots','hokkaido_spot_day','hokkaido_eat_area_order','hokkaido_todos','hokkaido_reviews','hokkaido_place_pos','hokkaido_place_ug','hokkaido_timeline','hokkaido_board'];
 const MEDIA_SYNC_KEYS = new Set(['hokkaido_photos','hokkaido_covers','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps']);
 const STRUCTURED_LIST_KEYS = new Set(['hokkaido_shop','hokkaido_rules','hokkaido_todos','hokkaido_docs','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_livelinks','hokkaido_surprises']);
 const cloudSync = {enabled:false, starting:false, applyingRemote:false, pending:{}, timer:null, pollTimer:null, lastError:null, ready:false};
@@ -682,7 +682,7 @@ function flushPendingDayRender(){
 }
 function applyStoreUpdate(key,jsonStr){
   let parsed;try{parsed=JSON.parse(jsonStr);}catch(e){return;}
-  switch(key){case'hokkaido_notes':notesStore=parsed;break;case'hokkaido_info_overrides':infoOverrideStore=parsed||{};break;case'hokkaido_field_overrides':fieldOverrideStore=parsed||{};break;case'hokkaido_photos':photoStore=parsed;break;case'hokkaido_covers':coverStore=parsed;break;case'hokkaido_custom_spots':customSpotsStore=parsed;break;case'hokkaido_order':orderStore=parsed;break;case'hokkaido_block_order':blockOrderStore=parsed;break;case'hokkaido_route_maps':routeMapStore=parsed;break;case'hokkaido_transport_extras':transportExtrasStore=parsed||{};break;case'hokkaido_foliage_maps':foliageMapStore=Array.isArray(parsed)?parsed:[];renderFoliageMaps();return;case'hokkaido_pack':packData=migratePackCategoryNames(parsed);window._packLive=packData;if(isPackComposerEditing()){window._packRemoteRenderPending=true;}else{renderPackList();}return;case'hokkaido_shop':shopData=normalizeStructuredList('hokkaido_shop',parsed);renderShopList();return;case'hokkaido_rules':rulesData=normalizeStructuredList('hokkaido_rules',parsed);renderRulesList();return;case'hokkaido_docs':docsData=mergeDocsWithDefaults(parsed);persistDocs();renderDocsList();return;case'hokkaido_transport_cards':transportCardsData=normalizeStructuredList('hokkaido_transport_cards',parsed);renderTransportCards();return;case'hokkaido_eatshop':eatShopStore=normalizeStructuredList('hokkaido_eatshop',parsed);if(typeof activeDay==='string')renderDayContent();return;case'hokkaido_photo_pos':photoPosStore=parsed||{};safeRenderDayContent();return;case'hokkaido_marks':marksStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderMarksBar();safeRenderDayContent();return;case'hokkaido_livelinks':liveData=normalizeStructuredList('hokkaido_livelinks',parsed);renderLive();return;case'hokkaido_surprises':surprisesData=normalizeStructuredList('hokkaido_surprises',parsed);renderSurpriseAdmin();return;case'hokkaido_tips_seen':tipsSeen=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};return;case'hokkaido_transport_custom':transportCustomStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_detail_covers':detailCoverStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_hidden_orig':hiddenOrigStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_plan':eatPlanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area':eatAreaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_mama':mamaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};refreshMamaButtons(null);if(document.getElementById('mamaModal'))renderMamaList();return;case'hokkaido_hidden_fixed_spots':hiddenFixedSpotsStore=parsed||{};safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();return;case'hokkaido_sub_spots':subSpotStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area_custom':eatAreaCustom=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;case'hokkaido_spot_day':spotDayStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderDayChips();safeRenderDayContent();return;case'hokkaido_place_pos':placePosStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_place_ug':placeUgStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_timeline':timelineStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_reviews':reviewStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_todos':todoData=normalizeStructuredList('hokkaido_todos',parsed);renderTodos();return;case'hokkaido_eat_area_order':eatAreaOrder=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;default:return;}
+  switch(key){case'hokkaido_notes':notesStore=parsed;break;case'hokkaido_info_overrides':infoOverrideStore=parsed||{};break;case'hokkaido_field_overrides':fieldOverrideStore=parsed||{};break;case'hokkaido_photos':photoStore=parsed;break;case'hokkaido_covers':coverStore=parsed;break;case'hokkaido_custom_spots':customSpotsStore=parsed;break;case'hokkaido_order':orderStore=parsed;break;case'hokkaido_block_order':blockOrderStore=parsed;break;case'hokkaido_route_maps':routeMapStore=parsed;break;case'hokkaido_transport_extras':transportExtrasStore=parsed||{};break;case'hokkaido_foliage_maps':foliageMapStore=Array.isArray(parsed)?parsed:[];renderFoliageMaps();return;case'hokkaido_pack':packData=migratePackCategoryNames(parsed);window._packLive=packData;if(isPackComposerEditing()){window._packRemoteRenderPending=true;}else{renderPackList();}return;case'hokkaido_shop':shopData=normalizeStructuredList('hokkaido_shop',parsed);renderShopList();return;case'hokkaido_rules':rulesData=normalizeStructuredList('hokkaido_rules',parsed);renderRulesList();return;case'hokkaido_docs':docsData=mergeDocsWithDefaults(parsed);persistDocs();renderDocsList();return;case'hokkaido_transport_cards':transportCardsData=normalizeStructuredList('hokkaido_transport_cards',parsed);renderTransportCards();return;case'hokkaido_eatshop':eatShopStore=normalizeStructuredList('hokkaido_eatshop',parsed);if(typeof activeDay==='string')renderDayContent();return;case'hokkaido_photo_pos':photoPosStore=parsed||{};safeRenderDayContent();return;case'hokkaido_marks':marksStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderMarksBar();safeRenderDayContent();return;case'hokkaido_livelinks':liveData=normalizeStructuredList('hokkaido_livelinks',parsed);renderLive();return;case'hokkaido_surprises':surprisesData=normalizeStructuredList('hokkaido_surprises',parsed);renderSurpriseAdmin();return;case'hokkaido_tips_seen':tipsSeen=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};return;case'hokkaido_transport_custom':transportCustomStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_detail_covers':detailCoverStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_hidden_orig':hiddenOrigStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_plan':eatPlanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area':eatAreaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_mama':mamaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};refreshMamaButtons(null);if(document.getElementById('mamaModal'))renderMamaList();return;case'hokkaido_hidden_fixed_spots':hiddenFixedSpotsStore=parsed||{};safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();return;case'hokkaido_sub_spots':subSpotStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area_custom':eatAreaCustom=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;case'hokkaido_spot_day':spotDayStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderDayChips();safeRenderDayContent();return;case'hokkaido_place_pos':placePosStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_place_ug':placeUgStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_board':{const prev=boardStore;boardStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};onBoardRemote(prev);return;}case'hokkaido_timeline':timelineStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_reviews':reviewStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_todos':todoData=normalizeStructuredList('hokkaido_todos',parsed);renderTodos();return;case'hokkaido_eat_area_order':eatAreaOrder=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;default:return;}
   safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();
 }
 function scheduleCloudPush(key,valueObj){
@@ -3125,7 +3125,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk34-2026-12-22';
+const APP_VERSION='hk35-2026-12-22';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3617,6 +3617,7 @@ function openToolsSheet(){
   const install=isStandalone()?'<p class="sheet-note">✅ 已用 App 模式開啟。</p>':(deferredInstall?'<button type="button" class="sheet-btn primary" data-act="install">📲 安裝到主畫面</button>':(ios?'<p class="sheet-note">iPhone／iPad：用 <b>Safari</b> 開啟 → 點下方「分享」→「加入主畫面」。</p>':'<p class="sheet-note">用 Chrome 開啟 → 右上角選單 →「安裝應用程式」或「加到主畫面」。</p>'));
   const wrap=document.createElement('div');wrap.id='toolsSheet';wrap.className='sheet-wrap';
   wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="工具與設定"><div class="sheet-grab"></div><div class="sheet-head"><b>⚙️ 工具與設定</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
+    <section><h4>💬 家庭留言板</h4><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p><div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
     <section><h4>📲 安裝成 App</h4>${install}</section>
@@ -3639,7 +3640,8 @@ function openToolsSheet(){
     logout:()=>{closeToolsSheet();logoutFamily();},
     surprise:()=>{closeToolsSheet();if(window.snowbird){window.snowbird.resume&&0;window.snowbird.open();}},
     force:()=>{closeToolsSheet();forceRefreshApp();},
-    syspad:()=>cycleSysPad()
+    syspad:()=>cycleSysPad(),
+    board:()=>{closeToolsSheet();openBoard();}
   };
   wrap.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>acts[b.dataset.act]&&acts[b.dataset.act]());
   renderDeviceStatus();updateOfflineRow();
@@ -5330,6 +5332,133 @@ function deleteMyReview(i){
   offerUndo('已刪除回顧',()=>{(reviewStore[i]=reviewStore[i]||{})[me]=prev;persistReviews();userRender();});
 }
 
+
+/* =====================================================================
+   hk35：家庭留言板（不用再去群組講，也不會混在行程資訊裡）
+   每則留言用自己的 id 存成一個項目，同步時逐項合併：兩個人同時留言不會互相蓋掉。
+   置頂📌、標記已處理✓、回覆、附照片；有新留言時右上角 💬 會出現紅色數字。
+   ===================================================================== */
+var boardStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_board'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
+function persistBoard(){safeSetItem('hokkaido_board',boardStore);}
+let boardFilter='all';
+function boardSeen(){try{return localStorage.getItem('hokkaido_board_seen')||'';}catch(e){return '';}}
+function markBoardSeen(){try{localStorage.setItem('hokkaido_board_seen',new Date().toISOString());}catch(e){}updateBoardBadge();}
+function boardMsgs(){return Object.entries(boardStore).filter(([,m])=>m&&(m.text||m.img)).map(([id,m])=>({id,...m}));}
+function boardUnread(){const seen=boardSeen(),me=accountKey();return boardMsgs().filter(m=>m.acct!==me&&String(m.at||'')>seen).length;}
+function updateBoardBadge(){
+  const n=boardUnread();
+  document.querySelectorAll('.board-badge').forEach(b=>{b.textContent=n>9?'9+':String(n);b.style.display=n?'':'none';});
+}
+function boardWhen(iso){
+  const t=new Date(iso);if(isNaN(t))return '';
+  const diff=(Date.now()-t)/60000;
+  if(diff<1)return '剛剛';if(diff<60)return Math.floor(diff)+' 分鐘前';
+  const hm=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+  const today=new Date();if(t.toDateString()===today.toDateString())return '今天 '+hm;
+  const y=new Date(Date.now()-86400000);if(t.toDateString()===y.toDateString())return '昨天 '+hm;
+  return `${t.getMonth()+1}/${t.getDate()} ${hm}`;
+}
+function boardAvatar(name){return `<span class="bd-av">${escHtml(String(name||'?').trim().slice(0,1)||'?')}</span>`;}
+function boardItemHTML(m,replies,seen,me){
+  const isNew=m.acct!==me&&String(m.at||'')>seen;
+  const reps=replies.map(r=>{const rn=r.acct!==me&&String(r.at||'')>seen;return `<div class="bd-reply${rn?' new':''}">${boardAvatar(r.name)}<div class="bd-rbody"><div class="bd-meta"><b>${escHtml(r.name||'家人')}</b><span>${boardWhen(r.at)}</span>${rn?'<em>新</em>':''}</div>${r.text?`<p>${escHtml(r.text)}</p>`:''}${r.img?`<img class="bd-img" src="${escAttr(r.img)}" alt="" loading="lazy" onclick="openAttachModal('${escAttr(r.img)}')">`:''}${r.acct===me?`<div class="bd-mine"><button type="button" onclick="editBoardMsg('${r.id}')">修改</button><button type="button" class="del" onclick="deleteBoardMsg('${r.id}')">刪除</button></div>`:''}</div></div>`;}).join('');
+  return `<article class="bd-item${m.pin?' pinned':''}${m.done?' done':''}${isNew?' new':''}" id="bd-${m.id}">
+    <div class="bd-head">${boardAvatar(m.name)}<div class="bd-meta"><b>${escHtml(m.name||'家人')}</b><span>${boardWhen(m.at)}${m.edited?'・已修改':''}</span></div>${m.pin?'<i class="bd-tag bd-tpin">📌 重要</i>':''}${m.done?`<i class="bd-tag bd-tok">✓ 已處理</i>`:''}${isNew?'<em class="bd-new">新</em>':''}</div>
+    ${m.text?`<p class="bd-text">${escHtml(m.text)}</p>`:''}
+    ${m.img?`<img class="bd-img" src="${escAttr(m.img)}" alt="" loading="lazy" onclick="openAttachModal('${escAttr(m.img)}')">`:''}
+    ${m.done?`<div class="bd-done-by">✓ ${escHtml(m.done.by||'')} ${boardWhen(m.done.at)}標記已處理</div>`:''}
+    ${reps?`<div class="bd-replies">${reps}</div>`:''}
+    <div class="bd-acts"><button type="button" onclick="replyBoardMsg('${m.id}')">💬 回覆${replies.length?` ${replies.length}`:''}</button><button type="button" onclick="toggleBoardDone('${m.id}')">${m.done?'↩ 改回未處理':'✓ 已處理'}</button><button type="button" onclick="toggleBoardPin('${m.id}')">${m.pin?'取消置頂':'📌 置頂'}</button>${m.acct===me?`<button type="button" onclick="editBoardMsg('${m.id}')">修改</button><button type="button" class="del" onclick="deleteBoardMsg('${m.id}')">刪除</button>`:''}</div>
+  </article>`;
+}
+function renderBoard(){
+  const body=document.querySelector('#boardPage .bd-list');if(!body)return;
+  const all=boardMsgs(),me=accountKey(),seen=body.dataset.seen||boardSeen();
+  const tops=all.filter(m=>!m.re||!boardStore[m.re]);
+  const repliesOf=id=>all.filter(r=>r.re===id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  const last=m=>repliesOf(m.id).reduce((x,r)=>String(r.at)>x?String(r.at):x,String(m.at||''));
+  let list=tops;
+  if(boardFilter==='pin')list=list.filter(m=>m.pin);
+  if(boardFilter==='todo')list=list.filter(m=>!m.done);
+  list.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||last(b).localeCompare(last(a)));
+  const cnt={all:tops.length,pin:tops.filter(m=>m.pin).length,todo:tops.filter(m=>!m.done).length};
+  document.querySelectorAll('#boardPage .bd-filter button').forEach(b=>{b.classList.toggle('on',b.dataset.f===boardFilter);const em=b.querySelector('em');if(em)em.textContent=cnt[b.dataset.f];});
+  body.innerHTML=list.length?list.map(m=>boardItemHTML(m,repliesOf(m.id),seen,me)).join(''):`<div class="bd-empty"><img src="images/bird-bow.webp" alt="" width="110" height="110"><p>${boardFilter==='all'?'還沒有留言～<br>有事情要跟大家說，寫在上面就好！':'這裡目前沒有留言。'}</p></div>`;
+}
+function openBoard(){
+  closeBoard();
+  const wrap=document.createElement('div');wrap.id='boardPage';wrap.className='board-page';
+  wrap.innerHTML=`<div class="bd-top"><button type="button" class="bd-back" onclick="closeBoard()" aria-label="關閉">‹ 返回</button><b>💬 家庭留言板</b><span class="bd-sync">${CLOUD_CONFIGURED?'全家同步':'只存在這台裝置'}</span></div>
+  <div class="bd-scroll">
+    <div class="bd-compose"><textarea id="bdText" rows="3" placeholder="有什麼要跟大家說？例如：明天 8 點大廳集合、我先去買藥…"></textarea>
+      <div class="bd-compose-row"><label class="bd-photo"><input type="file" id="bdFile" accept="image/*" hidden onchange="boardPickFile(this)">📷 <span id="bdFileName">附照片</span></label><label class="bd-pin-opt"><input type="checkbox" id="bdPin"> 📌 重要</label><button type="button" class="bd-send" id="bdSend" onclick="sendBoardMsg()">送出</button></div>
+      <div class="bd-as">用「<b>${escHtml(myReviewName())}</b>」的名字留言・<button type="button" onclick="renameBoardMe()">改名字</button></div></div>
+    <div class="bd-filter" role="tablist"><button type="button" data-f="all" onclick="setBoardFilter('all')">全部 <em></em></button><button type="button" data-f="todo" onclick="setBoardFilter('todo')">未處理 <em></em></button><button type="button" data-f="pin" onclick="setBoardFilter('pin')">📌 重要 <em></em></button></div>
+    <div class="bd-list" data-seen="${escAttr(boardSeen())}"></div>
+  </div>`;
+  document.body.appendChild(wrap);document.body.classList.add('board-open');
+  renderBoard();markBoardSeen();
+}
+function closeBoard(){const w=document.getElementById('boardPage');if(w){w.remove();document.body.classList.remove('board-open');markBoardSeen();}}
+function setBoardFilter(f){boardFilter=f;renderBoard();}
+function boardPickFile(inp){const n=document.getElementById('bdFileName');if(n)n.textContent=inp.files&&inp.files[0]?'已選 1 張':'附照片';}
+function renameBoardMe(){
+  const n=prompt('留言時大家看到的名字：',myReviewName());if(n==null)return;const v=n.trim();if(!v)return;
+  try{localStorage.setItem('hokkaido_board_name',v);}catch(e){}
+  openBoard();
+}
+function boardName(){try{return localStorage.getItem('hokkaido_board_name')||myReviewName();}catch(e){return myReviewName();}}
+function newBoardId(){return 'm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+async function sendBoardMsg(){
+  const ta=document.getElementById('bdText'),fi=document.getElementById('bdFile'),btn=document.getElementById('bdSend');
+  const text=(ta.value||'').trim(),file=fi.files&&fi.files[0];
+  if(!text&&!file){ta.focus();return;}
+  btn.disabled=true;btn.textContent='送出中…';
+  let img='';
+  if(file){try{img=await uploadMediaFile(file,'board');}catch(err){reportUploadError(err);btn.disabled=false;btn.textContent='送出';return;}}
+  const id=newBoardId();
+  boardStore[id]={name:boardName(),acct:accountKey(),text,img,at:new Date().toISOString(),pin:!!document.getElementById('bdPin').checked};
+  persistBoard();
+  ta.value='';fi.value='';boardPickFile(fi);document.getElementById('bdPin').checked=false;
+  btn.disabled=false;btn.textContent='送出';
+  boardFilter='all';renderBoard();showToast('留言送出了 💬');
+}
+function replyBoardMsg(id){
+  const m=boardStore[id];if(!m)return;
+  openFormModal({title:`💬 回覆 ${m.name||'家人'}`,fields:[{id:'text',label:`「${String(m.text||'照片').slice(0,40)}」`,type:'textarea',rows:4,placeholder:'例如：好，我知道了！'},{id:'file',label:'附照片（選填）',type:'file'}],saveText:'回覆',
+    onSave:v=>{if(!v.text&&!v.file){alert('寫一句話或附一張照片吧～');return false;}
+      return (async()=>{let img='';if(v.file){try{img=await uploadMediaFile(v.file,'board');}catch(err){reportUploadError(err);return false;}}
+        boardStore[newBoardId()]={name:boardName(),acct:accountKey(),text:v.text,img,at:new Date().toISOString(),re:id};persistBoard();renderBoard();showToast('回覆了 💬');})();}});
+}
+function editBoardMsg(id){
+  const m=boardStore[id];if(!m||m.acct!==accountKey())return;
+  openFormModal({title:'✏️ 修改留言',fields:[{id:'text',label:'內容',type:'textarea',rows:5,value:m.text||''}],saveText:'儲存',
+    onSave:v=>{if(!v.text&&!m.img){alert('內容不能是空的；不要了請按「刪除」。');return false;}const prev={...m};boardStore[id]={...m,text:v.text,edited:new Date().toISOString()};persistBoard();renderBoard();
+      offerUndo('已修改留言',()=>{boardStore[id]=prev;persistBoard();renderBoard();});}});
+}
+function deleteBoardMsg(id){
+  const m=boardStore[id];if(!m||m.acct!==accountKey())return;
+  if(!confirm('刪除這則留言？（8 秒內可復原）'))return;
+  const removed={};removed[id]=m;
+  if(!m.re)Object.entries(boardStore).forEach(([k,r])=>{if(r&&r.re===id)removed[k]=r;});
+  Object.keys(removed).forEach(k=>delete boardStore[k]);persistBoard();renderBoard();
+  offerUndo('已刪除留言',()=>{Object.assign(boardStore,removed);persistBoard();renderBoard();});
+}
+function toggleBoardPin(id){const m=boardStore[id];if(!m)return;boardStore[id]={...m,pin:!m.pin};persistBoard();renderBoard();}
+function toggleBoardDone(id){const m=boardStore[id];if(!m)return;boardStore[id]={...m,done:m.done?null:{by:boardName(),at:new Date().toISOString()}};persistBoard();renderBoard();}
+/* 雲端帶來家人的新留言：右上角數字更新，並跳出一行提示 */
+function onBoardRemote(prev){
+  const me=accountKey();
+  const fresh=boardMsgs().filter(m=>!prev[m.id]&&m.acct!==me).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  if(document.getElementById('boardPage'))renderBoard();
+  updateBoardBadge();
+  if(fresh.length&&!document.getElementById('boardPage')){
+    const m=fresh[fresh.length-1];
+    offerUndo(`💬 ${m.name||'家人'}${m.re?'回覆':'留言'}：${String(m.text||'📷 照片').slice(0,30)}${fresh.length>1?`（共 ${fresh.length} 則新留言）`:''}`,null);
+  }
+}
+document.addEventListener('DOMContentLoaded',()=>setTimeout(updateBoardBadge,300));
+setInterval(()=>{if(document.getElementById('boardPage'))renderBoard();},60000);
 
 /* =====================================================================
    hk29：札幌吃逛地圖（移植京丹雅行 v75／v76／v82）＋地下街判斷
