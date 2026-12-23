@@ -1,5 +1,5 @@
 /* 北海道冬旅行程：App Shell、圖片與已瀏覽內容離線快取 */
-const CACHE_VERSION='hokkaido-trip-hk46';
+const CACHE_VERSION='hokkaido-trip-hk47';
 const SHELL_CACHE=`hokkaido-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE=`hokkaido-runtime-${CACHE_VERSION}`;
 /* 圖片快取獨立於版本：更新網站不會清掉已下載的圖片，也不必重新下載 */
@@ -18,7 +18,7 @@ self.addEventListener('install',event=>{
 
 self.addEventListener('activate',event=>{
   event.waitUntil(caches.keys()
-    .then(keys=>Promise.all(keys.filter(k=>k!==SHELL_CACHE&&k!==RUNTIME_CACHE&&k!==IMAGE_CACHE&&k!==LOCAL_MEDIA_CACHE).map(k=>caches.delete(k))))
+    .then(keys=>Promise.all(keys.filter(k=>k.startsWith('hokkaido-')&&k!==SHELL_CACHE&&k!==RUNTIME_CACHE&&k!==IMAGE_CACHE&&k!==LOCAL_MEDIA_CACHE).map(k=>caches.delete(k))))
     .then(async()=>{
       await self.clients.claim();
       /* 不強制重新載入（會打斷正在輸入的家人），改通知頁面由使用者決定 */
