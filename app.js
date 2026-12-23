@@ -3110,7 +3110,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk41-2026-12-22';
+const APP_VERSION='hk42-2026-12-23';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3604,16 +3604,16 @@ function closeToolsSheet(){document.getElementById('toolsSheet')?.remove();}
 function openToolsSheet(){
   closeToolsSheet();
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  const install=isStandalone()?'<p class="sheet-note">✅ 已用 App 模式開啟。</p>':(deferredInstall?'<button type="button" class="sheet-btn primary" data-act="install">📲 安裝到主畫面</button>':(ios?'<p class="sheet-note">iPhone／iPad：用 <b>Safari</b> 開啟 → 點下方「分享」→「加入主畫面」。</p>':'<p class="sheet-note">用 Chrome 開啟 → 右上角選單 →「安裝應用程式」或「加到主畫面」。</p>'));
+  const install=isStandalone()?'<p class="sheet-note">✅ 已經是從主畫面打開的 App 模式。</p>':`<div class="sheet-row one"><button type="button" class="sheet-btn primary" data-act="install">📲 ${deferredInstall?'安裝到主畫面':'加到主畫面（看步驟）'}</button></div>`;
   const wrap=document.createElement('div');wrap.id='toolsSheet';wrap.className='sheet-wrap';
   wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="工具與設定"><div class="sheet-grab"></div><div class="sheet-head"><b>⚙️ 工具與設定</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
+    <section><h4>📲 加到主畫面</h4>${install}</section>
     <section><h4>🐦 雪雀小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprises">查看／編輯小知識、笑話、提醒</button></div></section>
     <section><h4>📸 旅行回憶</h4><div class="sheet-row one"><button type="button" data-act="memories">打開旅行回憶（可列印／存 PDF）</button></div></section>
     <section><h4>⏰ 打烊提醒</h4><p class="sheet-note">旅行當天，快打烊前 60 分、30 分會提醒（時間取自景點的「營業／開放時間」）。App 開著或剛切到背景時才會跳；iPhone 要先加到主畫面才能跳通知。</p><div class="sheet-row"><button type="button" data-act="closealert">打烊提醒：${closeAlertOn()?'開':'關'}</button><button type="button" data-act="notify">${notifyBtnText()}</button></div></section>
     <section><h4>💬 家庭留言板</h4><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p><div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
-    <section><h4>📲 安裝成 App</h4>${install}</section>
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
     <section><h4>🛟 備份與還原</h4><div class="sheet-row"><button type="button" data-act="backup">⬇️ 下載備份</button><button type="button" data-act="restore">⬆️ 還原</button><button type="button" data-act="snap">🕘 快照</button></div></section>
@@ -3623,7 +3623,7 @@ function openToolsSheet(){
   wrap.addEventListener('click',e=>{if(e.target===wrap)closeToolsSheet();});
   wrap.querySelector('[data-close]').onclick=closeToolsSheet;
   const acts={
-    install:async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice;}catch(e){}deferredInstall=null;closeToolsSheet();},
+    install:()=>{if(deferredInstall)doNativeInstall();else{closeToolsSheet();openInstallGuide();}},
     backup:()=>downloadBackup(),
     restore:()=>{closeToolsSheet();document.getElementById('restoreFile').click();},
     snap:()=>{closeToolsSheet();showSnapshots();},
@@ -5619,6 +5619,68 @@ function onBoardRemote(prev){
 }
 document.addEventListener('DOMContentLoaded',()=>setTimeout(updateBoardBadge,300));
 setInterval(()=>{if(document.getElementById('boardPage'))renderBoard();},60000);
+
+/* =====================================================================
+   hk42：加到主畫面——手機上主動提示＋依手機／瀏覽器顯示步驟
+   ===================================================================== */
+function installEnv(){
+  const ua=navigator.userAgent||'';
+  const ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const inApp=/Line\/|FBAN|FBAV|FB_IAB|Instagram|MicroMessenger|; wv\)/i.test(ua);
+  const samsung=/SamsungBrowser/i.test(ua);
+  const iosOther=ios&&/CriOS|FxiOS|EdgiOS/i.test(ua);
+  const mobile=ios||/Android/i.test(ua);
+  return {ios,inApp,samsung,iosOther,mobile,android:/Android/i.test(ua)};
+}
+function installStepsHTML(){
+  const e=installEnv();
+  const li=a=>`<ol class="inst-steps">${a.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+  let head='',steps;
+  if(e.inApp){
+    head='<p class="inst-warn">你現在是在 LINE／Facebook 裡面開的網頁，這裡沒辦法加到主畫面。</p>';
+    steps=e.ios?li(['點右下角（或右上角）的 <b>⋯</b> 或 <b>分享</b>','選「<b>用 Safari 開啟</b>」','到 Safari 後，再按下面的步驟加到主畫面']):li(['點右上角的 <b>⋮</b>','選「<b>用其他瀏覽器開啟</b>」或「<b>以 Chrome 開啟</b>」','到 Chrome 後，再按下面的步驟加到主畫面']);
+  }else if(e.ios){
+    steps=li([`點畫面${e.iosOther?'右上角':'最下面'}的 <b>分享</b> <span class="inst-ico">⬆︎</span>（方框加向上箭頭）`,'往下滑，點「<b>加入主畫面</b>」','右上角點「<b>新增</b>」，主畫面就會出現小山雀圖示']);
+  }else if(e.samsung){
+    steps=li(['點右下角的 <b>☰</b> 選單','點「<b>新增頁面至</b>」→「<b>主畫面</b>」','點「<b>新增</b>」']);
+  }else{
+    steps=li(['點右上角的 <b>⋮</b>','點「<b>加到主畫面</b>」或「<b>安裝應用程式</b>」','點「<b>安裝</b>」或「<b>新增</b>」']);
+  }
+  return head+steps+'<p class="inst-why">加到主畫面後，點小山雀圖示就能打開，像一般 App 一樣全螢幕，沒有網路時也能看行程；也才能收到打烊提醒的通知。</p>';
+}
+function openInstallGuide(){
+  closeInstallBanner(false);
+  if(deferredInstall){doNativeInstall();return;}
+  document.getElementById('installGuide')?.remove();
+  const w=document.createElement('div');w.id='installGuide';w.className='sheet-wrap';
+  w.innerHTML=`<div class="sheet" role="dialog" aria-label="加到主畫面"><div class="sheet-grab"></div><div class="sheet-head"><b>📲 加到主畫面</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body inst-body"><div class="inst-icon"><img src="images/icon-192.png" alt=""><span>雪羽慢旅</span></div>${installStepsHTML()}</div></div>`;
+  w.addEventListener('click',ev=>{if(ev.target===w||ev.target.closest('[data-close]'))w.remove();});
+  document.body.appendChild(w);
+}
+async function doNativeInstall(){
+  if(!deferredInstall){openInstallGuide();return;}
+  const p=deferredInstall;deferredInstall=null;
+  try{p.prompt();const r=await p.userChoice;if(r&&r.outcome==='accepted')showToast('好了！主畫面會出現小山雀圖示 🐦');}catch(e){openInstallGuide();}
+  closeToolsSheet();
+}
+function installBannerSnoozed(){try{const v=JSON.parse(localStorage.getItem('hokkaido_inst_banner'))||{};if(v.never)return true;return v.until&&Date.now()<v.until;}catch(e){return false;}}
+function closeInstallBanner(snooze,never){
+  document.getElementById('installBanner')?.remove();document.body.classList.remove('inst-banner-on');
+  if(snooze||never){try{localStorage.setItem('hokkaido_inst_banner',JSON.stringify(never?{never:1}:{until:Date.now()+3*864e5}));}catch(e){}}
+}
+function maybeShowInstallBanner(){
+  const e=installEnv();
+  if(!e.mobile||isStandalone()||installBannerSnoozed()||document.getElementById('installBanner'))return;
+  if(document.querySelector('.sheet-wrap,.board-page,#splash:not(.hide)'))return setTimeout(maybeShowInstallBanner,8000);
+  const b=document.createElement('div');b.id='installBanner';b.className='inst-banner';
+  b.innerHTML=`<img src="images/icon-192.png" alt=""><div class="ib-text"><b>加到主畫面</b><span>一點就開，離線也能看</span></div><button type="button" class="ib-go">${deferredInstall?'安裝':'怎麼加'}</button><button type="button" class="ib-x" aria-label="稍後再說">✕</button>`;
+  b.querySelector('.ib-go').onclick=()=>{deferredInstall?doNativeInstall():openInstallGuide();closeInstallBanner(true);};
+  b.querySelector('.ib-x').onclick=()=>closeInstallBanner(true);
+  document.body.appendChild(b);document.body.classList.add('inst-banner-on');
+}
+window.addEventListener('beforeinstallprompt',()=>{const g=document.querySelector('#installBanner .ib-go');if(g)g.textContent='安裝';});
+window.addEventListener('appinstalled',()=>{closeInstallBanner(false,true);showToast('已加到主畫面 🐦');});
+document.addEventListener('DOMContentLoaded',()=>setTimeout(maybeShowInstallBanner,9000));
 
 /* =====================================================================
    hk40：打烊提醒（6）＋旅行回憶頁（5）
