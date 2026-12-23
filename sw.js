@@ -1,5 +1,5 @@
 /* 北海道冬旅行程：App Shell、圖片與已瀏覽內容離線快取 */
-const CACHE_VERSION='hokkaido-trip-hk42';
+const CACHE_VERSION='hokkaido-trip-hk43';
 const SHELL_CACHE=`hokkaido-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE=`hokkaido-runtime-${CACHE_VERSION}`;
 /* 圖片快取獨立於版本：更新網站不會清掉已下載的圖片，也不必重新下載 */
@@ -64,6 +64,15 @@ self.addEventListener('message',event=>{
   if(d.type==='PRECACHE_IMAGES'&&Array.isArray(d.urls))event.waitUntil(precacheImages(d.urls));
 });
 
+/* 訊號很弱（火車、山上）時 fetch 可能卡很久：超過 ms 就先用快取；網路晚點回來仍會更新快取 */
+function netFirst(req,opts,ms,onOk,fallback){
+  return new Promise(resolve=>{
+    let done=false;const finish=r=>{if(!done&&r){done=true;resolve(r);}};
+    const timer=setTimeout(async()=>{const c=await fallback();if(c)finish(c);},ms);
+    fetch(req,opts).then(res=>{clearTimeout(timer);if(res.ok)onOk(res.clone());finish(res);})
+      .catch(async()=>{clearTimeout(timer);finish(await fallback()||new Response('',{status:504}));});
+  });
+}
 self.addEventListener('fetch',event=>{
   const req=event.request;if(req.method!=='GET')return;
   let url;try{url=new URL(req.url);}catch(e){return;}
@@ -75,21 +84,22 @@ self.addEventListener('fetch',event=>{
   }
 
   if(req.mode==='navigate'){
-    event.respondWith(fetch(req).then(res=>{const copy=res.clone();caches.open(SHELL_CACHE).then(c=>c.put('./index.html',copy));return res;}).catch(async()=>await caches.match('./index.html')||await caches.match('./')));
+    event.respondWith(netFirst(req,undefined,3000,copy=>caches.open(SHELL_CACHE).then(c=>c.put('./index.html',copy)),
+      async()=>await caches.match('./index.html')||await caches.match('./',{ignoreSearch:true})||await caches.match(req,{ignoreSearch:true})));
     return;
   }
 
   if(url.origin===self.location.origin&&/\.(webp|png|jpe?g|gif|svg|ico)$/i.test(url.pathname)){
-    event.respondWith(caches.match(req).then(c=>c||fetch(req).then(res=>{if(res.ok)caches.open(SHELL_CACHE).then(x=>x.put(req,res.clone()));return res;})));
+    /* 先找完全相同的網址，再忽略 ?v= 版本號找（安裝時存的是不帶版本號的檔名） */
+    event.respondWith(caches.match(req).then(c=>c||caches.match(req,{ignoreSearch:true})).then(c=>c||fetch(req).then(res=>{if(res.ok){const copy=res.clone();caches.open(SHELL_CACHE).then(x=>x.put(req,copy));}return res;})).catch(()=>imageFallback()));
     return;
   }
 
   if(url.origin===self.location.origin){
     /* 程式碼與版面：先連網取最新版，離線才用快取 */
-    event.respondWith(fetch(req,{cache:'no-store'}).then(res=>{
-      if(res.ok)caches.open(SHELL_CACHE).then(c=>c.put(req,res.clone()));
-      return res;
-    }).catch(()=>caches.match(req)));
+    /* 注意：clone 要在回傳前同步做，否則頁面讀完 body 後就無法再複製（舊版因此從沒存到帶 ?v= 的檔案，離線打不開） */
+    event.respondWith(netFirst(req,{cache:'no-store'},3000,copy=>caches.open(SHELL_CACHE).then(c=>c.put(req,copy)),
+      async()=>await caches.match(req)||await caches.match(req,{ignoreSearch:true})));
     return;
   }
 
@@ -97,12 +107,12 @@ self.addEventListener('fetch',event=>{
     /* 圖片：有快取就用快取（含「下載離線圖片」存下的），沒有才連網並順便存起來 */
     event.respondWith(caches.open(IMAGE_CACHE).then(async cache=>{
       const cached=await cache.match(req.url)||await cache.match(req);if(cached)return cached;
-      try{const res=await fetch(req);if(res.ok||res.type==='opaque')await cache.put(req,res.clone());return res;}catch(e){return /tile\.openstreetmap\.org$/.test(url.hostname)?new Response('',{status:504}):imageFallback();}
+      try{const res=await fetch(req);if(res.ok||res.type==='opaque')await cache.put(req,res.clone()).catch(()=>{});return res;}catch(e){return /tile\.openstreetmap\.org$/.test(url.hostname)?new Response('',{status:504}):imageFallback();}
     }));
     return;
   }
 
   if(isStaticLib(url)){
-    event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{caches.open(RUNTIME_CACHE).then(c=>c.put(req,res.clone()));return res;})));
+    event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{const copy=res.clone();caches.open(RUNTIME_CACHE).then(c=>c.put(req,copy));return res;})));
   }
 });
