@@ -898,10 +898,9 @@ const transportPlans = [
   {summary:'搭湖の栖接駁車去洞爺湖；當晚 20:30 溫泉花火。', alert:'上車地點與時間以預約確認信為準，接駁車不等人，提早 10 分到。接駁停駛（中山峠大雪封路）時改搭 JR＋巴士。', routes:[
     {from:'札幌',to:'湖の栖',mode:'🚌 湖の栖接駁車',time:'約 2.5–3 小時',note:'經中山峠；上車地點、時間看預約確認信'}]},
   null,
-  {summary:'回札幌的交通還沒決定：三種走法比較。', alert:'決定後記得預約／劃位；大雪時中山峠可能封路，JR 特急比較不受影響。', choices:[
+  {summary:'回札幌兩個方案：飯店接駁，或巴士＋JR 特急。', alert:'決定後記得預約接駁或劃位；大雪時中山峠可能封路、接駁車會停，改走 B 巴士＋JR 特急。', choices:[
     {name:'A 湖の栖接駁車',routes:[{from:'湖の栖',to:'札幌',mode:'🚌 飯店接駁',time:'約 2.5–3 小時',note:'問飯店有沒有回札幌的班次、要不要預約；最省事，行李不用自己搬'}]},
-    {name:'B 巴士＋JR 特急',routes:[{from:'洞爺湖溫泉',to:'JR 洞爺站',mode:'🚌 道南巴士',time:'約 20 分',note:'班次不多，先查時刻'},{from:'JR 洞爺站',to:'JR 札幌站',mode:'🚆 JR 特急北斗',time:'約 1 小時 50 分',note:'最快、大雪時比較準；對號座先劃位'}]},
-    {name:'C 直達巴士',routes:[{from:'洞爺湖溫泉',to:'札幌站前',mode:'🚌 道南巴士 直達',time:'約 2 小時 45 分',note:'不用轉車；經中山峠，大雪可能停駛；是否要預約先查'}]}]},
+    {name:'B 巴士＋JR 特急',routes:[{from:'洞爺湖溫泉',to:'JR 洞爺站',mode:'🚌 道南巴士',time:'約 20 分',note:'班次不多，先查時刻'},{from:'JR 洞爺站',to:'JR 札幌站',mode:'🚆 JR 特急北斗',time:'約 1 小時 50 分',note:'最快、大雪時比較準；對號座先劃位'}]}]},
   {summary:'上午場外市場，下午 JR 到錢函，再搭住宿接駁車。', alert:'接駁車時間需與住宿確認；有行李時可先把行李寄在札幌站飯店或用置物櫃。', routes:[
     {from:'札幌站',to:'場外市場',mode:'🚇 地下鐵東西線',time:'約 15 分＋步行 7 分',note:'二十四軒站；也可搭計程車'},
     {from:'JR 札幌站',to:'JR 錢函站',mode:'🚆 JR 函館本線',time:'約 25–30 分',note:'往小樽方向'},
@@ -3118,7 +3117,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk45-2026-12-23';
+const APP_VERSION='hk46-2026-12-23';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5090,7 +5089,7 @@ const TODO_SEED=[
   {id:'todo-insurance',text:'保旅遊平安險＋旅遊不便險（大雪航班延誤、行李延誤）',due:'2027-01-21'},
   {id:'todo-gear',text:'雪地裝備：防滑雪靴或冰爪、發熱衣、手套、毛帽、圍巾、暖暖包',due:'2027-01-21'},
   {id:'todo-mizu',text:'水之謌：確認 2/4 新千歲機場 16:30 前往飯店的交通／接駁預約',due:'2027-01-21'},
-  {id:'todo-toya-back',text:'決定 2/9 洞爺湖回札幌的交通：湖の栖接駁車／道南巴士＋JR 特急／直達巴士（交通頁有比較），決定後預約或劃位',due:'2027-01-21'},
+  {id:'todo-toya-back',text:'決定 2/9 洞爺湖回札幌的交通：A 湖の栖接駁車 或 B 道南巴士＋JR 特急，決定後預約接駁或劃位',due:'2027-01-21'},
   {id:'todo-toya',text:'湖の栖：確認 2/7 札幌出發的飯店接駁（要不要預約、上車地點與時間）',due:'2027-01-21'},
   {id:'todo-shun',text:'山鄉春 Villa：約好 2/10 錢函站接駁、2/11 送到錢函站的時間',due:'2027-01-21'},
   {id:'todo-hokuto',text:'如果 2/7 改搭 JR 特急北斗：先劃位',due:'2027-01-28'},
@@ -5108,9 +5107,11 @@ const TODO_SEED=[
 ].map(t=>({...t,done:false,note:''}));
 let todoData=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_todos'));return Array.isArray(v)?normalizeStructuredList('hokkaido_todos',v):structuredClone(TODO_SEED);}catch(e){return structuredClone(TODO_SEED);}})();
 function persistTodos(){safeSetItem('hokkaido_todos',todoData);}
+/* hk46：回程只留兩個方案，舊文字一併更新 */
+(function(){try{const x=todoData.find(x=>x&&x.id==='todo-toya-back');if(x&&/直達巴士/.test(x.text||'')){x.text=TODO_SEED.find(s=>s.id==='todo-toya-back').text;if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
 /* hk45：已經存過待辦的裝置補上新項目（只補一次，刪掉的不會再出現） */
 (function(){try{if(localStorage.getItem('hokkaido_todo_mig_hk45'))return;localStorage.setItem('hokkaido_todo_mig_hk45','1');
-  if(!todoData.some(x=>x&&x.id==='todo-toya-back')){todoData.push({id:'todo-toya-back',text:'決定 2/9 洞爺湖回札幌的交通：湖の栖接駁車／道南巴士＋JR 特急／直達巴士（交通頁有比較），決定後預約或劃位',due:'2027-01-21'});if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
+  if(!todoData.some(x=>x&&x.id==='todo-toya-back')){todoData.push({id:'todo-toya-back',text:'決定 2/9 洞爺湖回札幌的交通：A 湖の栖接駁車 或 B 道南巴士＋JR 特急，決定後預約接駁或劃位',due:'2027-01-21'});if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
 function todoWho(){
   try{const e=(familyAuthSession&&familyAuthSession.email)||(readAuthSession()&&readAuthSession().email)||'';return e?e.split('@')[0]:'';}catch(e){return '';}
 }
@@ -5262,14 +5263,14 @@ function persistTimeline(){safeSetItem('hokkaido_timeline',timelineStore);}
 /* 京都 v96：有多個方案的日子（晴天版／大雪備案）。決定的方案存在 timelineStore['5_plan']，全家同步；各方案的時間表各自可改 */
 const DAY_PLANS={5:[
   {id:'A',name:'晴天・莫埃來沼',sub:'莫埃來沼公園：玻璃金字塔、冬季雪原散步',level:'戶外，天氣好再去',tl:`09:00 早餐、退房
-11:00 從洞爺湖返回札幌｜交通還沒決定（接駁車／巴士＋JR／直達巴士）
+11:00 從洞爺湖返回札幌｜A 飯店接駁／B 巴士＋JR 特急
 14:00 抵達日航札幌，寄放行李
 15:00 前往莫埃來沼公園｜地下鐵＋巴士，出發前查班次
 15:45 莫埃來沼公園｜玻璃金字塔、冬季雪原
 17:30 回札幌市區
 19:00 晚餐｜札幌吃逛地圖`},
   {id:'B',name:'大雪・室內逛',sub:'札幌站地下街、百貨與吃逛地圖',level:'不用走雪地',tl:`09:00 早餐、退房
-11:00 從洞爺湖返回札幌｜交通還沒決定（接駁車／巴士＋JR／直達巴士）；大雪選 JR
+11:00 從洞爺湖返回札幌｜A 飯店接駁／B 巴士＋JR 特急；大雪選 B
 14:00 抵達日航札幌，寄放行李
 15:00 札幌站地下街、Stellar Place、大丸｜全程室內
 16:30 チ・カ・ホ往大通、ポールタウン｜走地下到狸小路
@@ -5734,7 +5735,7 @@ const BACKUP_LEGS={
   0:[{leg:'新千歲機場 → 支笏湖',main:'車程約 45 分',alts:['計程車：約 45 分，約 ¥10,000–13,000（機場計程車招呼站）','中央巴士「支笏湖線」：班次很少，先查時刻','大雪時山路慢，跟旅館說一聲會晚到'],links:['chuo','road']}],
   2:[{leg:'千歲站 → 札幌（JR）',main:'JR 約 30–40 分',alts:['JR 停駛：改到新千歲機場搭「機場連絡巴士」到札幌站前，約 70–80 分（中央巴士・北都交通）','計程車：千歲 → 札幌約 1 小時，約 ¥16,000–20,000','巴士站會大排長龍，長輩先找地方坐，一人去排隊'],links:['jr','chuo','hokto']}],
   3:[{leg:'札幌 → 洞爺湖（接駁車）',main:'湖の栖接駁車 約 2.5–3 小時（經中山峠）',alts:['接駁車停駛（中山峠大雪封路）：JR 特急北斗 札幌 → 洞爺 約 1 小時 50 分，再搭道南巴士到洞爺湖溫泉約 20 分（或問飯店能不能到洞爺站接）','JR 也停：不要硬走，先在札幌多住一晚，打給「湖の栖」改日期','計程車太遠（約 4 萬日圓以上），不建議'],links:['jr','donan','road']}],
-  5:[{leg:'洞爺湖 → 札幌（還沒決定）',main:'可選：湖の栖接駁車／道南巴士＋JR 特急／道南巴士直達（見「交通」頁比較）',alts:['大雪時優先選「巴士＋JR 特急」：中山峠封路時接駁車和直達巴士都會停，JR 走海邊比較不受影響','JR 也停：請「湖の栖」協助延住，札幌的飯店打電話說明','當天改走「B 大雪・室內逛」計畫'],links:['jr','donan','road']}],
+  5:[{leg:'洞爺湖 → 札幌（還沒決定）',main:'A 湖の栖接駁車，或 B 道南巴士＋JR 特急（見「交通」頁）',alts:['接駁車停駛（中山峠封路）：改 B，道南巴士到洞爺站（約 20 分）＋JR 特急北斗到札幌（約 1 小時 50 分）','JR 也停：請「湖の栖」協助延住，札幌的飯店打電話說明','當天改走「B 大雪・室內逛」計畫'],links:['jr','donan','road']}],
   6:[{leg:'札幌 → 錢函（JR）',main:'JR 函館本線 約 30 分',alts:['JR 停駛：計程車 札幌 → 錢函 約 35–45 分，約 ¥9,000–12,000（日航札幌樓下就有計程車）','JR 只開到手稻：手稻站搭計程車約 15–20 分，約 ¥4,000–5,000','先打給 山鄉春 Villa，請他們調整接駁時間'],links:['jr','road']}],
   7:[{leg:'錢函 → 南小樽（JR）',main:'JR 約 25 分',alts:['JR 停駛：請 Villa 幫忙叫計程車，錢函 → 小樽 約 30 分，約 ¥6,000–8,000','行李多時直接坐計程車到 OMO5 寄放，再去逛'],links:['jr','road']}],
   9:[{leg:'小樽 → 札幌（JR）',main:'JR 約 40 分',alts:['JR 停駛：中央巴士「高速おたる号」小樽站前 → 札幌站前，約 60–70 分，班次多','計程車：約 1 小時，約 ¥15,000–18,000','下午的藻岩山可能也停，改「B 風雪・JR塔」計畫'],links:['jr','chuo','road']}],
