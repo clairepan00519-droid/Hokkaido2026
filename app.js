@@ -133,7 +133,10 @@ async function initAuthGate(){
   if(btn) btn.addEventListener('click',submitFamilyGate);
   if(input) input.addEventListener('keydown',e=>{ if(e.key==='Enter') submitFamilyGate(); });
   if(familyAuthSession){
-    try{if(navigator.onLine)await ensureAuthToken();unlockFamilySite({offline:!navigator.onLine});return;}
+    /* hk43：訊號很弱時換 token 可能卡很久——最多等 4 秒就先打開，token 在背景繼續換 */
+    try{if(navigator.onLine){let slow=false;await Promise.race([ensureAuthToken(),new Promise(r=>setTimeout(()=>{slow=true;r();},4000))]);
+        if(slow){unlockFamilySite({offline:true});ensureAuthToken().then(()=>{try{if(!cloudSync.enabled)startFamilyCloud();}catch(e){}}).catch(()=>{});return;}}
+      unlockFamilySite({offline:!navigator.onLine});return;}
     catch(e){
       /* 只是網路不通（例如連上 Wi-Fi 但沒網路）時，不能把登入清掉，否則離線就進不去 */
       const msg=String(e&&e.message||e);
@@ -3110,7 +3113,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk42-2026-12-23';
+const APP_VERSION='hk43-2026-12-23';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4163,6 +4166,10 @@ function collectAllImageUrls(){
   rulesData.forEach(r=>walk([r.img,r.imgs]));
   if(typeof subSpotStore==='object')walk(subSpotStore);docsData.forEach(d=>walk(d.img));
   surprisesData.forEach(x=>walk(x.img));
+  /* hk43：每日回顧、留言板、自己新增的吃逛店家照片也要能離線看 */
+  try{walk(reviewStore);}catch(e){}
+  try{walk(boardStore);}catch(e){}
+  try{walk(eatShopStore);}catch(e){}
   return [...set];
 }
 const precacheState={done:0,failed:0,total:0,running:false};
@@ -4200,12 +4207,13 @@ if(navigator.serviceWorker){
 function maybeAutoPrecache(){
   try{
     const last=Number(localStorage.getItem('hokkaido_precache_at')||0);
-    if(Date.now()-last<20*3600*1000)return;
+    if(Date.now()-last<3*3600*1000)return; /* hk43：旅途中家人一直上傳新照片，3 小時補下載一次（已存的不會重抓） */
     if(navigator.connection&&navigator.connection.saveData)return;
     startOfflinePrecache(false);
   }catch(e){}
 }
 document.addEventListener('DOMContentLoaded',()=>{setTimeout(maybeAutoPrecache,9000);});
+window.addEventListener('online',()=>setTimeout(maybeAutoPrecache,15000));
 
 /* ---------- 內建景點順序護欄：萬一日後內建行程有調整，先自動備份 ---------- */
 function builtinIndex(){
@@ -5649,7 +5657,6 @@ function installStepsHTML(){
   return head+steps+'<p class="inst-why">加到主畫面後，點小山雀圖示就能打開，像一般 App 一樣全螢幕，沒有網路時也能看行程；也才能收到打烊提醒的通知。</p>';
 }
 function openInstallGuide(){
-  closeInstallBanner(false);
   if(deferredInstall){doNativeInstall();return;}
   document.getElementById('installGuide')?.remove();
   const w=document.createElement('div');w.id='installGuide';w.className='sheet-wrap';
@@ -5663,24 +5670,7 @@ async function doNativeInstall(){
   try{p.prompt();const r=await p.userChoice;if(r&&r.outcome==='accepted')showToast('好了！主畫面會出現小山雀圖示 🐦');}catch(e){openInstallGuide();}
   closeToolsSheet();
 }
-function installBannerSnoozed(){try{const v=JSON.parse(localStorage.getItem('hokkaido_inst_banner'))||{};if(v.never)return true;return v.until&&Date.now()<v.until;}catch(e){return false;}}
-function closeInstallBanner(snooze,never){
-  document.getElementById('installBanner')?.remove();document.body.classList.remove('inst-banner-on');
-  if(snooze||never){try{localStorage.setItem('hokkaido_inst_banner',JSON.stringify(never?{never:1}:{until:Date.now()+3*864e5}));}catch(e){}}
-}
-function maybeShowInstallBanner(){
-  const e=installEnv();
-  if(!e.mobile||isStandalone()||installBannerSnoozed()||document.getElementById('installBanner'))return;
-  if(document.querySelector('.sheet-wrap,.board-page,#splash:not(.hide)'))return setTimeout(maybeShowInstallBanner,8000);
-  const b=document.createElement('div');b.id='installBanner';b.className='inst-banner';
-  b.innerHTML=`<img src="images/icon-192.png" alt=""><div class="ib-text"><b>加到主畫面</b><span>一點就開，離線也能看</span></div><button type="button" class="ib-go">${deferredInstall?'安裝':'怎麼加'}</button><button type="button" class="ib-x" aria-label="稍後再說">✕</button>`;
-  b.querySelector('.ib-go').onclick=()=>{deferredInstall?doNativeInstall():openInstallGuide();closeInstallBanner(true);};
-  b.querySelector('.ib-x').onclick=()=>closeInstallBanner(true);
-  document.body.appendChild(b);document.body.classList.add('inst-banner-on');
-}
-window.addEventListener('beforeinstallprompt',()=>{const g=document.querySelector('#installBanner .ib-go');if(g)g.textContent='安裝';});
-window.addEventListener('appinstalled',()=>{closeInstallBanner(false,true);showToast('已加到主畫面 🐦');});
-document.addEventListener('DOMContentLoaded',()=>setTimeout(maybeShowInstallBanner,9000));
+window.addEventListener('appinstalled',()=>showToast('已加到主畫面 🐦'));
 
 /* =====================================================================
    hk40：打烊提醒（6）＋旅行回憶頁（5）
