@@ -13,7 +13,7 @@ function box(){var b=document.getElementById('bootDiag');if(!b&&document.body){b
 window.__bootErrors=errs;
 window.addEventListener('error',function(e){var t=e&&e.target;if(t&&t!==window){if(t.tagName==='SCRIPT'&&String(t.src).indexOf(location.origin)===0)errs.push('檔案載入失敗：'+t.src.split('/').pop());return;}if(!e.message)return;errs.push(e.message+' @ '+String(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||''));},true);
 window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;errs.push('Promise：'+String(r&&r.message||r));});
-window.__repairApp=function(){var done=function(){var u=location.pathname+'?fresh='+Date.now();location.replace(u);};try{var ps=[];if(navigator.serviceWorker)ps.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister();}));}));if(window.caches)ps.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('images-persist')<0&&k.indexOf('local-media')<0;}).map(function(k){return caches.delete(k);}));}));Promise.all(ps).then(done,done);}catch(x){done();}};
+window.__repairApp=function(){var done=function(){var u=location.pathname+'?fresh='+Date.now();location.replace(u);};try{var ps=[];if(navigator.serviceWorker)ps.push(navigator.serviceWorker.getRegistration().then(function(r){return r&&r.unregister();}));if(window.caches)ps.push(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('hokkaido-')===0&&k.indexOf('images-persist')<0&&k.indexOf('local-media')<0;}).map(function(k){return caches.delete(k);}));}));Promise.all(ps).then(done,done);}catch(x){done();}};
 window.addEventListener('load',function(){setTimeout(function(){if(window.__appReady)return;var b=box();if(!b)return;b.innerHTML='<b>⚠️ 網站程式沒有正常啟動</b><div style="margin:6px 0;font-size:13px;word-break:break-all">'+(window.__appReady?'':'主程式 app.js 沒有跑完。<br>')+errs.slice(0,5).map(function(x){return x.replace(/</g,'&lt;');}).join('<br>')+'<br><small>'+navigator.userAgent.replace(/</g,'')+'</small></div><button type="button" onclick="__repairApp()" style="width:100%;min-height:48px;border:0;border-radius:12px;background:#27478C;color:#fff;font:inherit;font-weight:800">清除舊版快取並重新載入（資料不會刪除）</button><div style="margin-top:6px;font-size:13px">如果還是不行，請把這個畫面截圖傳給我。</div>';},2500);});
 })();</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -32,7 +32,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&family=Caveat:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/ChenYuluoyan-Thin-sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=hk47">
+<link rel="stylesheet" href="style.css?v=hk48">
 <link rel="stylesheet" href="splash.css?v=hk21">
 <link rel="stylesheet" href="snowbird/snowbird-widget.css?v=hk17">
 </head>
@@ -135,7 +135,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
       <h3 class="page-title"><img src="images/nav-route.webp" alt="" width="34" height="34"> 北海道 11 日移動路線</h3>
       
       <div id="hokkaidoRouteMap" class="svg-map-container" style="position:relative;">
-        <img id="handDrawnMapImg" src="images/route-map-v2.webp?v=hk47" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='images/map.webp?v=hk47';}" alt="北海道 2/4–2/14 行程插畫：新千歲・支笏湖、冰濤祭、札幌北海道廳、洞爺湖・有珠山、莫埃來沼公園、場外市場・錢函、小樽運河・朝市、北海道神宮・藻岩山、白色戀人公園" loading="lazy" class="route-main-image" onclick="openAttachModal('images/map.webp')">
+        <img id="handDrawnMapImg" src="images/route-map-v2.webp?v=hk48" onerror="if(!this.dataset.retry){this.dataset.retry=1;this.src='images/map.webp?v=hk48';}" alt="北海道 2/4–2/14 行程插畫：新千歲・支笏湖、冰濤祭、札幌北海道廳、洞爺湖・有珠山、莫埃來沼公園、場外市場・錢函、小樽運河・朝市、北海道神宮・藻岩山、白色戀人公園" loading="lazy" class="route-main-image" onclick="openAttachModal('images/map.webp')">
         <div id="mapFallback" style="display:none; padding:24px 16px; border:2px dashed #C9D6E9; border-radius:var(--r-md); background:#F7F9FD; text-align:center;">
           <p style="font-size:13px; color:#2F3A4A; font-weight:700; line-height:1.6; margin-top:0;">⚠️ 找不到地圖圖片！<br><span style="font-size:11px; font-weight:400;">請點擊下方按鈕手動選擇：</span></p>
           <input type="file" id="mapUploader" style="display:none;" accept="image/*" onchange="loadLocalMap(event)">
@@ -365,7 +365,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <script src="config.js?v=hk12"></script>
 <script src="snowbird/snowbird-content.js?v=hk9"></script>
 <script src="snowbird/snowbird-widget.js?v=hk17"></script>
-<script src="app.js?v=hk47"></script>
+<script src="app.js?v=hk48"></script>
 
 
 
