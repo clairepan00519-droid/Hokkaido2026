@@ -3169,3 +3169,20 @@ body.large-text :is(.bk-main,.bk-note,.backup-card>summary small){font-size:13.6
 .bp-actions .sheet-btn{min-height:46px;}
 body.large-text :is(.bp-list small,.bp-f>span:first-child,.bp-in em){font-size:13.6px!important;}
 .bp-actions .sheet-btn{font-size:15px;}.bp-actions .sheet-btn.primary{background:#2B5BAA;color:#fff;border-color:#2B5BAA;}
+
+/* ===== hk47：家人走散提醒 ===== */
+.lost-alert{position:fixed;inset:0;z-index:10050;background:rgba(120,10,10,.55);display:flex;align-items:center;justify-content:center;padding:18px;animation:lostIn .25s ease-out}
+@keyframes lostIn{from{opacity:0}to{opacity:1}}
+.lost-box{background:#fff;border:4px solid #d32f2f;border-radius:22px;max-width:420px;width:100%;padding:22px 20px 18px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
+.lost-title{font-size:26px;font-weight:800;color:#c62828;line-height:1.3;text-wrap:balance;animation:lostPulse 1.2s ease-in-out 3}
+@keyframes lostPulse{50%{transform:scale(1.06)}}
+.lost-time{font-size:15px;color:#666;margin-top:4px}
+.lost-meet{font-size:19px;margin-top:14px;line-height:1.5;color:#222}
+.lost-acc{font-size:14px;color:#777;margin-top:6px}
+.lost-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.lost-btn{display:block;width:100%;min-height:52px;border-radius:14px;font-size:18px;font-weight:700;border:2px solid #d32f2f;background:#fff;color:#c62828;text-decoration:none;line-height:48px;cursor:pointer;font-family:inherit}
+.lost-btn.primary{background:#d32f2f;color:#fff}
+.lost-btn.found{border-color:#2e7d32;color:#2e7d32}
+.lost-btn.ok{border-color:#bbb;color:#555;font-weight:600}
+.bd-tag.bd-tlost{background:#ffebee;color:#c62828;}
+@media (prefers-reduced-motion:reduce){.lost-alert,.lost-title{animation:none}}

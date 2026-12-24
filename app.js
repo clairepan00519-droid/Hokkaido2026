@@ -77,6 +77,7 @@ function unlockFamilySite({offline=false}={}){
   const gate=document.getElementById('familyGate');
   if(gate){ gate.hidden=true; gate.setAttribute('aria-hidden','true'); }
   if(!offline) startFamilyCloud();
+  setTimeout(()=>{try{checkLostAlerts();}catch(e){}},1500);
 }
 /* hk11：只看模式（登入過期／暫不同步）時的頂端提示 */
 function showReloginBanner(){
@@ -342,7 +343,8 @@ async function migrateMediaTree(value, folder='legacy', progress=null){
       return url;
     }catch(e){
       console.warn('舊照片搬到雲端失敗，先保留原本的資料',e);
-      if(progress){ progress.failed=(progress.failed||0)+1; progress.lastError=e; }
+      /* hk47：原檔在別台裝置（這台找不到）不算失敗，不提醒；那台打開網站時會自己補上傳 */
+      if(progress){ if(e&&e.missingLocal) progress.missing=(progress.missing||0)+1; else { progress.failed=(progress.failed||0)+1; progress.lastError=e; } }
       return value;
     }
   }
@@ -2602,7 +2604,12 @@ async function migrateLegacyMediaToCloud(){
   if(changed){
     renderDayContent();renderShopList();renderRulesList();renderDocsList();
   }
-  if(progress.failed&&typeof showToast==='function')showToast(`有 ${progress.failed} 張舊照片暫時無法搬到雲端（${friendlySyncError(progress.lastError)}），已先保留，不會刪除。`);
+  try{localStorage.setItem('hokkaido_media_missing',String(progress.missing||0));}catch(e){}
+  /* hk47：真的上傳失敗（網路問題）才提醒，而且一天最多一次；照片都保留不刪 */
+  if(progress.failed&&typeof showToast==='function'){
+    let last=0;try{last=+localStorage.getItem('hokkaido_mig_toast_at')||0;}catch(e){}
+    if(Date.now()-last>86400000){try{localStorage.setItem('hokkaido_mig_toast_at',String(Date.now()));}catch(e){}showToast(`有 ${progress.failed} 張舊照片這次沒搬到雲端，已保留不刪，下次有網路會再試。`);}
+  }
   return progress.done>0;
 }
 
@@ -3117,7 +3124,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk47-2026-12-23';
+const APP_VERSION='hk48-2026-12-24';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3618,9 +3625,9 @@ function openToolsSheet(){
     <section><h4>🐦 雪雀小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprises">查看／編輯小知識、笑話、提醒</button></div></section>
     <section><h4>📸 旅行回憶</h4><div class="sheet-row one"><button type="button" data-act="memories">打開旅行回憶（可列印／存 PDF）</button></div></section>
     <section><h4>⏰ 打烊提醒</h4><p class="sheet-note">旅行當天，快打烊前 60 分、30 分會提醒（時間取自景點的「營業／開放時間」）。App 開著或剛切到背景時才會跳；iPhone 要先加到主畫面才能跳通知。</p><div class="sheet-row"><button type="button" data-act="closealert">打烊提醒：${closeAlertOn()?'開':'關'}</button><button type="button" data-act="notify">${notifyBtnText()}</button></div></section>
-    <section><h4>💬 家庭留言板</h4><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
+    <section><h4>💬 家庭留言板</h4><p class="sheet-note">有人按「📍 我走散了」，其他人的畫面會跳紅色提醒＋震動（App 開著時十幾秒內；沒開的人一打開就會看到）。允許「跳通知」後，切到背景也比較會響。</p><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
-    ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p><div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
+    ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p>${mediaMissingNote()}<div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
     <section><h4>🛟 備份與還原</h4><div class="sheet-row"><button type="button" data-act="backup">⬇️ 下載備份</button><button type="button" data-act="restore">⬆️ 還原</button><button type="button" data-act="snap">🕘 快照</button></div></section>
@@ -5545,7 +5552,7 @@ function boardItemHTML(m,replies,seen,me){
   const isNew=m.acct!==me&&String(m.at||'')>seen;
   const reps=replies.map(r=>{const rn=r.acct!==me&&String(r.at||'')>seen;return `<div class="bd-reply${rn?' new':''}">${boardAvatar(r.name)}<div class="bd-rbody"><div class="bd-meta"><b>${escHtml(r.name||'家人')}</b><span>${boardWhen(r.at)}</span>${rn?'<em>新</em>':''}</div>${r.text?`<p>${escHtml(r.text)}</p>`:''}${r.img?`<img class="bd-img" src="${escAttr(r.img)}" alt="" loading="lazy" onclick="openAttachModal('${escAttr(r.img)}')">`:''}${r.acct===me?`<div class="bd-mine"><button type="button" onclick="editBoardMsg('${r.id}')">修改</button><button type="button" class="del" onclick="deleteBoardMsg('${r.id}')">刪除</button></div>`:''}</div></div>`;}).join('');
   return `<article class="bd-item${m.pin?' pinned':''}${m.done?' done':''}${isNew?' new':''}" id="bd-${m.id}">
-    <div class="bd-head">${boardAvatar(m.name)}<div class="bd-meta"><b>${escHtml(m.name||'家人')}</b><span>${boardWhen(m.at)}${m.edited?'・已修改':''}</span></div>${m.pin?'<i class="bd-tag bd-tpin">📌 重要</i>':''}${m.done?`<i class="bd-tag bd-tok">✓ 已處理</i>`:''}${isNew?'<em class="bd-new">新</em>':''}</div>
+    <div class="bd-head">${boardAvatar(m.name)}<div class="bd-meta"><b>${escHtml(m.name||'家人')}</b><span>${boardWhen(m.at)}${m.edited?'・已修改':''}</span></div>${isLostMsg(m)?(m.found||m.done?'<i class="bd-tag bd-tok">🎉 已找到</i>':'<i class="bd-tag bd-tlost">🆘 找人中</i>'):''}${m.pin?'<i class="bd-tag bd-tpin">📌 重要</i>':''}${m.done?`<i class="bd-tag bd-tok">✓ 已處理</i>`:''}${isNew?'<em class="bd-new">新</em>':''}</div>
     ${m.text?`<p class="bd-text">${escHtml(m.text)}</p>`:''}
     ${m.img?`<img class="bd-img" src="${escAttr(m.img)}" alt="" loading="lazy" onclick="openAttachModal('${escAttr(m.img)}')">`:''}
     ${m.done?`<div class="bd-done-by">✓ ${escHtml(m.done.by||'')} ${boardWhen(m.done.at)}標記已處理</div>`:''}
@@ -5634,6 +5641,7 @@ function onBoardRemote(prev){
   const fresh=boardMsgs().filter(m=>!prev[m.id]&&m.acct!==me).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
   if(document.getElementById('boardPage'))renderBoard();
   updateBoardBadge();
+  try{checkLostAlerts();}catch(e){}
   if(fresh.length&&!document.getElementById('boardPage')){
     const m=fresh[fresh.length-1];
     offerUndo(`💬 ${m.name||'家人'}${m.re?'回覆':'留言'}：${String(m.text||'📷 照片').slice(0,30)}${fresh.length>1?`（共 ${fresh.length} 則新留言）`:''}`,null);
@@ -5719,7 +5727,7 @@ function iAmLost(i){
     else lines.push('（抓不到位置）');
     lines.push(`我會往集合點走：${m.place}`);
     const text=lines.join('\n');
-    const id=newBoardId();boardStore[id]={name:boardName(),acct:accountKey(),text,img:'',at:new Date().toISOString(),pin:true};persistBoard();
+    const id=newBoardId();boardStore[id]={name:boardName(),acct:accountKey(),text,img:'',at:new Date().toISOString(),pin:true,lost:true,loc:loc?{lat:+loc.lat.toFixed(6),lng:+loc.lng.toFixed(6),acc:Math.round(loc.acc)}:null,meet:m.place};persistBoard();
     try{updateBoardBadge();}catch(e){}
     const after=navigator.onLine?'已發到留言板':'目前沒網路，有網路時會自動送出；也可以直接打電話';
     if(navigator.share){navigator.share({text}).then(()=>showToast(after)).catch(()=>showToast(after));}
@@ -5940,7 +5948,7 @@ function toggleCloseAlert(){
 }
 async function askNotifyPermission(){
   if(!('Notification' in window)){alert('這支手機的瀏覽器不支援通知。iPhone 請先「加入主畫面」，從主畫面打開再試一次。');return;}
-  try{const r=await Notification.requestPermission();showToast(r==='granted'?'好的！快打烊時會跳通知 ⏰':'沒有開啟通知，提醒會只顯示在畫面上');}catch(e){}
+  try{const r=await Notification.requestPermission();showToast(r==='granted'?'好的！打烊、家人走散時會跳通知':'沒有開啟通知，提醒會只顯示在畫面上');}catch(e){}
   const b=document.querySelector('#toolsSheet [data-act="notify"]');if(b)b.textContent=notifyBtnText();
 }
 function notifyBtnText(){if(!('Notification' in window))return '這支手機不支援跳通知';return Notification.permission==='granted'?'✅ 已允許跳通知':'允許手機跳通知';}
@@ -6555,3 +6563,56 @@ window.addEventListener('resize',()=>setTimeout(applySysInsets,100));
 
 /* hk14：主程式跑完的記號（給 index.html 的啟動檢查用） */
 window.__appReady=true;
+
+/* =====================================================================
+   hk47：家人按「我走散了」→ 其他人跳紅色提醒＋震動＋通知；可按「已經找到了」
+   ===================================================================== */
+function mediaMissingNote(){let n=0;try{n=+localStorage.getItem('hokkaido_media_missing')||0;}catch(e){}
+  return n?`<p class="sheet-note">ℹ️ 有 ${n} 張很早以前的照片，原檔在另一台手機／電腦上，這台看不到。資料都保留著；那台裝置打開網站時會自動補上傳，不用處理。</p>`:'';}
+function isLostMsg(m){return !!(m&&(m.lost||/^📍 我走散了/.test(String(m.text||''))));}
+function lostAck(){try{return JSON.parse(localStorage.getItem('hokkaido_lost_ack')||'{}')||{};}catch(e){return {};}}
+function setLostAck(id){const a=lostAck();a[id]=Date.now();try{localStorage.setItem('hokkaido_lost_ack',JSON.stringify(a));}catch(e){}}
+function activeLostAlerts(){
+  const me=accountKey(),ack=lostAck(),now=Date.now();
+  return boardMsgs().filter(m=>isLostMsg(m)&&!m.found&&!m.done&&m.acct!==me&&!ack[m.id]&&now-new Date(m.at).getTime()<6*3600000)
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+}
+function lostMapUrl(m){if(m.loc)return `https://www.google.com/maps/search/?api=1&query=${m.loc.lat},${m.loc.lng}`;const x=String(m.text||'').match(/https:\/\/www\.google\.com\/maps\/[^\s]+/);return x?x[0]:'';}
+function checkLostAlerts(){
+  if(document.body.classList.contains('family-locked'))return;
+  const list=activeLostAlerts();
+  const cur=document.getElementById('lostAlert');
+  if(!list.length){if(cur)cur.remove();return;}
+  const m=list[0];
+  if(cur&&cur.dataset.id===m.id)return;
+  if(cur)cur.remove();
+  showLostAlert(m);
+}
+function showLostAlert(m){
+  const map=lostMapUrl(m);
+  const meet=m.meet||((String(m.text||'').match(/我會往集合點走：(.+)/)||[])[1]||'');
+  const mins=Math.max(0,Math.round((Date.now()-new Date(m.at).getTime())/60000));
+  const w=document.createElement('div');w.id='lostAlert';w.className='lost-alert';w.dataset.id=m.id;w.setAttribute('role','alertdialog');
+  w.innerHTML=`<div class="lost-box">
+    <div class="lost-title">📍 ${escHtml(m.name||'家人')} 走散了！</div>
+    <div class="lost-time">${mins<1?'剛剛':mins+' 分鐘前'}發出</div>
+    ${meet?`<div class="lost-meet">會往集合點走：<b>${escHtml(meet)}</b></div>`:''}
+    ${m.loc?`<div class="lost-acc">位置誤差約 ${m.loc.acc} 公尺</div>`:(map?'':'<div class="lost-acc">（沒有抓到位置）</div>')}
+    <div class="lost-actions">
+      ${map?`<a class="lost-btn primary" href="${escHtml(map)}" target="_blank" rel="noopener">🗺️ 看位置（地圖）</a>`:''}
+      <button type="button" class="lost-btn found">✅ 已經找到了</button>
+      <button type="button" class="lost-btn ok">我知道了（我去找）</button>
+    </div></div>`;
+  w.querySelector('.found').onclick=()=>{if(boardStore[m.id]){boardStore[m.id].found=true;boardStore[m.id].done={by:boardName(),at:new Date().toISOString()};persistBoard();}setLostAck(m.id);w.remove();showToast('已通知大家：找到了 🎉');checkLostAlerts();};
+  w.querySelector('.ok').onclick=()=>{setLostAck(m.id);w.remove();checkLostAlerts();};
+  document.body.appendChild(w);
+  try{navigator.vibrate&&navigator.vibrate([400,200,400,200,700]);}catch(e){}
+  try{if('Notification' in window&&Notification.permission==='granted'){
+    const body=`${meet?'會往集合點走：'+meet+'。':''}點開看位置`;
+    const opt={body,icon:'images/icon-192.png',badge:'images/icon-192.png',tag:'lost-'+m.id,requireInteraction:true,vibrate:[400,200,400]};
+    const t=`📍 ${m.name||'家人'} 走散了！`;
+    if(navigator.serviceWorker&&navigator.serviceWorker.ready)navigator.serviceWorker.ready.then(r=>r.showNotification(t,opt)).catch(()=>{try{new Notification(t,opt);}catch(e){}});
+    else new Notification(t,opt);}}catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{checkLostAlerts();}catch(e){}},1200);});
+window.addEventListener('load',()=>setTimeout(()=>{try{checkLostAlerts();}catch(e){}},2500));
