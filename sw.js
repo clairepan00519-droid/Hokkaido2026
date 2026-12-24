@@ -1,5 +1,5 @@
 /* 北海道冬旅行程：App Shell、圖片與已瀏覽內容離線快取 */
-const CACHE_VERSION='hokkaido-trip-hk46';
+const CACHE_VERSION='hokkaido-trip-hk47';
 const SHELL_CACHE=`hokkaido-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE=`hokkaido-runtime-${CACHE_VERSION}`;
 /* 圖片快取獨立於版本：更新網站不會清掉已下載的圖片，也不必重新下載 */
@@ -115,4 +115,14 @@ self.addEventListener('fetch',event=>{
   if(isStaticLib(url)){
     event.respondWith(caches.match(req).then(cached=>cached||fetch(req).then(res=>{const copy=res.clone();caches.open(RUNTIME_CACHE).then(c=>c.put(req,copy));return res;})));
   }
+});
+
+/* hk47：點通知（打烊提醒、家人走散）→ 打開／切回網站 */
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const all=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    for(const c of all){ if('focus' in c) return c.focus(); }
+    if(self.clients.openWindow) return self.clients.openWindow('./');
+  })());
 });
