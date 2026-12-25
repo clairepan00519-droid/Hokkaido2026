@@ -3193,3 +3193,11 @@ body.large-text :is(.bp-list small,.bp-f>span:first-child,.bp-in em){font-size:1
 .tl-sun .tl-text{color:#8a7f86;font-weight:500;}
 .tl-sun .tl-text small{display:inline;color:inherit;margin-left:2px;}
 .tl-sun .tl-dot{transform:scale(.6);opacity:.6;}
+
+/* hk53：儲存空間 */
+.st-total{margin:0 0 8px;font-size:17px;}.st-bar{height:12px;margin-bottom:14px;background:var(--line);border-radius:6px;overflow:hidden;}.st-bar i{display:block;height:100%;background:var(--blue);}
+.st-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);}
+.st-row b,.st-row small{display:block;}.st-row b{font-size:17px;}.st-row small{font-size:14.5px;color:var(--ink-soft);}
+.st-row button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--blue);border-radius:10px;background:none;color:var(--blue);font:inherit;font-size:15px;}
+#storagePanel [data-tidy]{min-height:52px;background:var(--blue)!important;color:#fff!important;font-size:17px!important;}
+#storagePanel .sheet-note{font-size:14.5px;margin-top:10px;}
