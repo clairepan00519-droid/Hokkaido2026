@@ -553,6 +553,7 @@ async function initCloudSync(){
     cloudSync.enabled=true;
     await reconcileInitialCloudData();
     cloudSync.ready=true; cloudSync.lastError=null; updateSyncStatus();
+    try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     clearInterval(cloudSync.pollTimer); cloudSync.pollTimer=setInterval(pollCloudChanges,12000);
   }catch(e){cloudSync.enabled=false;cloudSync.lastError=e;console.error('家人同步初始化失敗：',e);updateSyncStatus(e);throw e;}
 }
@@ -1530,7 +1531,7 @@ function allSearchableSpots(){
       out.push({dayIdx,key,listType,name,desc,cat:spot.cat,text:[name,desc,full,info,(spot.tags||[]).join(' '),day.region,day.title].join(' ').toLocaleLowerCase('zh-Hant')});
     };
     (day.spots||[]).forEach((spot,i)=>{if(!spot.removed)add(spot,`d${dayIdx}-m${i}`);});
-    (day.moreSpots||[]).forEach((spot,i)=>add(spot,`d${dayIdx}-s${i}`));
+    (day.moreSpots||[]).forEach((spot,i)=>{const k=moreKey(dayIdx,i);if(k!==`d${dayIdx}-s${i}`)return;add(spot,k);});
     (customSpotsStore[dayIdx]||[]).forEach((spot,i)=>{if(!spot.deleted)add(spot,`d${dayIdx}-c${i}`);});
     const plan=transportPlans[dayIdx];
     if(plan){
@@ -2812,7 +2813,7 @@ function dayStays(i){
   const d=days[i],hidden=new Set(hiddenFixedSpotsStore[i]||[]),out=[];
   const add=(s,key)=>{if(s.cat!=='hotel'||hidden.has(key))return;const name=currentFieldValue(key,'name',s.name)||s.name;out.push({key,name,nav:currentFieldValue(key,'mapQuery',null)||name});};
   (d.spots||[]).forEach((s,j)=>add(s,`d${i}-m${j}`));
-  (d.moreSpots||[]).forEach((s,j)=>add(s,`d${i}-s${j}`));
+  (d.moreSpots||[]).forEach((s,j)=>{const k=moreKey(i,j);if(hidden.has(`d${i}-s${j}`))return;add(s,k);});
   (customSpotsStore[i]||[]).forEach((s,j)=>{if(!s.deleted)add(s,`d${i}-c${j}`);});
   return out;
 }
@@ -3157,7 +3158,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk51-2026-12-25';
+const APP_VERSION='hk52-2026-12-25';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3464,7 +3465,7 @@ function collectSpots(filterFn){
       out.push({dayIdx:di,key,cat:spot.cat,name,desc:currentFieldValue(key,'desc',spot.desc)||spot.desc||'',hours:currentFieldValue(key,'hours',spot.hours)||'',tags:spot.tags||[],nav:currentFieldValue(key,'mapQuery',null)||name,img:spotCoverFor(key,spot)});
     };
     (day.spots||[]).forEach((s,i)=>{if(!s.removed)add(s,`d${dayIdx}-m${i}`);});
-    (day.moreSpots||[]).forEach((s,i)=>add(s,`d${dayIdx}-s${i}`));
+    (day.moreSpots||[]).forEach((s,i)=>{const k=moreKey(dayIdx,i);if(k!==`d${dayIdx}-s${i}`)return;add(s,k);});
     (customSpotsStore[dayIdx]||[]).forEach((s,i)=>{if(!s.deleted)add(s,`d${dayIdx}-c${i}`);});
   });
   return out;
@@ -4006,6 +4007,37 @@ function esCardData(c){
   const name=currentFieldValue(key,'name',c.name)||c.name;
   return {key,name,desc:currentFieldValue(key,'desc',c.note)||c.note,nav:currentFieldValue(key,'mapQuery',null)||c.mapQuery||name,img:spotCoverFor(key,spot)};
 }
+/* hk52：同一間住宿出現在好幾天時共用一份資料（說明、照片、筆記、評論）。
+   以第一次出現的那天為準；在任何一天改，其他天一起變。 */
+let _hotelCanon=null;
+function hotelCanonMap(){
+  if(_hotelCanon)return _hotelCanon;
+  const first={},map={};
+  days.forEach((d,di)=>(d.moreSpots||[]).forEach((s,i)=>{if(!s||s.cat!=='hotel')return;const k=`d${di}-s${i}`;const n=String(s.name||'').trim();if(!n)return;if(first[n])map[k]=first[n];else first[n]=k;}));
+  return _hotelCanon=map;
+}
+function moreKey(di,i){const k=`d${di}-s${i}`;return hotelCanonMap()[k]||k;}
+function canonSpotKey(key){return hotelCanonMap()[key]||key;}
+/* 舊資料合併：以前分開編輯的第二份，把內容補進共用的那份（只補不刪，舊資料保留） */
+function mergeHotelAliasData(){
+  const map=hotelCanonMap();const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k);
+  const ch=new Set();
+  for(const [alias,canon] of Object.entries(map)){
+    const pa=photoStore[alias];
+    if(Array.isArray(pa)&&pa.length){const pc=Array.isArray(photoStore[canon])?photoStore[canon]:[];const before=pc.length;pa.forEach(x=>{if(!pc.some(y=>sameJ(x,y)))pc.push(x);});if(pc.length!==before||!photoStore[canon]){photoStore[canon]=pc;ch.add('photos');}
+      if(!has(coverStore,canon)&&has(coverStore,alias)&&typeof coverStore[alias]==='number'){const url=pa[coverStore[alias]];const ni=pc.findIndex(y=>sameJ(y,url));if(ni>=0){coverStore[canon]=ni;ch.add('cover');}}}
+    const na=notesStore[alias];
+    if(Array.isArray(na)&&na.length){const nc=Array.isArray(notesStore[canon])?notesStore[canon]:[];const before=nc.length;na.forEach(x=>{if(!nc.some(y=>sameJ(x,y)))nc.push(x);});if(nc.length!==before||!notesStore[canon]){notesStore[canon]=nc;ch.add('notes');}}
+    if(has(infoOverrideStore,alias)&&!has(infoOverrideStore,canon)){infoOverrideStore[canon]=infoOverrideStore[alias];ch.add('info');}
+    Object.keys(fieldOverrideStore).forEach(fk=>{if(!fk.startsWith(alias+'::'))return;const f=fk.slice(alias.length+2);
+      if(f==='desc')return; /* 「第二晚，續住」這種每天不同的短說明不搬 */
+      const ck=canon+'::'+f;if(!has(fieldOverrideStore,ck)){fieldOverrideStore[ck]=fieldOverrideStore[fk];ch.add('field');}});
+    [['detail',detailCoverStore],['marks',marksStore],['mama',mamaStore],['sub',subSpotStore],['hidorig',hiddenOrigStore],['pos',placePosStore],['ug',placeUgStore],['block',blockOrderStore]].forEach(([n,st])=>{if(st&&has(st,alias)&&!has(st,canon)){st[canon]=st[alias];ch.add(n);}});
+  }
+  const P={photos:persistPhotos,cover:persistCover,notes:persistNotes,info:persistInfoOverrides,field:persistFieldOverrides,detail:persistDetailCovers,marks:persistMarks,mama:persistMama,sub:persistSubSpots,hidorig:persistHiddenOrig,pos:persistPlacePos,ug:persistPlaceUg,block:persistBlockOrder};
+  ch.forEach(n=>{try{P[n]();}catch(e){console.warn('住宿合併存檔失敗',n,e);}});
+  return ch.size;
+}
 function spotByKey(key){
   let m=String(key).match(/^d(\d+)-([msc])(\d+)$/);
   if(m){const di=Number(m[1]),j=Number(m[3]),d=days[di];if(!d)return null;return m[2]==='m'?d.spots[j]:m[2]==='s'?(d.moreSpots||[])[j]:((x=>x&&!x.deleted?x:null)(getCustomSpots(di)[j]));}
@@ -4041,7 +4073,7 @@ function getNaturalList(dayIdx, listType){
   const master = masterKeySet();
   /* hk11：包含從別天「改日期」搬過來的景點 */
   const shown = spotsShownOnDay(dayIdx);
-  const allFixed = shown.fixed.filter(o=>!hidden.has(o.key));
+  const allFixed = shown.fixed.filter(o=>!hidden.has(o.key)&&!(o.rawKey&&hidden.has(o.rawKey)));
   const allCustom = shown.custom;
   const belongs=(o)=> listType==='life' ? (o.spot.life || cats.includes(o.spot.cat)) : (!o.spot.life && cats.includes(o.spot.cat));
   let result=allFixed.filter(belongs).concat(allCustom.filter(belongs)).filter(o=>!master.has(o.key));
@@ -5102,7 +5134,7 @@ function spotsShownOnDay(dayIdx){
   const fixed=[],custom=[];
   days.forEach((d,di)=>{
     d.spots.forEach((s,i)=>{const key=`d${di}-m${i}`;if(!s.removed&&spotDayOf(key)===dayIdx)fixed.push({spot:s,key,fixedMeta:{dayIdx}});});
-    (d.moreSpots||[]).forEach((s,i)=>{const key=`d${di}-s${i}`;if(spotDayOf(key)===dayIdx)fixed.push({spot:s,key,fixedMeta:{dayIdx}});});
+    (d.moreSpots||[]).forEach((s,i)=>{const raw=`d${di}-s${i}`;if(spotDayOf(raw)!==dayIdx)return;const key=moreKey(di,i);if(fixed.some(o=>o.key===key))return;fixed.push({spot:spotByKey(key)||s,key,rawKey:raw,fixedMeta:{dayIdx}});});
     getCustomSpots(di).forEach((s,i)=>{const key=`d${di}-c${i}`;if(!s.deleted&&spotDayOf(key)===dayIdx)custom.push({spot:s,key,customMeta:{dayIdx:di,i}});});
   });
   return {fixed,custom};
@@ -6521,7 +6553,7 @@ function renderRouteTimeline(){
   const el=document.getElementById('routeTimeline');if(!el)return;
   el.innerHTML=days.map((d,i)=>{
     const hotel=(d.moreSpots||[]).find(s=>s.cat==='hotel');
-    const hotelName=hotel?(currentFieldValue(`d${i}-s${(d.moreSpots||[]).indexOf(hotel)}`,'name',hotel.name)||hotel.name):'返家';
+    const hotelName=hotel?(currentFieldValue(moreKey(i,(d.moreSpots||[]).indexOf(hotel)),'name',hotel.name)||hotel.name):'返家';
     return `<button type="button" class="rt-day" onclick="setTab('itinerary');setActiveDay(${i});window.scrollTo({top:0,behavior:'smooth'})">
       <img class="rt-ic" src="${DAY_ICON_IMG[i]}" alt="" loading="lazy">
       <span class="rt-body"><span class="rt-date">DAY ${String(d.dayNum).padStart(2,'0')} · ${d.date}（${d.weekday}）</span>
@@ -6660,3 +6692,6 @@ function showLostAlert(m){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>{try{checkLostAlerts();}catch(e){}},1200);});
 window.addEventListener('load',()=>setTimeout(()=>{try{checkLostAlerts();}catch(e){}},2500));
+
+/* hk52：啟動時把同一間住宿的舊資料補到共用那份 */
+window.addEventListener('load',()=>setTimeout(()=>{try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}},1200));
