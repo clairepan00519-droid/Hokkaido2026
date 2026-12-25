@@ -3,11 +3,28 @@
 const FAMILY_SESSION_KEY = 'hokkaido_auth_session_v2';
 const FAMILY_TRUSTED_DEVICE_KEY = 'hokkaido_trusted_device_v1';
 let familyAuthSession = null;
-function readAuthSession(){try{return JSON.parse(localStorage.getItem(FAMILY_SESSION_KEY)||'null');}catch(e){return null;}}
+function readAuthSession(){
+  try{const v=JSON.parse(localStorage.getItem(FAMILY_SESSION_KEY)||'null');if(v)return v;}catch(e){}
+  try{return JSON.parse(sessionStorage.getItem(FAMILY_SESSION_KEY)||'null');}catch(e){return null;}
+}
+/* 登入資料寫不進 localStorage（空間滿）時，改放 sessionStorage 與 IndexedDB，照樣登入 */
+function clearSessionFallback(){try{sessionStorage.removeItem(FAMILY_SESSION_KEY);}catch(e){}return TripStore.del(FAMILY_SESSION_KEY).catch(()=>{});}
+function storeSession(json){
+  try{
+    try{localStorage.setItem(FAMILY_SESSION_KEY,json);}
+    catch(e){localStorage.removeItem(FAMILY_SESSION_KEY);localStorage.setItem(FAMILY_SESSION_KEY,json);}
+    localStorage.setItem(FAMILY_TRUSTED_DEVICE_KEY,'1');clearSessionFallback();
+  }catch(e){
+    try{localStorage.removeItem(FAMILY_SESSION_KEY);}catch(_){}
+    try{sessionStorage.setItem(FAMILY_SESSION_KEY,json);}catch(_){}
+    TripStore.set(FAMILY_SESSION_KEY,json).catch(()=>{});
+    storageFull();
+  }
+}
 function saveAuthSession(session){
   familyAuthSession=session?{access_token:session.access_token,refresh_token:session.refresh_token,expires_at:session.expires_at||Math.floor(Date.now()/1000)+(session.expires_in||3600),email:session.user?.email||session.email||''}:null;
-  if(familyAuthSession){localStorage.setItem(FAMILY_SESSION_KEY,JSON.stringify(familyAuthSession));localStorage.setItem(FAMILY_TRUSTED_DEVICE_KEY,'1');}
-  else localStorage.removeItem(FAMILY_SESSION_KEY);
+  if(familyAuthSession)storeSession(JSON.stringify(familyAuthSession));
+  else{localStorage.removeItem(FAMILY_SESSION_KEY);clearSessionFallback();}
 }
 function accessToken(){return familyAuthSession?.access_token||'';}
 /* Supabase 的 refresh token 只能用一次。上傳照片時常常會同時觸發好幾個
@@ -125,10 +142,12 @@ async function submitFamilyGate(){
 async function initAuthGate(){
   if(!CLOUD_CONFIGURED){ unlockFamilySite({offline:true}); document.body.classList.add('cloud-unconfigured'); return; }
   familyAuthSession=readAuthSession();
+  let keptInDb=false;
+  if(!familyAuthSession){try{familyAuthSession=JSON.parse(await TripStore.get(FAMILY_SESSION_KEY)||'null');keptInDb=!!familyAuthSession;if(keptInDb)storeSession(JSON.stringify(familyAuthSession));}catch(e){}}
   const input=document.getElementById('familyGateInput');
   const btn=document.getElementById('familyGateButton');
   const offlineBtn=document.getElementById('offlineGateButton');
-  const trusted=localStorage.getItem(FAMILY_TRUSTED_DEVICE_KEY)==='1';
+  const trusted=keptInDb||localStorage.getItem(FAMILY_TRUSTED_DEVICE_KEY)==='1';
   /* hk11：這支手機只要登入過，就一律提供「先看行程」，不會因為登入過期或網路怪怪的就整個打不開 */
   if(offlineBtn){offlineBtn.hidden=!trusted;offlineBtn.onclick=()=>{unlockFamilySite({offline:true});if(navigator.onLine)showReloginBanner();};}
   if(btn) btn.addEventListener('click',submitFamilyGate);
@@ -380,6 +399,7 @@ function replaceLocalJson(key,value){
     /* 本機快取滿不應阻止雲端共用；資料仍保留在記憶體與 Supabase。 */
     console.warn('本機快取空間不足，略過快取：',key,e);
     try{ localStorage.removeItem(key); }catch(_e){}
+    storageFull();
     return false;
   }
 }
@@ -722,6 +742,7 @@ async function flushCloudPush(){
         if(remoteValue!=null) mergedValue=mergeForSync(key,localSnapshot,remoteValue);
       }
       const serverTime=await restUpsert(key,mergedValue);
+      if(staleLocal.has(key)&&!Object.prototype.hasOwnProperty.call(cloudSync.pending,key)){replaceLocalJson(key,mergedValue);staleLocal.delete(key);}
       if(JSON.stringify(mergedValue)!==JSON.stringify(localSnapshot)){
         /* 合併後比本機原本的內容多了家人那邊的東西，寫回本機讓這台裝置也看得到 */
         cloudSync.applyingRemote=true;
@@ -959,12 +980,21 @@ const transportGeneralTips = ['準備 Kitaca 或 Suica 等 IC 卡','冬季 JR �
 /* 共用安全寫入函式：localStorage 容量有限（通常僅 5-10MB／裝置），
    照片存多了可能會寫入失敗。統一在這裡攔截錯誤並提示使用者，
    而不是讓資料默默遺失、卻讓使用者誤以為「上傳照片沒反應」。 */
+const staleLocal=new Map(); /* 沒寫進這台裝置的欄位：同步成功後要換掉舊內容，免得下次用舊的蓋回雲端 */
+/* 空間滿：頂端出現提示與「整理空間」按鈕，一次就好 */
+function storageFull(){
+  if(document.getElementById('storageBanner')||!document.querySelector('.app'))return;
+  const el=document.createElement('div');el.id='storageBanner';el.className='relogin-banner';
+  el.innerHTML='<span>這台裝置的瀏覽器空間滿了（所有旅遊網站共用約 5MB）。整理一下就好，不會刪掉資料。</span><button type="button">整理空間</button>';
+  el.querySelector('button').onclick=openStoragePanel;
+  document.querySelector('.app').prepend(el);
+}
 function safeSetItem(key, valueObj){
   let localOk = true;
   try {
-    localStorage.setItem(key, JSON.stringify(valueObj));
+    localStorage.setItem(key, JSON.stringify(valueObj));staleLocal.delete(key);
   } catch(e) {
-    localOk = false;
+    localOk = false;staleLocal.set(key,valueObj);storageFull();
     console.error('localStorage 寫入失敗：', key, e);
   }
   // 若已啟用家人共享同步，改把資料推上雲端；雲端會自動用它自己的（容量大很多的）
@@ -972,7 +1002,9 @@ function safeSetItem(key, valueObj){
   valueObj=normalizeSyncValue(key,valueObj);
   if (!cloudSync.applyingRemote) scheduleCloudPush(key, valueObj);
   if (!localOk && !cloudSync.enabled) {
-    alert('⚠️ 這台裝置瀏覽器的儲存空間已滿，剛才的變更可能無法保存。請先刪除幾張較舊或較大的照片，再重新上傳。');
+    /* 剛打開網站、使用者還沒動手時不跳警告，頂端的「整理空間」提示就夠了 */
+    if(document.body.classList.contains('family-locked')||(navigator.userActivity&&!navigator.userActivity.hasBeenActive))return false;
+    alert('⚠️ 這台裝置瀏覽器的儲存空間已滿，剛才的變更還沒存好。\n\n請按畫面上方的「整理空間」，整理好會自動補存。');
     return false;
   }
   return true;
@@ -3119,19 +3151,76 @@ function restoreBackupFile(ev){
   r.onload=()=>{try{restoreBackupFromObject(JSON.parse(r.result),f.name);}catch(e){alert('備份檔讀取失敗：'+e.message);}};
   r.readAsText(f);
 }
-function readSnapshots(){try{const v=JSON.parse(localStorage.getItem(SNAPSHOT_KEY));return Array.isArray(v)?v:[];}catch(e){return [];}}
-function saveSnapshot(label,force){
-  const list=readSnapshots(),today=new Date().toISOString().slice(0,10);
-  if(!force&&list.some(x=>x.day===today&&x.label==='每日自動'))return;
-  const bk=collectBackup();if(!force&&!Object.keys(bk.data).length)return;   /* 空資料不存，避免把好的快照擠掉 */
-  const snap={id:newItemId('sn'),day:today,label:label||'每日自動',at:new Date().toISOString(),backup:bk};
-  list.unshift(snap);
-  let keep=list.slice(0,3);
-  while(keep.length){try{localStorage.setItem(SNAPSHOT_KEY,JSON.stringify(keep));return;}catch(e){keep=keep.slice(0,-1);}}
+/* hk53：快照改存 IndexedDB，不再佔用各網站共用的 5MB */
+async function readSnapshots(){
+  let old=[];try{old=JSON.parse(localStorage.getItem(SNAPSHOT_KEY))||[];}catch(e){}
+  if(!Array.isArray(old))old=[];
+  try{
+    let list=(await TripStore.get(SNAPSHOT_KEY))||[];
+    if(old.length){
+      const ids=new Set(list.map(x=>x.id));
+      list=[...list,...old.filter(x=>!ids.has(x.id))].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+      await TripStore.set(SNAPSHOT_KEY,list);localStorage.removeItem(SNAPSHOT_KEY);
+    }
+    return list;
+  }catch(e){return old;}
 }
-function showSnapshots(){
-  const list=readSnapshots();
-  if(!list.length){alert('這台裝置目前沒有快照。網站每天第一次開啟時會自動保留最近 3 份。');return;}
+let snapQueue=Promise.resolve();
+function saveSnapshot(label,force){
+  const bk=collectBackup(),now=new Date().toISOString(),today=now.slice(0,10);   /* 先取當下內容，再慢慢寫入 */
+  return snapQueue=snapQueue.then(async()=>{
+    const list=await readSnapshots();
+    if(!force&&list.some(x=>x.day===today&&x.label==='每日自動'))return;
+    if(!force&&!Object.keys(bk.data).length)return;   /* 空資料不存，避免把好的快照擠掉 */
+    list.unshift({id:newItemId('sn'),day:today,label:label||'每日自動',at:now,backup:bk});
+    await TripStore.set(SNAPSHOT_KEY,list.slice(0,5));
+  }).catch(e=>console.warn('快照儲存失敗',e));
+}
+/* ---------- 儲存空間 ---------- */
+function mb(n){return (n/1048576).toFixed(n<104858?2:1)+' MB';}
+function downloadJSON(name,obj){const u=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'})),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);}
+async function openStoragePanel(){
+  closeToolsSheet();
+  document.getElementById('storagePanel')?.remove();
+  const u=TripStore.usage(),pct=Math.min(100,Math.round(u.total/u.limit*100));
+  let arch=[];try{arch=await TripStore.archived();}catch(e){}
+  const w=document.createElement('div');w.id='storagePanel';w.className='sheet-wrap';
+  w.innerHTML=`<div class="sheet" role="dialog" aria-label="儲存空間"><div class="sheet-grab"></div><div class="sheet-head"><b>儲存空間</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
+    <section><p class="st-total">用了約 <b>${mb(u.total)}</b>，上限約 5 MB</p><div class="st-bar"><i style="width:${pct}%"></i></div>
+    <div class="sheet-row one"><button type="button" data-tidy>整理空間</button></div>
+    <p class="sheet-note">把其他旅遊網站較舊的快照搬到另一個比較大的空間，每個網站留最新一份。行程、筆記、照片都不會動。</p></section>
+    <section><h4>哪個網站用了多少</h4>${u.sites.map((s,i)=>`<div class="st-row"><span><b>${escHtml(s.name)}</b><small>${mb(s.size)}${s.snap>10240?`，其中快照 ${mb(s.snap)}`:''}</small></span>${/這個網站|其他/.test(s.name)?'':`<button type="button" data-clear="${i}">下載後清掉</button>`}</div>`).join('')}
+    <p class="sheet-note">「下載後清掉」只清這台裝置上的資料，適合已經不用的舊網站。舊的紐西蘭 2026 如果沒有開家人同步，資料只在這台裝置上，請先確認下載的檔案有存好。</p></section>
+    ${arch.length?'<section><h4>搬走的舊快照</h4><div class="sheet-row one"><button type="button" data-arch>下載舊快照</button></div></section>':''}
+  </div></div>`;
+  document.body.appendChild(w);
+  w.onclick=e=>{if(e.target===w)w.remove();};w.querySelector('[data-close]').onclick=()=>w.remove();
+  w.querySelector('[data-tidy]').onclick=async e=>{
+    e.target.disabled=true;e.target.textContent='整理中…';
+    let freed=0;try{await readSnapshots();freed=await TripStore.tidy();}catch(err){alert('整理沒有完成，資料都沒有動。\n'+(err&&err.message||err));}
+    afterStorageFreed();await openStoragePanel();
+    showToast(freed>1024?`清出 ${mb(freed)}`:'沒有可以搬的舊快照了，可以清掉不用的舊網站');
+  };
+  w.querySelectorAll('[data-clear]').forEach(b=>b.onclick=()=>{
+    const s=u.sites[+b.dataset.clear],data={};s.keys.filter(k=>!/session|trusted/.test(k)).forEach(k=>data[k]=localStorage.getItem(k));
+    downloadJSON(`${s.name}-${new Date().toISOString().slice(0,10)}.json`,{site:s.name,savedAt:new Date().toISOString(),localStorage:data});
+    setTimeout(()=>{
+      if(!confirm(`備份檔已經開始下載。\n\n確認檔案有存好之後，再按「確定」清掉這台裝置上「${s.name}」的資料。\n\n還沒同步到雲端的內容會一起清掉，之後打開那個網站要重新登入。`))return;
+      s.keys.forEach(k=>localStorage.removeItem(k));afterStorageFreed();openStoragePanel();showToast(`已清掉「${s.name}」`);
+    },1200);
+  });
+  const ab=w.querySelector('[data-arch]');if(ab)ab.onclick=async()=>{const o={};for(const k of arch)o[k.replace('archive:','')]=await TripStore.get(k);downloadJSON('旅遊網站舊快照.json',o);};
+}
+/* 有空間了：把剛才沒寫進去的補寫，登入資料也搬回來 */
+function afterStorageFreed(){
+  if(familyAuthSession)storeSession(JSON.stringify(familyAuthSession));
+  for(const [k,v] of [...staleLocal])try{localStorage.setItem(k,JSON.stringify(v));staleLocal.delete(k);}catch(e){}
+  let ok=true;try{localStorage.setItem('hokkaido_probe','x'.repeat(20000));}catch(e){ok=false;}localStorage.removeItem('hokkaido_probe');
+  if(ok)document.getElementById('storageBanner')?.remove();
+}
+async function showSnapshots(){
+  const list=await readSnapshots();
+  if(!list.length){alert('這台裝置目前沒有快照。網站每天第一次開啟時會自動保留最近 5 份。');return;}
   const wrap=document.createElement('div');wrap.className='spot-edit-modal active';wrap.id='formModal';
   wrap.addEventListener('click',e=>{if(e.target===wrap)closeFormModal();});
   wrap.innerHTML=`<div class="spot-edit-modal-card"><div class="spot-edit-modal-head"><h3>🕘 本機快照</h3><button class="spot-edit-modal-close" type="button" data-close>✕</button></div><div class="spot-edit-modal-body">${list.map(x=>`<div class="snap-row"><div><strong>${escHtml(x.label)}</strong><small>${new Date(x.at).toLocaleString('zh-TW',{hour12:false})}</small><small>${escHtml(backupSummary(x.backup))}</small></div><button type="button" data-snap="${x.id}">還原</button></div>`).join('')}</div></div>`;
@@ -3158,7 +3247,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk52-2026-12-25';
+const APP_VERSION='hk53-2026-12-25';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3664,7 +3753,7 @@ function openToolsSheet(){
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p>${mediaMissingNote()}<div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
-    <section><h4>🛟 備份與還原</h4><div class="sheet-row"><button type="button" data-act="backup">⬇️ 下載備份</button><button type="button" data-act="restore">⬆️ 還原</button><button type="button" data-act="snap">🕘 快照</button></div></section>
+    <section><h4>🛟 備份與還原</h4><div class="sheet-row"><button type="button" data-act="backup">⬇️ 下載備份</button><button type="button" data-act="restore">⬆️ 還原</button><button type="button" data-act="snap">🕘 快照</button></div><div class="sheet-row one"><button type="button" data-act="storage">儲存空間</button></div></section>
     <section><h4>📱 版本與同步</h4><div id="deviceStatusBody" class="ds-body"></div><div class="sheet-row"><button type="button" data-act="sync">🔄 同步</button><button type="button" data-act="diag">🔍 比對雲端</button><button type="button" data-act="force">⬇️ 強制更新</button></div></section>
   </div></div>`;
   document.body.appendChild(wrap);
@@ -3675,6 +3764,7 @@ function openToolsSheet(){
     backup:()=>downloadBackup(),
     restore:()=>{closeToolsSheet();document.getElementById('restoreFile').click();},
     snap:()=>{closeToolsSheet();showSnapshots();},
+    storage:()=>openStoragePanel(),
     sync:()=>syncNowManual(),
     diag:()=>{closeToolsSheet();diagnoseCloud();},
     precache:()=>startOfflinePrecache(true),
