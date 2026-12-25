@@ -997,7 +997,7 @@ const transportPlans = [
     {from:'カナモトホール前',to:'湖の栖',mode:'🚌 湖の栖接駁車（免費）',time:'13:00 → 約 15:30',note:'12:45 集合；經中山峠，約 2.5 小時；時間以飯店確認為準'}]},
   null,
   {summary:'上午計程車往返サイロ展望台，再逛溫泉街；12:40 在湖の栖旁的「東町」站搭道南巴士「札幌洞爺湖線」，15:30 直達札幌站前，大人 ¥3,700。', alert:'完全預約制：電話 洞爺營業所 0142-75-2351 或 札幌營業所 011-865-5511（9:00–17:00），或道南巴士網站（24 小時）；乘車日前 1 個月起可訂，也可以請湖の栖櫃台幫忙。中山峠大雪封路巴士會停或大誤點：改計程車到 JR 洞爺站搭特急北斗（14:09 → 16:03、15:30 → 17:30，每人 ¥6,690）。時刻依道南巴士 2026/4/1 改正時刻表。', routes:[
-    {from:'湖の栖',to:'サイロ展望台（往返）',mode:'🚕 計程車',time:'單程約 10–15 分',note:'請櫃台幫忙叫車，回程也先約好時間或請店家叫車；行李先寄在飯店，不用帶'},
+    {from:'湖の栖',to:'サイロ展望台（往返）',mode:'🚕 計程車',time:'單程約 10–15 分',note:'請櫃台幫忙叫車，回程也先約好時間或請店家叫車；不退房，行李留在房間'},
     {from:'湖の栖',to:'東町 巴士站',mode:'🚶 步行',time:'幾分鐘',note:'道南巴士時刻表寫明「東町」是湖の栖最近的站；請櫃台指路，提早 10 分到'},
     {from:'東町',to:'札幌站前（北 2 西 3）',mode:'🚌 道南巴士 札幌洞爺湖線',time:'12:40 → 15:30',note:'不用轉車，大行李放車底；經中山峠。也停すすきの（15:20）。其他班次：東町 9:40 → 12:30、17:00 → 19:50'},
     {from:'札幌站前',to:'日航札幌',mode:'🚕 計程車（或 🚶 走路約 8 分）',time:'約 5 分',note:'帶大行李建議計程車；也可以走札幌站地下通道'}]},
@@ -3297,7 +3297,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk61-2026-12-25';
+const APP_VERSION='hk62-2026-12-25';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5305,6 +5305,7 @@ const TODO_SEED=[
   {id:'todo-insurance',text:'保旅遊平安險＋旅遊不便險（大雪航班延誤、行李延誤）',due:'2027-01-21'},
   {id:'todo-gear',text:'雪地裝備：防滑雪靴或冰爪、發熱衣、手套、毛帽、圍巾、暖暖包',due:'2027-01-21'},
   {id:'todo-mizu',text:'預約水之謌免費接駁（0123-25-2212，3 天前 19:00 截止）：2/4 新千歲機場 16:30 → 飯店、2/6 飯店 → JR 千歲站',due:'2027-01-21'},
+  {id:'todo-toya-late',text:'問湖の栖：2/9 能不能延到 12:00 退房（上午出去玩，回來才退房、拿行李搭 12:40 巴士）；不行的話改成早上退房、行李寄櫃台',due:'2027-01-21'},
   {id:'todo-shiroi',text:'白色戀人公園網路預約 2/14 10:00 入場（官網 shiroikoibitopark.jp）',due:'2027-02-01'},
   {id:'todo-toya-back',text:'預約 2/9 道南巴士 札幌洞爺湖線：東町（湖の栖旁）12:40 → 15:30 札幌站前，大人 ¥3,700。1/9 起可訂；電話 0142-75-2351（9:00–17:00）或道南巴士網站，也可請湖の栖櫃台協助',due:'2027-01-21'},
   {id:'todo-toya',text:'打 0142-82-4121 預約湖の栖接駁車：2/7 札幌 13:00 出發（12:45 大通西 1 丁目カナモトホール集合）；2/9 回程接駁已經沒有，改搭道南巴士',due:'2027-01-21'},
@@ -5332,6 +5333,8 @@ function persistTodos(){safeSetItem('hokkaido_todos',todoData);}
   [['todo-mizu',/確認 2\/4 新千歲機場 16:30/],['todo-ice',/確認支笏湖冰濤祭點燈時間/]].forEach(([id,re])=>{const x=todoData.find(x=>x&&x.id===id);const seed=TODO_SEED.find(s=>s.id===id);if(x&&seed&&!x.done&&re.test(x.text||'')){x.text=seed.text;ch=true;}});
   if(!todoData.some(x=>x&&x.id==='todo-shiroi')){todoData.push(structuredClone(TODO_SEED.find(s=>s.id==='todo-shiroi')));ch=true;}
   if(ch&&localStorage.getItem('hokkaido_todos'))persistTodos();}catch(e){}})();
+/* hk62：2/9 不提早退房 → 加「延後退房」待辦 */
+(function(){try{if(localStorage.getItem('hokkaido_todo_mig_hk62'))return;localStorage.setItem('hokkaido_todo_mig_hk62','1');if(!todoData.some(x=>x&&x.id==='todo-toya-late')){todoData.push(structuredClone(TODO_SEED.find(s=>s.id==='todo-toya-late')));if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
 /* hk60：道南巴士官方時刻表核對：湖の栖最近的站是東町 12:40，15:30 到札幌站前 */
 (function(){try{const x=todoData.find(x=>x&&x.id==='todo-toya-back');const seed=TODO_SEED.find(s=>s.id==='todo-toya-back');if(x&&seed&&/洞爺湖溫泉 13:00/.test(x.text||'')){x.text=seed.text;if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
 /* hk59：2/9 改搭道南巴士、上午留在洞爺湖；莫埃來沼公園從當天隱藏（資料、照片、筆記都保留，可在當天「還原隱藏項目」找回） */
@@ -5508,22 +5511,20 @@ function persistTimeline(){safeSetItem('hokkaido_timeline',timelineStore);}
 /* 京都 v96：有多個方案的日子（晴天版／大雪備案）。決定的方案存在 timelineStore['5_plan']，全家同步；各方案的時間表各自可改 */
 const DAY_PLANS={5:[
   {id:'A',name:'晴天・展望台＋溫泉街',sub:'サイロ展望台看整個洞爺湖、溫泉街泡足湯，12:40 巴士回札幌',level:'展望台風大，穿暖',tl:`08:00 早餐
-09:30 退房，大行李寄在櫃台
-09:40 計程車往サイロ展望台｜約 10–15 分；請櫃台叫車，回程時間也先約好
+09:40 計程車往サイロ展望台｜不退房，行李留在房間；約 10–15 分，請櫃台叫車，回程時間也先約好
 10:00 サイロ展望台｜高處看整個洞爺湖和中島；1–3 月中庭有玩雪廣場；室內有伴手禮店
 10:50 計程車回溫泉街
 11:10 溫泉街散步，泡免費足湯、手湯｜帶小毛巾
 11:30 岡田屋 白色紅豆湯、溫泉街午餐｜岡田屋不定休，先請飯店確認
-12:15 回飯店拿行李
+12:00 回飯店退房、拿行李｜要先請飯店同意延後退房（見待辦）
 12:30 到「東町」巴士站｜湖の栖最近的站，提早 10 分到
 12:40 道南巴士 札幌洞爺湖線 → 15:30 札幌站前｜要預約，大行李放車底
 15:45 計程車到日航札幌入住｜札幌站正上方
 18:30 晚餐｜札幌吃逛地圖`},
   {id:'B',name:'大雪・溫泉街慢慢來',sub:'飯店多泡湯、溫泉街足湯與甜點，下午回札幌逛地下街',level:'不用去高處吹風',tl:`08:30 早餐，飯店多泡一下湯
-10:30 退房，大行李寄在櫃台
-10:45 溫泉街泡足湯、手湯｜雪太大就留在飯店大廳
+10:45 溫泉街泡足湯、手湯｜不退房，行李留在房間；雪太大就留在飯店
 11:15 岡田屋 白色紅豆湯、溫泉街午餐
-12:15 回飯店拿行李
+12:00 回飯店退房、拿行李｜要先請飯店同意延後退房（見待辦）
 12:30 到「東町」巴士站｜湖の栖最近的站
 12:40 道南巴士 → 15:30 札幌站前｜中山峠封路巴士停駛：改計程車到 JR 洞爺站，北斗 14:09 → 16:03 或 15:30 → 17:30
 15:45 日航札幌入住｜札幌站正上方
@@ -6009,7 +6010,7 @@ function backupCardHTML(i){
 const BACK_PRESET={
   0:{place:'桃園機場第二航廈（華航報到）',target:'06:05',travel:60,wait:0,checkout:0,bf:0,ready:40,tip:'國際線建議起飛前 2.5 小時到機場；從家裡到機場要多久請自己改'},
   3:{place:'カナモトホール前（湖の栖接駁車，大通西 1 丁目）',target:'12:45',travel:15,wait:10,checkout:15,tip:'12:45 集合、13:00 出發（以飯店確認為準）；從日航搭計程車約 10 分，已多留 10 分提早到'},
-  5:{place:'湖の栖大廳（計程車往サイロ展望台）',target:'09:40',travel:0,wait:5,checkout:15,tip:'先退房、大行李寄櫃台再上計程車；回札幌的巴士 12:40 從東町站出發'},
+  5:{place:'湖の栖大廳（計程車往サイロ展望台）',target:'09:40',travel:0,wait:5,checkout:0,tip:'早上不退房，玩回來 12:00 再退房拿行李；回札幌的巴士 12:40 從東町站出發'},
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'地下鐵＋走路約 25 分；計程車約 15 分'},
   7:{place:'錢函站（搭 JR 往南小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'鱗友朝市（早餐在朝市吃）',target:'07:30',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分'},
