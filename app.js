@@ -48,9 +48,9 @@ async function refreshAuthSession(){
   _refreshInFlight=(async()=>{
     try{
       const r=await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:rt})});
-      const data=await r.json();
+      const data=await r.json().catch(()=>({}));
       if(!r.ok){
-        const msg=data.error_description||data.msg||'';
+        const msg=data.error_description||data.msg||(r.status===402?'HTTP 402':data.message)||'';
         if(/already used|invalid refresh token/i.test(msg)){
           /* 「已經用掉了」通常代表別的分頁／背景任務剛好搶先換過。
              重新讀一次 localStorage（而不只是記憶體裡可能過期的物件），
@@ -107,6 +107,7 @@ function showReloginBanner(){
 function hideReloginBanner(){document.getElementById('reloginBanner')?.remove();}
 function loginErrorText(e,status){
   const m=String(e&&e.message||e||'');
+  if(status===402||overQuota(m))return 'Supabase 的免費額度用完了，雲端暫停中，不是密碼錯。額度會在下一個計費週期恢復。';
   if(/Invalid login credentials/i.test(m))return 'Email 或密碼不正確。請確認是在「這個」Supabase 專案的 Authentication → Users 建立的帳號，密碼大小寫也要一致。';
   if(/Email not confirmed/i.test(m))return '這個帳號還沒驗證。請到 Supabase → Authentication → Users，點該帳號選「Confirm user」，或刪掉重建時勾選 Auto Confirm User。';
   if(/Invalid API key|No API key|apikey/i.test(m)||status===401)return 'Supabase 金鑰不正確。請確認 config.js 裡貼的是 Project Settings → API 的「anon public」key（不是 service_role），而且整串完整沒有斷行。';
@@ -160,7 +161,7 @@ async function initAuthGate(){
     catch(e){
       /* 只是網路不通（例如連上 Wi-Fi 但沒網路）時，不能把登入清掉，否則離線就進不去 */
       const msg=String(e&&e.message||e);
-      const netFail=e instanceof TypeError||/Failed to fetch|NetworkError|Load failed|network|timeout|Abort/i.test(msg);
+      const netFail=e instanceof TypeError||/Failed to fetch|NetworkError|Load failed|network|timeout|Abort/i.test(msg)||overQuota(msg);
       if(netFail&&trusted){unlockFamilySite({offline:true});return;}
       saveAuthSession(null);
       /* 登入過期：行程資料都還在這支手機上，先讓人照常看行程，頂端提示「重新登入」即可同步 */
@@ -255,7 +256,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 /* ============ 家人共用同步（Supabase REST） ============
    不依賴外部 Supabase SDK 或 Realtime WebSocket，避免 CDN／WebSocket
-   在手機、公司或醫院網路被攔截。每 12 秒檢查一次家人更新。 */
+   在手機、公司或醫院網路被攔截。畫面開著時每 20 秒檢查一次家人更新。 */
 /* ▼▼▼ 新 Supabase 專案建立後，把下面兩行換成「Project Settings → API」裡的 URL 與 anon public key ▼▼▼ */
 /* 只取 https://xxxx.supabase.co 這一段：就算貼成 …/rest/v1/ 或 …/auth/v1 也能正常登入 */
 const SUPABASE_URL = ((window.HOKKAIDO_CONFIG||{}).SUPABASE_URL||"").trim().replace(/\/+$/,"").replace(/\/(rest|auth|storage)\/v1(\/.*)?$/i,"").replace(/\/+$/,"");
@@ -523,8 +524,10 @@ function reportUploadError(err){
   }
   alert('⚠️ '+msg+'\n'+String((err&&err.message)||err||''));
 }
+function overQuota(m){return /exceed_\w*quota|service for this project is restricted|HTTP 402/i.test(String(m&&m.message||m||''));}
 function friendlySyncError(e){
   let msg=String(e&&e.message||e||'未知錯誤');
+  if(overQuota(msg))return '雲端免費額度用完，暫停中';
   /* hk12：Supabase 回傳的 JSON 錯誤（{"statusCode":...,"error":...,"message":...}）轉成看得懂的中文，不再直接顯示原始碼 */
   try{const j=JSON.parse(msg);if(j&&typeof j==='object'){const code=String(j.statusCode||j.code||j.status||'');const t=[j.error,j.message,j.msg,j.error_description,j.hint].filter(Boolean).join(' ');
     if(/mime|content type/i.test(t)||code==='415')return '照片格式不被雲端接受（請改用 JPG／PNG）';
@@ -549,6 +552,14 @@ async function restGetRows(){
   const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?select=key,value,updated_at`,{headers:syncHeaders(),cache:'no-store'});
   const text=await r.text(); if(!r.ok) throw new Error(text||`HTTP ${r.status}`); return text?JSON.parse(text):[];
 }
+/* 省流量：平常只問「哪幾類有更新」，有變動的才下載內容 */
+async function restGetChanged(){
+  await ensureAuthToken();
+  const get=async q=>{const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?${q}`,{headers:syncHeaders(),cache:'no-store'});const t=await r.text();if(!r.ok)throw new Error(t||`HTTP ${r.status}`);return t?JSON.parse(t):[];};
+  const meta=getSyncMeta(),newer=(at,than)=>!than||Date.parse(at)>Date.parse(than);
+  const keys=(await get('select=key,updated_at')).filter(r=>newer(r.updated_at,meta[r.key])&&newer(r.updated_at,deferredRemoteRows.get(r.key)?.updated_at)&&!Object.prototype.hasOwnProperty.call(cloudSync.pending,r.key)).map(r=>r.key);
+  return keys.length?get(`select=key,value,updated_at&key=in.(${keys.map(k=>encodeURIComponent(`"${k}"`)).join(',')})`):[];
+}
 async function restGetRow(key){
   await ensureAuthToken();
   const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?key=eq.${encodeURIComponent(key)}&select=key,value,updated_at`,{headers:syncHeaders(),cache:'no-store'});
@@ -562,7 +573,7 @@ async function restGetRow(key){
    舊的 updatedAt 參數仍接受，但只作為找不到觸發器時的備援，不影響有安裝 SUPABASE_SETUP.sql 的家人。 */
 async function restUpsert(key,valueObj,updatedAt){
   await ensureAuthToken();
-  const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?on_conflict=key`,{method:'POST',headers:syncHeaders({'Prefer':'resolution=merge-duplicates,return=representation'}),body:JSON.stringify({key,value:JSON.stringify(valueObj),updated_at:updatedAt||new Date().toISOString()})});
+  const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?on_conflict=key&select=key,updated_at`,{method:'POST',headers:syncHeaders({'Prefer':'resolution=merge-duplicates,return=representation'}),body:JSON.stringify({key,value:JSON.stringify(valueObj),updated_at:updatedAt||new Date().toISOString()})});
   const text=await r.text(); if(!r.ok) throw new Error(text||`HTTP ${r.status}`);
   const rows=text?JSON.parse(text):[];
   return rows[0]?.updated_at || updatedAt || new Date().toISOString();
@@ -574,7 +585,7 @@ async function initCloudSync(){
     await reconcileInitialCloudData();
     cloudSync.ready=true; cloudSync.lastError=null; updateSyncStatus();
     try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
-    clearInterval(cloudSync.pollTimer); cloudSync.pollTimer=setInterval(pollCloudChanges,12000);
+    clearInterval(cloudSync.pollTimer); cloudSync.pollTimer=setInterval(pollCloudChanges,20000);
   }catch(e){cloudSync.enabled=false;cloudSync.lastError=e;console.error('家人同步初始化失敗：',e);updateSyncStatus(e);throw e;}
 }
 /* 開啟網站時的第一次對帳。
@@ -611,6 +622,8 @@ async function reconcileInitialCloudData(){
     finally{ cloudSync.applyingRemote=false; }
     /* hk12：某一類寫入失敗時不讓整個同步停住，先放進待送清單稍後重試 */
     try{
+      /* 和雲端一樣就不用再寫一次，否則每次開網站都會害家人的手機全部重新下載 */
+      if(remote&&remoteValue!=null&&stableStr(merged)===stableStr(JSON.parse(remote.value))){setSyncMeta(key,remote.updated_at);setSyncBase(key,merged);continue;}
       const serverTime=await restUpsert(key,merged);
       setSyncMeta(key,serverTime);setSyncBase(key,merged);
     }catch(e){console.warn('初次同步寫入失敗，稍後重試',key,e);cloudSync.pending[key]=merged;cloudSync.lastError=e;}
@@ -618,9 +631,10 @@ async function reconcileInitialCloudData(){
   if(hasPendingCloudPush()){clearTimeout(cloudSync.timer);cloudSync.timer=setTimeout(flushCloudPush,3000);}
 }
 
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudSync.ready)pollCloudChanges();});
 async function pollCloudChanges(){
-  if(!navigator.onLine||cloudSync.applyingRemote)return;
-  try{const rows=await restGetRows();rows.forEach(applyRemoteRow);cloudSync.lastError=null;cloudSync.lastOk=Date.now();updateSyncStatus();}
+  if(!navigator.onLine||cloudSync.applyingRemote||document.hidden)return; /* 畫面沒開著就不查 */
+  try{const rows=await restGetChanged();rows.forEach(r=>applyRemoteRow(r));cloudSync.lastError=null;cloudSync.lastOk=Date.now();updateSyncStatus();}
   catch(e){cloudSync.lastError=e;updateSyncStatus(e);}
 }
 
@@ -3271,7 +3285,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk57-2026-12-25';
+const APP_VERSION='hk58-2026-12-25';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
