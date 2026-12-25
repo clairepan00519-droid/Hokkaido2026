@@ -862,10 +862,13 @@ const days = [
   ],moreSpots:[
     hotel(H_TOYA,"第二晚，續住。",SCENE.gondola)
   ]},
-{dayNum:"6",date:"2/9",weekday:"二",region:"洞爺湖 → 札幌",enRegion:"洞爺湖 → 札幌",drive:"🚌 12:40 道南巴士直達札幌（要預約）",title:"湖上再待一個上午",dayDesc:"洞爺湖遊覽船、火山科學館，下午巴士回札幌",wear:"船上與湖邊風大，帽子手套圍巾；雪地好走的防滑鞋",weatherIco:"⛄",spots:[
+{dayNum:"6",date:"2/9",weekday:"二",region:"洞爺湖 → 札幌",enRegion:"洞爺湖 → 札幌",drive:"🚌 12:40 道南巴士直達札幌（要預約）",title:"湖上再待一個上午",dayDesc:"サイロ展望台看整個洞爺湖、溫泉街泡足湯，下午巴士回札幌",wear:"展望台在高處風大，帽子手套圍巾；雪地好走的防滑鞋",weatherIco:"⛄",spots:[
     S("モエレ沼公園（莫埃來沼公園）","attraction","雕塑家野口勇設計的公園，玻璃金字塔與冬季雪原。",{dur:"約1.5–2小時",fullDesc:"整座公園被當成一件雕塑作品來設計，冬天開放玩雪區域，玻璃金字塔「HIDAMARI」室內可以取暖。公園在札幌東北郊，回程車次較少，留意時間。",img:SCENE.moerenuma}),
     S("洞爺湖遊覽船（洞爺湖汽船）","activity","在湖上繞一圈看中島和羊蹄山，約 45 分。",{dur:"約45分",hours:"冬季 9:00–16:00 每小時一班（最後一班依日落時間可能提早）",note:"冬天不能下船上中島，只坐船繞湖。大人 ¥1,800、小學生 ¥900（官網）。碼頭在溫泉街，電話 0142-75-2137。",fullDesc:"洞爺湖汽船的中島遊覽船，冬季只繞湖不靠岸。天氣好可以看到中島和遠方的羊蹄山；船艙有暖氣，長輩坐室內看就好。"}),
-    S("洞爺湖遊客中心・火山科學館","attraction","了解有珠山、昭和新山火山爆發的展示館，室內，下雪也能逛。",{dur:"約45分–1小時",hours:"9:00–17:00；年末年始休館，另有臨時休館",note:"遊客中心免費；火山科學館大人約 ¥600–800（各來源不一）。在溫泉街裡，電話 0142-75-2555。",fullDesc:"有 2000 年有珠山爆發的影像與實物展示，也有洞爺湖周邊的自然介紹。全程室內，適合大雪天或等巴士前的空檔。"})
+    S("洞爺湖遊客中心・火山科學館","attraction","了解有珠山、昭和新山火山爆發的展示館，室內，下雪也能逛。",{dur:"約45分–1小時",hours:"9:00–17:00；年末年始休館，另有臨時休館",note:"遊客中心免費；火山科學館大人約 ¥600–800（各來源不一）。在溫泉街裡，電話 0142-75-2555。",fullDesc:"有 2000 年有珠山爆發的影像與實物展示，也有洞爺湖周邊的自然介紹。全程室內，適合大雪天或等巴士前的空檔。"}),
+    S("サイロ展望台（Silo 展望台）","attraction","在洞爺湖北邊的高處，一眼看到整個湖、中島和遠方的山，有伴手禮店。",{dur:"約45分–1小時",hours:"冬季（11–4 月）8:30–17:00；年中無休",note:"1–3 月中庭有「雪遊廣場」可以玩雪（項目以現場為準）；外帶咖啡店冬天可能沒開。地址 洞爺湖町成香 3-5，電話 0142-87-2221。從溫泉街計程車約 10–15 分（道南巴士同一段約 11 分）。",fullDesc:"展望台在湖北側的坡上，視野是整個洞爺湖的全景，天氣好可以看到羊蹄山。室內有伴手禮賣場，可以避風。"}),
+    S("洞爺湖溫泉 足湯・手湯","attraction","溫泉街裡有免費的足湯、手湯，散步時可以泡一下暖暖身子。",{dur:"約20–30分",hours:"免費；開放時間依各處而定",note:"帶一條小毛巾。地點可以問飯店櫃台或洞爺湖溫泉觀光協會。",fullDesc:"在湖邊溫泉街散步時順路泡，長輩走累了可以坐下來休息。"}),
+    S("岡田屋（白いおしるこ）","food","洞爺湖溫泉的老字號甜品店，名物是白色的紅豆湯「白いおしるこ」。",{dur:"約30分",hours:"約 10:00–15:00（週末到 16:00，各來源不一）；不定休",note:"白いおしるこ約 ¥440–500。地址 洞爺湖町洞爺湖溫泉 36。去之前可以請飯店幫忙確認有沒有開。",fullDesc:"用白豆沙做的紅豆湯，配白玉湯圓，是洞爺湖溫泉的名物。也有其他和風甜點。"})
   ],moreSpots:[
     hotel(H_NIKKO,"回到札幌站的飯店。")
   ]},
@@ -993,7 +996,8 @@ const transportPlans = [
     {from:'日航札幌',to:'カナモトホール（大通西 1 丁目）',mode:'🚕 計程車',time:'約 10 分',note:'帶大行李最方便；也可搭地下鐵南北線 札幌 → 大通 1 站'},
     {from:'カナモトホール前',to:'湖の栖',mode:'🚌 湖の栖接駁車（免費）',time:'13:00 → 約 15:30',note:'12:45 集合；經中山峠，約 2.5 小時；時間以飯店確認為準'}]},
   null,
-  {summary:'12:40 在湖の栖旁的「東町」站搭道南巴士「札幌洞爺湖線」，15:30 直達札幌站前，大人 ¥3,700；上午留在洞爺湖玩。', alert:'完全預約制：電話 洞爺營業所 0142-75-2351 或 札幌營業所 011-865-5511（9:00–17:00），或道南巴士網站（24 小時）；乘車日前 1 個月起可訂，也可以請湖の栖櫃台幫忙。中山峠大雪封路巴士會停或大誤點：改計程車到 JR 洞爺站搭特急北斗（14:09 → 16:03、15:30 → 17:30，每人 ¥6,690）。時刻依道南巴士 2026/4/1 改正時刻表。', routes:[
+  {summary:'上午計程車往返サイロ展望台，再逛溫泉街；12:40 在湖の栖旁的「東町」站搭道南巴士「札幌洞爺湖線」，15:30 直達札幌站前，大人 ¥3,700。', alert:'完全預約制：電話 洞爺營業所 0142-75-2351 或 札幌營業所 011-865-5511（9:00–17:00），或道南巴士網站（24 小時）；乘車日前 1 個月起可訂，也可以請湖の栖櫃台幫忙。中山峠大雪封路巴士會停或大誤點：改計程車到 JR 洞爺站搭特急北斗（14:09 → 16:03、15:30 → 17:30，每人 ¥6,690）。時刻依道南巴士 2026/4/1 改正時刻表。', routes:[
+    {from:'湖の栖',to:'サイロ展望台（往返）',mode:'🚕 計程車',time:'單程約 10–15 分',note:'請櫃台幫忙叫車，回程也先約好時間或請店家叫車；行李先寄在飯店，不用帶'},
     {from:'湖の栖',to:'東町 巴士站',mode:'🚶 步行',time:'幾分鐘',note:'道南巴士時刻表寫明「東町」是湖の栖最近的站；請櫃台指路，提早 10 分到'},
     {from:'東町',to:'札幌站前（北 2 西 3）',mode:'🚌 道南巴士 札幌洞爺湖線',time:'12:40 → 15:30',note:'不用轉車，大行李放車底；經中山峠。也停すすきの（15:20）。其他班次：東町 9:40 → 12:30、17:00 → 19:50'},
     {from:'札幌站前',to:'日航札幌',mode:'🚕 計程車（或 🚶 走路約 8 分）',time:'約 5 分',note:'帶大行李建議計程車；也可以走札幌站地下通道'}]},
@@ -1251,8 +1255,10 @@ let customSpotsStore = JSON.parse(localStorage.getItem('hokkaido_custom_spots'))
 let hiddenFixedSpotsStore = JSON.parse(localStorage.getItem('hokkaido_hidden_fixed_spots')) || {};
 function persistHiddenFixedSpots(){ safeSetItem('hokkaido_hidden_fixed_spots', hiddenFixedSpotsStore); }
 /* hk59：2/9 不去莫埃來沼了，用原本的「隱藏」功能把它藏起來（資料、照片、筆記都保留；當天「還原」可找回）。雲端同步完成後才做，避免被舊資料蓋掉；每台裝置只做一次 */
-function hideRetiredSpotsOnce(){try{if(localStorage.getItem('hokkaido_mig_hk59_hide'))return false;localStorage.setItem('hokkaido_mig_hk59_hide','1');
-  const list=hiddenFixedSpotsStore[5]||(hiddenFixedSpotsStore[5]=[]);if(list.includes('d5-m0'))return false;list.push('d5-m0');persistHiddenFixedSpots();return true;}catch(e){return false;}}
+function hideRetiredOnce(flag,keys){try{if(localStorage.getItem(flag))return false;localStorage.setItem(flag,'1');
+  const list=hiddenFixedSpotsStore[5]||(hiddenFixedSpotsStore[5]=[]);let ch=false;keys.forEach(k=>{if(!list.includes(k)){list.push(k);ch=true;}});if(ch)persistHiddenFixedSpots();return ch;}catch(e){return false;}}
+/* hk61：遊覽船（坐過了）、火山科學館（不去了）也用隱藏的方式拿掉，資料保留 */
+function hideRetiredSpotsOnce(){const a=hideRetiredOnce('hokkaido_mig_hk59_hide',['d5-m0']);const b=hideRetiredOnce('hokkaido_mig_hk61_hide',['d5-m1','d5-m2']);return a||b;}
 function hideFixedSpot(dayIdx,key){ if(!confirm('要從這一天隱藏此項目嗎？'))return; if(!hiddenFixedSpotsStore[dayIdx])hiddenFixedSpotsStore[dayIdx]=[]; if(!hiddenFixedSpotsStore[dayIdx].includes(key))hiddenFixedSpotsStore[dayIdx].push(key); persistHiddenFixedSpots(); renderDayContent(); updateSpotCount();offerUndo('已隱藏行程項目',()=>{hiddenFixedSpotsStore[dayIdx]=(hiddenFixedSpotsStore[dayIdx]||[]).filter(k=>k!==key);persistHiddenFixedSpots();renderDayContent();updateSpotCount();}); }
 function restoreFixedSpots(dayIdx){ delete hiddenFixedSpotsStore[dayIdx]; persistHiddenFixedSpots(); renderDayContent(); updateSpotCount(); }
 function persistCustomSpots(){ safeSetItem('hokkaido_custom_spots', customSpotsStore); }
@@ -3291,7 +3297,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk60-2026-12-25';
+const APP_VERSION='hk61-2026-12-25';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5501,20 +5507,22 @@ var timelineStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_ti
 function persistTimeline(){safeSetItem('hokkaido_timeline',timelineStore);}
 /* 京都 v96：有多個方案的日子（晴天版／大雪備案）。決定的方案存在 timelineStore['5_plan']，全家同步；各方案的時間表各自可改 */
 const DAY_PLANS={5:[
-  {id:'A',name:'晴天・洞爺湖多玩',sub:'遊覽船繞湖、火山科學館，12:40 巴士回札幌',level:'船上風大，穿暖',tl:`08:00 早餐
+  {id:'A',name:'晴天・展望台＋溫泉街',sub:'サイロ展望台看整個洞爺湖、溫泉街泡足湯，12:40 巴士回札幌',level:'展望台風大，穿暖',tl:`08:00 早餐
 09:30 退房，大行李寄在櫃台
-10:00 洞爺湖遊覽船｜每小時一班、約 45 分；冬天不能下中島，大人 ¥1,800
-10:55 洞爺湖遊客中心・火山科學館｜遊客中心免費，科學館大人約 ¥600–800
-11:35 溫泉街午餐
+09:40 計程車往サイロ展望台｜約 10–15 分；請櫃台叫車，回程時間也先約好
+10:00 サイロ展望台｜高處看整個洞爺湖和中島；1–3 月中庭有玩雪廣場；室內有伴手禮店
+10:50 計程車回溫泉街
+11:10 溫泉街散步，泡免費足湯、手湯｜帶小毛巾
+11:30 岡田屋 白色紅豆湯、溫泉街午餐｜岡田屋不定休，先請飯店確認
 12:15 回飯店拿行李
 12:30 到「東町」巴士站｜湖の栖最近的站，提早 10 分到
 12:40 道南巴士 札幌洞爺湖線 → 15:30 札幌站前｜要預約，大行李放車底
 15:45 計程車到日航札幌入住｜札幌站正上方
 18:30 晚餐｜札幌吃逛地圖`},
-  {id:'B',name:'大雪・慢慢來',sub:'飯店多泡湯、室內火山科學館，下午回札幌逛地下街',level:'不用走雪地',tl:`08:30 早餐，飯店多泡一下湯
+  {id:'B',name:'大雪・溫泉街慢慢來',sub:'飯店多泡湯、溫泉街足湯與甜點，下午回札幌逛地下街',level:'不用去高處吹風',tl:`08:30 早餐，飯店多泡一下湯
 10:30 退房，大行李寄在櫃台
-10:45 洞爺湖遊客中心・火山科學館｜室內，下雪也能逛
-11:35 溫泉街午餐
+10:45 溫泉街泡足湯、手湯｜雪太大就留在飯店大廳
+11:15 岡田屋 白色紅豆湯、溫泉街午餐
 12:15 回飯店拿行李
 12:30 到「東町」巴士站｜湖の栖最近的站
 12:40 道南巴士 → 15:30 札幌站前｜中山峠封路巴士停駛：改計程車到 JR 洞爺站，北斗 14:09 → 16:03 或 15:30 → 17:30
@@ -5982,7 +5990,7 @@ const BACKUP_LEGS={
   0:[{leg:'新千歲機場 → 支笏湖',main:'水之謌免費接駁 約 50 分（要預約）',alts:['計程車：約 45 分，約 ¥10,000–13,000（機場計程車招呼站）','中央巴士「支笏湖線」：班次很少，先查時刻','大雪時山路慢，跟旅館說一聲會晚到'],links:['chuo','road']}],
   2:[{leg:'千歲站 → 札幌（JR）',main:'JR 約 30–40 分',alts:['JR 停駛：改到新千歲機場搭「機場連絡巴士」到札幌站前，約 70–80 分（中央巴士・北都交通）','計程車：千歲 → 札幌約 1 小時，約 ¥16,000–20,000','巴士站會大排長龍，長輩先找地方坐，一人去排隊'],links:['jr','chuo','hokto']}],
   3:[{leg:'札幌 → 洞爺湖（接駁車）',main:'湖の栖接駁車 約 2.5–3 小時（經中山峠）',alts:['接駁車停駛（中山峠大雪封路）：JR 特急北斗 札幌 → 洞爺 約 1 小時 50 分，再搭道南巴士到洞爺湖溫泉約 20 分（或問飯店能不能到洞爺站接）','JR 也停：不要硬走，先在札幌多住一晚，打給「湖の栖」改日期','計程車太遠（約 4 萬日圓以上），不建議'],links:['jr','donan','road']}],
-  5:[{leg:'洞爺湖 → 札幌（道南巴士）',main:'12:40 東町（湖の栖旁）出發，15:30 到札幌站前',alts:['中山峠大雪封路、巴士停駛：計程車到 JR 洞爺站（約 10–20 分，¥2,300–3,000）＋JR 特急北斗到札幌（每人 ¥6,690；14:09、15:30 等班次）','JR 也停：請「湖の栖」協助延住，札幌的飯店打電話說明','當天改走「B 大雪・慢慢來」計畫'],links:['donan','jr','road']}],
+  5:[{leg:'洞爺湖 → 札幌（道南巴士）',main:'12:40 東町（湖の栖旁）出發，15:30 到札幌站前',alts:['中山峠大雪封路、巴士停駛：計程車到 JR 洞爺站（約 10–20 分，¥2,300–3,000）＋JR 特急北斗到札幌（每人 ¥6,690；14:09、15:30 等班次）','JR 也停：請「湖の栖」協助延住，札幌的飯店打電話說明','當天改走「B 大雪・溫泉街慢慢來」計畫'],links:['donan','jr','road']}],
   6:[{leg:'札幌 → 錢函（JR）',main:'JR 函館本線 約 30 分',alts:['JR 停駛：計程車 札幌 → 錢函 約 35–45 分，約 ¥9,000–12,000（日航札幌樓下就有計程車）','JR 只開到手稻：手稻站搭計程車約 15–20 分，約 ¥4,000–5,000','先打給 山鄉春 Villa，請他們調整接駁時間'],links:['jr','road']}],
   7:[{leg:'錢函 → 南小樽（JR）',main:'JR 約 25 分',alts:['JR 停駛：請 Villa 幫忙叫計程車，錢函 → 小樽 約 30 分，約 ¥6,000–8,000','行李多時直接坐計程車到 OMO5 寄放，再去逛'],links:['jr','road']}],
   9:[{leg:'小樽 → 札幌（JR）',main:'JR 約 40 分',alts:['JR 停駛：中央巴士「高速おたる号」小樽站前 → 札幌站前，約 60–70 分，班次多','計程車：約 1 小時，約 ¥15,000–18,000','下午的藻岩山可能也停，改「B 風雪・JR塔」計畫'],links:['jr','chuo','road']}],
@@ -6001,7 +6009,7 @@ function backupCardHTML(i){
 const BACK_PRESET={
   0:{place:'桃園機場第二航廈（華航報到）',target:'06:05',travel:60,wait:0,checkout:0,bf:0,ready:40,tip:'國際線建議起飛前 2.5 小時到機場；從家裡到機場要多久請自己改'},
   3:{place:'カナモトホール前（湖の栖接駁車，大通西 1 丁目）',target:'12:45',travel:15,wait:10,checkout:15,tip:'12:45 集合、13:00 出發（以飯店確認為準）；從日航搭計程車約 10 分，已多留 10 分提早到'},
-  5:{place:'洞爺湖遊覽船 碼頭（10:00 那班）',target:'10:00',travel:10,wait:10,checkout:15,tip:'先退房、大行李寄櫃台再去碼頭；回札幌的巴士 12:40 從東町站出發'},
+  5:{place:'湖の栖大廳（計程車往サイロ展望台）',target:'09:40',travel:0,wait:5,checkout:15,tip:'先退房、大行李寄櫃台再上計程車；回札幌的巴士 12:40 從東町站出發'},
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'地下鐵＋走路約 25 分；計程車約 15 分'},
   7:{place:'錢函站（搭 JR 往南小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'鱗友朝市（早餐在朝市吃）',target:'07:30',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分'},
