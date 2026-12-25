@@ -3186,3 +3186,10 @@ body.large-text :is(.bp-list small,.bp-f>span:first-child,.bp-in em){font-size:1
 .lost-btn.ok{border-color:#bbb;color:#555;font-weight:600}
 .bd-tag.bd-tlost{background:#ffebee;color:#c62828;}
 @media (prefers-reduced-motion:reduce){.lost-alert,.lost-title{animation:none}}
+
+/* ===== hk51：日落列改得低調一點 ===== */
+.tl-list .tl-sun{background:none;padding:2px 8px;margin:0;font-size:.86em;opacity:.75;}
+.tl-sun .tl-time{font-weight:600;color:#8a7f86;}
+.tl-sun .tl-text{color:#8a7f86;font-weight:500;}
+.tl-sun .tl-text small{display:inline;color:inherit;margin-left:2px;}
+.tl-sun .tl-dot{transform:scale(.6);opacity:.6;}
