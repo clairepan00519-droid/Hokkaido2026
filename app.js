@@ -945,10 +945,10 @@ days.forEach(d=>{applySpotFacts(d.spots);applySpotFacts(d.moreSpots);});
 const transportPlans = [
   {summary:'CI130 抵達新千歲，機場逛逛後 16:30 前往支笏湖。', alert:'入境與領行李時間不一定，16:30 出發前先確認集合地點。', routes:[
     {from:'桃園 TPE',to:'新千歲 CTS',mode:'✈️ 中華航空 CI130',time:'08:35 → 13:35',note:'國際線航廈抵達'},
-    {from:'新千歲機場',to:'水之謌 MIZU NO UTA',mode:'🚌 依預約內容',time:'16:30 → 17:10',note:'約 40 分鐘'}]},
+    {from:'新千歲機場',to:'水之謌 MIZU NO UTA',mode:'🚐 水之謌免費接駁',time:'16:30 → 約 17:20',note:'約 50 分；完全預約制，3 天前 19:00 前要訂（0123-25-2212），座位有限'}]},
   null,
   {summary:'中午離開支笏湖，千歲站轉 JR 到札幌。', alert:'雪天 JR 偶有延誤，抵達札幌後再安排北海道廳。', routes:[
-    {from:'支笏湖',to:'JR 千歲站',mode:'🚌 依預約內容',time:'13:35 → 14:10',note:'約 35 分鐘'},
+    {from:'支笏湖',to:'JR 千歲站',mode:'🚐 水之謌免費接駁（或 🚌 中央巴士支笏湖線）',time:'約 40–50 分',note:'飯店接駁也有送到 JR 千歲站，免費、要預約（和 2/4 一起訂）；巴士每人 ¥1,140，時刻看中央巴士冬季時刻表'},
     {from:'JR 千歲站',to:'JR 札幌站',mode:'🚆 JR 千歲線',time:'約 30–40 分',note:'可搭快速 Airport'},
     {from:'JR 札幌站',to:'北海道廳舊本廳舍',mode:'🚶 步行',time:'約 8 分',note:''}]},
   {summary:'搭湖の栖接駁車去洞爺湖（13:00 大通出發）；當晚 20:30 溫泉花火。', alert:'接駁車免費但完全預約制：訂房後打 0142-82-4121（9:00–18:00）報住宿日、姓名、訂房編號，訂房網站備註欄寫了不算。12:45 集合，與本館洞爺 Sun Palace 共用車。接駁停駛（中山峠大雪封路）時改搭 JR＋巴士。', routes:[
@@ -969,7 +969,9 @@ const transportPlans = [
   {summary:'小樽回札幌，圓山一帶走地下鐵東西線；藻岩山搭市電轉接駁。', alert:'藻岩山夜景很冷，強風時纜車可能停駛。', routes:[
     {from:'小樽',to:'札幌',mode:'🚆 JR 函館本線',time:'約 35–50 分',note:'快速 Airport 也會停靠小樽'},
     {from:'札幌／大通',to:'圓山公園',mode:'🚇 地下鐵東西線',time:'約 5–10 分',note:'圓山公園站'}]},
-  {summary:'上午白色戀人公園，之後前往新千歲機場搭 CI131。', alert:'15:05 起飛，建議 13:00 前抵達機場；大雪日提早出發。', routes:[
+  {summary:'上午白色戀人公園（10:00 開門），11:45 JR 去新千歲機場搭 CI131。', alert:'15:05 起飛，建議 13:00 前抵達機場；大雪日提早出發，白色戀人公園可以放棄。', routes:[
+    {from:'札幌站',to:'宮の沢站（白色戀人公園）',mode:'🚇 地下鐵 南北線→大通轉東西線',time:'約 25–30 分',note:'09:20 出發，10:00 開門'},
+    {from:'JR 札幌站',to:'新千歲機場',mode:'🚆 JR 快速 Airport',time:'11:45 → 約 12:25',note:'約 40 分；大雪時 JR 可能延誤，提早一班'},
     {from:'新千歲 CTS',to:'桃園 TPE',mode:'✈️ 中華航空 CI131',time:'15:05 → 18:15',note:'國際線航廈'}]}
 ];
 const transportGeneralTips = ['準備 Kitaca 或 Suica 等 IC 卡','冬季 JR 與巴士可能因大雪停駛，重要移動日預留緩衝'];
@@ -3247,7 +3249,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk54-2026-12-25';
+const APP_VERSION='hk55-2026-12-25';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5250,7 +5252,8 @@ const TODO_SEED=[
   {id:'todo-vjw',text:'每個人填好 Visit Japan Web（入境與海關資料），截圖 QR Code',due:'2027-01-28'},
   {id:'todo-insurance',text:'保旅遊平安險＋旅遊不便險（大雪航班延誤、行李延誤）',due:'2027-01-21'},
   {id:'todo-gear',text:'雪地裝備：防滑雪靴或冰爪、發熱衣、手套、毛帽、圍巾、暖暖包',due:'2027-01-21'},
-  {id:'todo-mizu',text:'水之謌：確認 2/4 新千歲機場 16:30 前往飯店的交通／接駁預約',due:'2027-01-21'},
+  {id:'todo-mizu',text:'預約水之謌免費接駁（0123-25-2212，3 天前 19:00 截止）：2/4 新千歲機場 16:30 → 飯店、2/6 飯店 → JR 千歲站',due:'2027-01-21'},
+  {id:'todo-shiroi',text:'白色戀人公園網路預約 2/14 10:00 入場（官網 shiroikoibitopark.jp）',due:'2027-02-01'},
   {id:'todo-toya-back',text:'預約 2/9 9:45 湖の栖接駁車回札幌（0142-82-4121，和 2/7 去程一起訂）',due:'2027-01-21'},
   {id:'todo-toya',text:'打 0142-82-4121 預約湖の栖接駁車：2/7 札幌 13:00 出發（12:45 大通西 1 丁目カナモトホール集合）；2/9 回程 9:45 也一起預約',due:'2027-01-21'},
   {id:'todo-shun',text:'山鄉春 Villa：約好 2/10 錢函站接駁、2/11 送到錢函站的時間',due:'2027-01-21'},
@@ -5258,7 +5261,7 @@ const TODO_SEED=[
   {id:'todo-dinner',text:'晚餐訂位：吃·北海道裡標「預約」的店',due:'2027-01-21'},
   {id:'todo-festival',text:'查 2027 小樽雪あかりの路的日期（札幌雪祭已確定 2/4–2/11）',due:'2027-01-15'},
   {id:'todo-usuzan',text:'打電話確認 2/8 有珠山纜車有沒有開（0142-75-2401）：有消息說 2027/1/12–3/7 整備停駛',due:'2027-01-10'},
-  {id:'todo-ice',text:'確認支笏湖冰濤祭點燈時間、洞爺湖溫泉花火有沒有舉行',due:'2027-01-21'},
+  {id:'todo-ice',text:'確認洞爺湖溫泉冬季花火 2027 日期（活動網站寫 2/3–2/12，觀光協會 0142-75-2446）；冰濤祭已確定 16:30–20:00 點燈',due:'2027-01-21'},
   {id:'todo-ic',text:'準備 Kitaca／Suica（手機或實體卡），先儲值',due:'2027-01-28'},
   {id:'todo-sim',text:'買網卡／eSIM，或開通漫遊',due:'2027-01-28'},
   {id:'todo-yen',text:'換日幣（小額現金：市場、巴士、小店）',due:'2027-01-28'},
@@ -5272,6 +5275,11 @@ let todoData=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_todos')
 function persistTodos(){safeSetItem('hokkaido_todos',todoData);}
 /* hk46：回程只留兩個方案，舊文字一併更新 */
 (function(){try{const x=todoData.find(x=>x&&x.id==='todo-toya-back');if(x&&/直達巴士/.test(x.text||'')){x.text=TODO_SEED.find(s=>s.id==='todo-toya-back').text;if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
+/* hk55：行程健檢後更新待辦文字、補「白色戀人公園預約」（沒勾完成的才改；只做一次） */
+(function(){try{if(localStorage.getItem('hokkaido_todo_mig_hk55'))return;localStorage.setItem('hokkaido_todo_mig_hk55','1');let ch=false;
+  [['todo-mizu',/確認 2\/4 新千歲機場 16:30/],['todo-ice',/確認支笏湖冰濤祭點燈時間/]].forEach(([id,re])=>{const x=todoData.find(x=>x&&x.id===id);const seed=TODO_SEED.find(s=>s.id===id);if(x&&seed&&!x.done&&re.test(x.text||'')){x.text=seed.text;ch=true;}});
+  if(!todoData.some(x=>x&&x.id==='todo-shiroi')){todoData.push(structuredClone(TODO_SEED.find(s=>s.id==='todo-shiroi')));ch=true;}
+  if(ch&&localStorage.getItem('hokkaido_todos'))persistTodos();}catch(e){}})();
 /* hk53：2/9 回程確定搭接駁，待辦文字一起更新（沒勾完成的才改） */
 (function(){try{let ch=false;['todo-toya-back','todo-toya'].forEach(id=>{const x=todoData.find(x=>x&&x.id===id);const seed=TODO_SEED.find(s=>s.id===id);if(x&&seed&&!x.done&&/決定 2\/9|如果選 A/.test(x.text||'')){x.text=seed.text;ch=true;}});if(ch&&localStorage.getItem('hokkaido_todos'))persistTodos();}catch(e){}})();
 /* hk50：接駁車待辦換成查到的時間與電話 */
@@ -5369,18 +5377,18 @@ const DAY_TIMELINE=[
 `08:35 桃園起飛｜中華航空 CI130
 13:35 抵達新千歲機場｜入境、領行李
 14:30 新千歲機場逛逛｜國內線美食街、甜點、伴手禮
-16:30 前往支笏湖｜車程約 45 分
+16:30 前往支笏湖｜水之謌免費接駁約 50 分（3 天前 19:00 前要預約）
 17:30 入住支笏湖 水之謌｜泡湯、旅館晚餐`,
 `08:00 旅館早餐、晨間泡湯
 10:00 支笏湖溫泉街散步
 12:00 溫泉街午餐｜熱食暖身
 13:30 千歲・支笏湖冰濤祭（白天）｜冰柱、冰雕
 15:00 回旅館休息、泡湯
-17:00 冰濤祭夜間點燈｜穿暖、防滑鞋；點燈時間出發前確認
+17:00 冰濤祭夜間點燈｜16:30–20:00 點燈；穿暖、防滑鞋
 19:00 旅館晚餐`,
 `08:00 早餐、泡湯
 11:00 退房，溫泉街喝杯熱飲
-13:35 支笏湖巴士出發｜到千歲站轉 JR
+13:35 支笏湖出發往 JR 千歲站｜水之謌接駁（免費、要預約）或中央巴士；時間以預約為準
 15:15 抵達札幌，入住日航札幌｜札幌站直結
 16:00 北海道廳舊本廳舍（紅磚廳舍）｜從飯店步行約 8 分
 17:00 札幌雪祭 大通會場｜點燈後最漂亮
@@ -5412,7 +5420,7 @@ const DAY_TIMELINE=[
 10:30 錢函站搭 JR 往南小樽
 11:15 元祖雷除志ん古｜和菓子
 12:00 午餐
-13:30 花窗玻璃美術館（舊高橋倉庫）｜約 17:00 打烊
+13:30 花窗玻璃美術館（舊高橋倉庫）｜冬季 16:00 關門，15:30 停止入館；2/11 是日本國定假日，人會比較多
 15:00 LeTAO 運河店｜下午茶
 16:00 入住 OMO5小樽
 17:30 小樽雪あかりの路｜運河、手宮線點燈
@@ -5425,8 +5433,10 @@ const DAY_TIMELINE=[
 19:00 晚餐`,
 '',
 `08:00 早餐、退房
-09:00 白い恋人パーク｜札幌站搭地下鐵東西線到宮の沢
-11:00 回札幌站拿行李
+09:20 地下鐵往宮の沢｜南北線到大通轉東西線，約 25–30 分
+10:00 白い恋人パーク｜10:00 開門；先網路預約，週日＋情人節人可能很多
+10:50 離開，搭地下鐵回札幌站
+11:20 日航札幌拿行李
 11:45 JR 快速エアポート往新千歲｜約 40 分，大雪多留時間
 12:45 新千歲機場報到、逛伴手禮
 15:05 起飛 → 18:15 抵達桃園｜中華航空 CI131`
@@ -5439,7 +5449,7 @@ const DAY_PLANS={5:[
 09:20 退房，到大廳等接駁車
 09:45 湖の栖接駁車出發（免費）→ 約 12:15 到大通
 13:00 抵達日航札幌，寄放行李、午餐
-14:30 前往莫埃來沼公園｜地下鐵＋巴士，出發前查班次
+14:30 前往莫埃來沼公園｜地下鐵東豐線到「環状通東」，轉中央巴士 東69／東79 到「モエレ沼公園東口」約 25–35 分；冬季班次少，先查回程
 15:15 莫埃來沼公園｜玻璃金字塔 17:00 關門
 17:00 回札幌市區
 19:00 晚餐｜札幌吃逛地圖`},
@@ -5467,7 +5477,7 @@ const DAY_PLANS={5:[
 12:00 午餐
 13:30 北海道神宮｜地下鐵圓山公園站，雪大就縮短
 15:30 回札幌站，地下街逛逛
-17:00 JR塔 T38 展望室｜飯店同一棟，看夜景（出發前確認開放）
+17:00 JR塔 T38 展望室｜飯店同一棟，10:00–22:00（最後入場 21:30），大人 ¥740
 19:00 晚餐｜札幌吃逛地圖「只看不用走雪地」`}]};
 const tlViewPlan={};
 function dayPlanDecided(i){const v=timelineStore[i+'_plan'];return (DAY_PLANS[i]||[]).some(p=>p.id===v)?v:'';}
@@ -5908,7 +5918,7 @@ function iAmLost(i){
 /* ---------- JR 停駛／交通中斷備案（時間、價格皆為估計，以當天公告為準） ---------- */
 const BK_LINKS={jr:['JR 運行情報','https://www3.jrhokkaido.co.jp/webunkou/'],road:['道路情報','https://northern-road.ceri.go.jp/navi/'],chuo:['中央巴士','https://www.chuo-bus.co.jp/'],hokto:['北都交通','https://www.hokto.co.jp/'],donan:['道南巴士','https://www.donanbus.co.jp/'],cts:['新千歲機場航班','https://www.new-chitose-airport.jp/']};
 const BACKUP_LEGS={
-  0:[{leg:'新千歲機場 → 支笏湖',main:'車程約 45 分',alts:['計程車：約 45 分，約 ¥10,000–13,000（機場計程車招呼站）','中央巴士「支笏湖線」：班次很少，先查時刻','大雪時山路慢，跟旅館說一聲會晚到'],links:['chuo','road']}],
+  0:[{leg:'新千歲機場 → 支笏湖',main:'水之謌免費接駁 約 50 分（要預約）',alts:['計程車：約 45 分，約 ¥10,000–13,000（機場計程車招呼站）','中央巴士「支笏湖線」：班次很少，先查時刻','大雪時山路慢，跟旅館說一聲會晚到'],links:['chuo','road']}],
   2:[{leg:'千歲站 → 札幌（JR）',main:'JR 約 30–40 分',alts:['JR 停駛：改到新千歲機場搭「機場連絡巴士」到札幌站前，約 70–80 分（中央巴士・北都交通）','計程車：千歲 → 札幌約 1 小時，約 ¥16,000–20,000','巴士站會大排長龍，長輩先找地方坐，一人去排隊'],links:['jr','chuo','hokto']}],
   3:[{leg:'札幌 → 洞爺湖（接駁車）',main:'湖の栖接駁車 約 2.5–3 小時（經中山峠）',alts:['接駁車停駛（中山峠大雪封路）：JR 特急北斗 札幌 → 洞爺 約 1 小時 50 分，再搭道南巴士到洞爺湖溫泉約 20 分（或問飯店能不能到洞爺站接）','JR 也停：不要硬走，先在札幌多住一晚，打給「湖の栖」改日期','計程車太遠（約 4 萬日圓以上），不建議'],links:['jr','donan','road']}],
   5:[{leg:'洞爺湖 → 札幌（湖の栖接駁車）',main:'9:45 飯店出發，約 2.5 小時到大通',alts:['接駁車停駛（中山峠封路）：計程車到 JR 洞爺站（約 10–20 分，¥2,300–3,000）＋JR 特急北斗到札幌（約 1 小時 50 分，每人 ¥6,690；14:09、15:30 等班次），或道南巴士到洞爺站（約 20 分）','JR 也停：請「湖の栖」協助延住，札幌的飯店打電話說明','當天改走「B 大雪・室內逛」計畫'],links:['jr','donan','road']}],
@@ -5935,7 +5945,7 @@ const BACK_PRESET={
   7:{place:'錢函站（搭 JR 往南小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'鱗友朝市（早餐在朝市吃）',target:'07:30',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分'},
   9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'OMO5 走到小樽站約 15 分，下雪路滑'},
-  10:{place:'札幌站（地下鐵往宮の沢）',target:'09:00',travel:10,wait:5,checkout:15,tip:'飯店直結車站；記得 11:45 要搭 JR 去機場'}
+  10:{place:'札幌站（地下鐵往宮の沢）',target:'09:20',travel:10,wait:5,checkout:15,tip:'白色戀人公園 10:00 開門，地下鐵約 25–30 分；記得 11:45 要搭 JR 去機場'}
 };
 var backplanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_backplan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistBackplan(){safeSetItem('hokkaido_backplan',backplanStore);}
