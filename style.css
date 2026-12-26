@@ -3210,3 +3210,9 @@ body.large-text :is(.bp-list small,.bp-f>span:first-child,.bp-in em){font-size:1
 .note-cards{margin-top:8px;}
 .note-card .shop-car-count{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;padding:2px 8px;border-radius:999px;}
 .note-card-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:8px;}
+
+/* hk67：機場卡片的按鈕（旅行模式也看得到） */
+.nc-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px;margin-top:10px;}
+.nc-actions button,.nc-actions .nc-btn{min-height:34px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;background:#F5F7FC;color:#1E2C50;font:inherit;font-size:12px;white-space:nowrap;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;}
+.nc-actions button[disabled]{opacity:.35;cursor:default;}
+.custom-info-box .note-edit-area{margin:10px 0 4px;}
