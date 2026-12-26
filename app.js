@@ -1229,6 +1229,8 @@ function toggleEditNote(event, key) {
     openNoteEditors.add(String(key));
     editArea.style.display = 'block';
     if(toggleBtn) toggleBtn.style.display = 'none';
+    /* hk67：打開後捲到輸入框並放好游標（卡片很高時才不會以為沒反應） */
+    setTimeout(()=>{try{editArea.scrollIntoView({block:'center',behavior:'smooth'});const ta=editArea.querySelector('textarea');if(ta)ta.focus({preventScroll:true});}catch(e){}},60);
   } else {
     openNoteEditors.delete(String(key));
     editArea.style.display = 'none';
@@ -1721,7 +1723,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
 
   /* 使用者新增的資訊：可新增多筆，各自獨立刪除，不會互相覆蓋 */
   let userNotes = notesStore[idx] || [];
-  let notesListHTML = (spot.listNotes&&userNotes.length) ? `<div class="shop-cards note-cards">${userNotes.map((n,ni)=>noteCardHTML(idx,n,ni)).join('')}</div>` : userNotes.length ? userNotes.map((n,ni)=>`<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(0,0,0,0.12);"><span style="flex:1; white-space:pre-line;">${noteRichHTML(n)}</span><span class="note-actions"><button onclick="event.stopPropagation(); editNote('${idx}', ${ni})" title="編輯">編輯</button><button onclick="event.stopPropagation(); deleteNote('${idx}', ${ni})" title="刪除">刪除</button></span></div>`).join('') : '';
+  let notesListHTML = (spot.listNotes&&userNotes.length) ? `<div class="shop-cards note-cards">${userNotes.map((n,ni)=>noteCardHTML(idx,n,ni,userNotes.length)).join('')}</div>` : userNotes.length ? userNotes.map((n,ni)=>`<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(0,0,0,0.12);"><span style="flex:1; white-space:pre-line;">${noteRichHTML(n)}</span><span class="note-actions"><button onclick="event.stopPropagation(); editNote('${idx}', ${ni})" title="編輯">編輯</button><button onclick="event.stopPropagation(); deleteNote('${idx}', ${ni})" title="刪除">刪除</button></span></div>`).join('') : '';
   const builtInInfo = currentBuiltInInfo(idx, spot.customInfo || null);
   window._spotCustomInfoOriginals[idx] = spot.customInfo || null;
   let displayInfo = '';
@@ -1743,7 +1745,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
 
   const badgesHTML = badges.length ? `<div class="badges" style="margin-bottom:6px;">${badges.join('')}</div>` : '';
   const infoHTML = infoBits.length ? `<div class="info-grid">${infoBits.join('')}</div>` : '';
-  const noteHTML = `${customInfoBox}${noteEditArea}`;
+  const noteHTML = (spot.listNotes&&customInfoBox) ? customInfoBox.replace('</button></div>','</button></div>'+noteEditArea) : `${customInfoBox}${noteEditArea}`;
   const blockDefs = [];
   if(badgesHTML) blockDefs.push({id:'badges', html: badgesHTML});
   if(infoHTML) blockDefs.push({id:'info', html: infoHTML});
@@ -3296,7 +3298,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk66-2026-12-26';
+const APP_VERSION='hk67-2026-12-26';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4172,10 +4174,26 @@ function parseNoteCard(n){
   const lines=t.replace(NOTE_IMG_RE,'').split('\n').map(x=>x.trim()).filter(Boolean);
   return {done,imgs,title:lines[0]||'',rest:lines.slice(1).join('\n')};
 }
-function noteCardHTML(key,n,ni){
+function noteCardHTML(key,n,ni,total){
   const c=parseNoteCard(n),many=c.imgs.length>1;
   const slides=c.imgs.length?c.imgs.map(src=>`<div class="shop-car-slide" data-src="${escAttr(src)}" onclick="event.stopPropagation();openAttachModal(this.dataset.src)"><img src="${escAttr(src)}" alt="${escAttr(c.title)}" loading="lazy" draggable="false"></div>`).join(''):`<div class="shop-car-slide ph"><img src="${NAV_IC.shopping}" alt=""></div>`;
-  return `<article class="shop-card note-card ${c.done?'is-done':''}"><div class="shop-car"><div class="shop-car-track">${slides}</div>${many?`<button type="button" class="shop-car-nav prev" onclick="event.stopPropagation();noteCarMove(this,-1)" aria-label="上一張">‹</button><button type="button" class="shop-car-nav next" onclick="event.stopPropagation();noteCarMove(this,1)" aria-label="下一張">›</button><span class="shop-car-count">${c.imgs.length} 張</span>`:''}</div><div class="shop-card-body"><label class="shop-card-title" onclick="event.stopPropagation()"><input type="checkbox" ${c.done?'checked':''} onchange="toggleNoteDone('${key}',${ni})"><span>${escHtml(c.title||'（沒有名稱）')}</span></label>${c.rest?`<p class="shop-card-note">${escHtml(c.rest)}</p>`:''}<div class="note-actions note-card-actions"><button onclick="event.stopPropagation(); editNote('${key}', ${ni})">編輯</button><button onclick="event.stopPropagation(); deleteNote('${key}', ${ni})">刪除</button></div></div></article>`;
+  return `<article class="shop-card note-card ${c.done?'is-done':''}"><div class="shop-car"><div class="shop-car-track">${slides}</div>${many?`<button type="button" class="shop-car-nav prev" onclick="event.stopPropagation();noteCarMove(this,-1)" aria-label="上一張">‹</button><button type="button" class="shop-car-nav next" onclick="event.stopPropagation();noteCarMove(this,1)" aria-label="下一張">›</button><span class="shop-car-count">${c.imgs.length} 張</span>`:''}</div><div class="shop-card-body"><label class="shop-card-title" onclick="event.stopPropagation()"><input type="checkbox" ${c.done?'checked':''} onchange="toggleNoteDone('${key}',${ni})"><span>${escHtml(c.title||'（沒有名稱）')}</span></label>${c.rest?`<p class="shop-card-note">${escHtml(c.rest)}</p>`:''}<div class="nc-actions" onclick="event.stopPropagation()"><button type="button" onclick="moveNote('${key}',${ni},-1)" ${ni===0?'disabled':''} aria-label="往前移">↑</button><button type="button" onclick="moveNote('${key}',${ni},1)" ${ni>=total-1?'disabled':''} aria-label="往後移">↓</button><label class="nc-btn" title="這張卡片再加照片">📷 加照片<input type="file" accept="image/*" multiple hidden onchange="addNoteCardImages('${key}',${ni},this)"></label><button type="button" onclick="editNote('${key}', ${ni})">編輯</button><button type="button" onclick="deleteNote('${key}', ${ni})">刪除</button></div></div></article>`;
+}
+function reopenNoteCard(key){setTimeout(()=>{const card=document.getElementById('spot-card-'+key);if(card)card.classList.add('open');},50);}
+/* hk67：卡片排序（↑↓），以及在已有的卡片上再加照片 */
+function moveNote(key,ni,dir){
+  const arr=notesStore[key];const j=ni+dir;if(!Array.isArray(arr)||j<0||j>=arr.length)return;
+  [arr[ni],arr[j]]=[arr[j],arr[ni]];persistNotes();renderDayContent();reopenNoteCard(key);
+  setTimeout(()=>{const el=document.querySelectorAll(`#spot-card-${key} .note-card, #spotDetailSheet .note-card`)[j];if(el)el.scrollIntoView({block:'center',behavior:'smooth'});},120);
+}
+async function addNoteCardImages(key,ni,input){
+  const files=input&&input.files?[...input.files]:[];if(!files.length)return;input.value='';
+  const before=notesStore[key]&&notesStore[key][ni];if(typeof before!=='string')return;
+  const urls=[];for(const f of files){try{urls.push(await uploadMediaFile(f,'notes'));}catch(err){reportUploadError(err);break;}}
+  if(!urls.length)return;
+  const arr=notesStore[key];let at=arr.indexOf(before);if(at<0)at=ni;if(typeof arr[at]!=='string')return;
+  arr[at]=arr[at].replace(/\s+$/,'')+'\n'+urls.map(u=>`[[圖:${u}]]`).join('\n');
+  persistNotes();renderDayContent();reopenNoteCard(key);showToast(`加了 ${urls.length} 張照片 📷`);
 }
 function noteCarMove(btn,dir){const t=btn.closest('.shop-car').querySelector('.shop-car-track');if(t)t.scrollBy({left:dir*t.clientWidth,behavior:'smooth'});}
 function toggleNoteDone(key,ni){
