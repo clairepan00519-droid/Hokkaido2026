@@ -1721,11 +1721,11 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
 
   /* 使用者新增的資訊：可新增多筆，各自獨立刪除，不會互相覆蓋 */
   let userNotes = notesStore[idx] || [];
-  let notesListHTML = userNotes.length ? userNotes.map((n,ni)=>`<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(0,0,0,0.12);"><span style="flex:1; white-space:pre-line;">${escHtml(n)}</span><span class="note-actions"><button onclick="event.stopPropagation(); editNote('${idx}', ${ni})" title="編輯">編輯</button><button onclick="event.stopPropagation(); deleteNote('${idx}', ${ni})" title="刪除">刪除</button></span></div>`).join('') : '';
+  let notesListHTML = userNotes.length ? userNotes.map((n,ni)=>`<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; margin-top:6px; padding-top:6px; border-top:1px dashed rgba(0,0,0,0.12);"><span style="flex:1; white-space:pre-line;">${noteRichHTML(n)}</span><span class="note-actions"><button onclick="event.stopPropagation(); editNote('${idx}', ${ni})" title="編輯">編輯</button><button onclick="event.stopPropagation(); deleteNote('${idx}', ${ni})" title="刪除">刪除</button></span></div>`).join('') : '';
   const builtInInfo = currentBuiltInInfo(idx, spot.customInfo || null);
   window._spotCustomInfoOriginals[idx] = spot.customInfo || null;
   let displayInfo = '';
-  if (builtInInfo) displayInfo += `<div class="built-in-info-row"><span class="built-in-info-text">${brText(builtInInfo)}</span><span class="note-actions built-in-actions"><button onclick="event.stopPropagation(); editBuiltInInfo('${idx}')" title="編輯這筆">編輯</button><button onclick="event.stopPropagation(); deleteBuiltInInfo('${idx}')" title="刪除這筆">刪除</button></span></div>`;
+  if (builtInInfo) displayInfo += `<div class="built-in-info-row"><span class="built-in-info-text">${noteRichHTML(builtInInfo)}</span><span class="note-actions built-in-actions"><button onclick="event.stopPropagation(); editBuiltInInfo('${idx}')" title="編輯這筆">編輯</button><button onclick="event.stopPropagation(); deleteBuiltInInfo('${idx}')" title="刪除這筆">刪除</button></span></div>`;
   if (notesListHTML) displayInfo += `<div class="user-info-list" style="margin-top:${builtInInfo ? '8px' : '0'};"><span class="user-info-label">✏️ 您新增的資訊：</span>${notesListHTML}</div>`;
 
   let customInfoBox = '';
@@ -1735,7 +1735,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
 
   const noteDraft=readNoteDrafts()[idx]||'';
   const noteEditorOpen=openNoteEditors.has(String(idx))||!!noteDraft;
-  let noteEditArea = `<div class="note-edit-area" style="margin-top:10px; display:${noteEditorOpen?'block':'none'};" id="edit-note-${idx}" onclick="event.stopPropagation()"><textarea id="note-input-${idx}" placeholder="新增一筆攻略、必點菜單或提醒...（可重複新增多筆）" oninput="saveNoteDraft('${idx}',this.value);openNoteEditors.add('${idx}')" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; font-family:inherit; resize:vertical; min-height:60px; outline:none; margin-bottom:6px;">${escHtml(noteDraft)}</textarea><div style="display:flex; gap:6px;"><button onclick="addNote('${idx}')" style="padding:6px 14px; font-size:11px; background:var(--blue); color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">💾 新增這筆</button><button onclick="toggleEditNote(event, '${idx}')" style="padding:6px 14px; font-size:11px; background:#EAEEF5; color:var(--ink); border:none; border-radius:6px; cursor:pointer; font-weight:700;">收合</button></div></div>${!displayInfo ? `<button class="btn-note-toggle" onclick="toggleEditNote(event, '${idx}')" style="${noteEditorOpen?'display:none;':''}background:transparent; border:1px dashed #C1C8CF; border-radius:999px; padding:6px 12px; font-size:11.5px; color:#2F437B; cursor:pointer; font-family:inherit; margin-top:6px; margin-bottom:10px;" id="btn-note-${idx}">➕ 新增評論與資訊</button>` : ''}`;
+  let noteEditArea = `<div class="note-edit-area" style="margin-top:10px; display:${noteEditorOpen?'block':'none'};" id="edit-note-${idx}" onclick="event.stopPropagation()"><textarea id="note-input-${idx}" placeholder="新增一筆攻略、必點菜單或提醒...（可重複新增多筆）" oninput="saveNoteDraft('${idx}',this.value);openNoteEditors.add('${idx}')" style="width:100%; border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; font-family:inherit; resize:vertical; min-height:60px; outline:none; margin-bottom:6px;">${escHtml(noteDraft)}</textarea><div style="display:flex; gap:6px;"><button onclick="addNote('${idx}')" style="padding:6px 14px; font-size:11px; background:var(--blue); color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:700;">💾 新增這筆</button><label class="note-img-btn" title="把文字和一張圖片一起新增">📷 加圖片<input type="file" accept="image/*" hidden onchange="addNoteImage('${idx}',this)"></label><button onclick="toggleEditNote(event, '${idx}')" style="padding:6px 14px; font-size:11px; background:#EAEEF5; color:var(--ink); border:none; border-radius:6px; cursor:pointer; font-weight:700;">收合</button></div></div>${!displayInfo ? `<button class="btn-note-toggle" onclick="toggleEditNote(event, '${idx}')" style="${noteEditorOpen?'display:none;':''}background:transparent; border:1px dashed #C1C8CF; border-radius:999px; padding:6px 12px; font-size:11.5px; color:#2F437B; cursor:pointer; font-family:inherit; margin-top:6px; margin-bottom:10px;" id="btn-note-${idx}">➕ 新增評論與資訊</button>` : ''}`;
 
   let miniStripHTML = thumbImgs.length > 0 ? `<div class="mini-photo-strip" onclick="event.stopPropagation();">` + thumbImgs.map((u, i) => `<div style="position:relative; display:inline-block;"><img src="${u}"${photoPosAttr(u)} onclick="openAttachModal('${u}')">${thumbImgsAreUserPhotos ? `<button class="photo-remove" onclick="removePhoto(event, '${idx}', ${i})" style="position:absolute; top:2px; right:2px; width:16px; height:16px; font-size:8px;">✕</button>` : ''}</div>`).join('') + `</div>` : '';
 
@@ -3296,7 +3296,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk64-2026-12-25';
+const APP_VERSION='hk65-2026-12-26';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4138,6 +4138,31 @@ document.addEventListener('DOMContentLoaded',()=>{initSurprises();try{initSnowbi
         購物清單畫廊（一品項一張卡、多圖左右滑）；天氣可收合；離線圖片下載
    ===================================================================== */
 function brText(t){return escHtml(String(t==null?'':t).replace(/<br\s*\/?>/gi,'\n'));}
+/* hk65：「評論與資訊」可以放圖。圖片用一行 [[圖:網址]] 存在原本的文字裡（舊資料格式不變、照常同步）；顯示時換成圖片，點圖放大 */
+const NOTE_IMG_RE=/\[\[圖:([^\]\s]+)\]\]/g;
+function noteImgSafe(u){return /^(https?:\/\/|local-media\/|data:image\/)/i.test(u)?u:'';}
+function noteImgUrls(t){return [...String(t||'').matchAll(NOTE_IMG_RE)].map(m=>m[1]);}
+function noteRichHTML(t){
+  const str=String(t==null?'':t).replace(/<br\s*\/?>/gi,'\n');let out='',last=0;
+  for(const m of str.matchAll(NOTE_IMG_RE)){
+    out+=escHtml(str.slice(last,m.index).replace(/\n$/,''));
+    const u=noteImgSafe(m[1]);
+    out+=u?`<img class="note-img" src="${escHtml(u)}" alt="評論圖片" loading="lazy" onclick="event.stopPropagation();openAttachModal(this.getAttribute('src'))">`:escHtml(m[0]);
+    last=m.index+m[0].length;if(str[last]==='\n')last++;
+  }
+  return out+escHtml(str.slice(last));
+}
+async function addNoteImage(key,input){
+  const file=input&&input.files&&input.files[0];if(!file)return;input.value='';
+  let url;try{url=await uploadMediaFile(file,'notes');}catch(err){reportUploadError(err);return;}
+  const ta=document.getElementById('note-input-'+key);const text=ta?ta.value.trim():'';
+  if(!notesStore[key])notesStore[key]=[];
+  notesStore[key].push((text?text+'\n':'')+`[[圖:${url}]]`);
+  if(ta)ta.value='';saveNoteDraft(key,'');openNoteEditors.add(String(key));
+  persistNotes();renderDayContent();
+  setTimeout(()=>{const card=document.getElementById('spot-card-'+key);if(card)card.classList.add('open');const ea=document.getElementById('edit-note-'+key);if(ea)ea.style.display='block';},50);
+  showToast('圖片已加進評論與資訊 📷');
+}
 
 /* ---------- 吃逛資料本體與「排入日期」 ---------- */
 let eatPlanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_plan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4387,6 +4412,7 @@ function collectAllImageUrls(){
   /* hk43：每日回顧、留言板、自己新增的吃逛店家照片也要能離線看 */
   try{walk(reviewStore);}catch(e){}
   try{walk(boardStore);}catch(e){}
+  try{Object.values(notesStore||{}).forEach(arr=>(Array.isArray(arr)?arr:[]).forEach(t=>noteImgUrls(t).forEach(u=>{if(/^https?:\/\//i.test(u))set.add(u);})));}catch(e){}
   try{walk(eatShopStore);}catch(e){}
   return [...set];
 }
@@ -5151,7 +5177,7 @@ function editBuiltInInfo(key){
 }
 function editNote(key,noteIdx){
   if(!notesStore[key]||typeof notesStore[key][noteIdx]==='undefined')return;
-  openFormModal({title:'修改評論與資訊',fields:[{id:'t',label:'內容（可以換行、貼上長文字）',type:'textarea',rows:12,value:notesStore[key][noteIdx]}],saveText:'儲存',
+  openFormModal({title:'修改評論與資訊',fields:[{id:'t',label:'內容（可以換行、貼上長文字；圖片是 [[圖:…]] 那一行，刪掉就移除圖片）',type:'textarea',rows:12,value:notesStore[key][noteIdx]}],saveText:'儲存',
     onSave:v=>{if(!v.t){alert('內容不能是空的；要刪掉請按「刪除」。');return false;}notesStore[key][noteIdx]=v.t;persistNotes();renderDayContent();reopenCard(key);},
     onDelete:()=>{deleteNote(key,noteIdx);}});
 }

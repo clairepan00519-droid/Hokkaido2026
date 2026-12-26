@@ -3201,3 +3201,7 @@ body.large-text :is(.bp-list small,.bp-f>span:first-child,.bp-in em){font-size:1
 .st-row button{flex:none;min-height:44px;padding:0 14px;border:2px solid var(--blue);border-radius:10px;background:none;color:var(--blue);font:inherit;font-size:15px;}
 #storagePanel [data-tidy]{min-height:52px;background:var(--blue)!important;color:#fff!important;font-size:17px!important;}
 #storagePanel .sheet-note{font-size:14.5px;margin-top:10px;}
+
+/* hk65：評論與資訊裡的圖片 */
+.note-img{display:block;max-width:100%;max-height:260px;width:auto;border-radius:10px;margin:6px 0 2px;cursor:zoom-in;object-fit:contain;background:#f3f5f9;}
+.note-img-btn{display:inline-flex;align-items:center;padding:6px 14px;font-size:11px;background:#fff;color:var(--blue);border:1px solid var(--blue);border-radius:6px;cursor:pointer;font-weight:700;}
