@@ -830,15 +830,15 @@ const SCENE={
 const H_MIZU='支笏湖 水之謌 MIZU NO UTA', H_NIKKO='JRタワーホテル 日航札幌', H_TOYA='洞爺湖 ザ・レイクスイート 湖の栖', H_SHUN='錢函 山鄉春 Villa -SHUN', H_OMO='OMO5小樽（星野リゾート）';
 const hotel=(name,desc,img,opts={})=>S(name,'hotel',desc,Object.assign({img},opts));
 const days = [
-{dayNum:"1",date:"2/4",weekday:"四",region:"啟程・新千歲 → 支笏湖",enRegion:"桃園 → 新千歲 → 支笏湖",drive:"✈️ CI130 抵達後，16:30 前往支笏湖",title:"降落在冬天",dayDesc:"新千歲初見，支笏湖歇腳",wear:"機上薄外套；落地換上羽絨、毛帽與防滑鞋",weatherIco:"✈️",spots:[
+{dayNum:"1",date:"2/4",weekday:"四",region:"啟程・新千歲 → 支笏湖",enRegion:"桃園 → 新千歲 → 支笏湖",drive:"✈️ CI130 抵達後，16:30 前往支笏湖",title:"降落在冬天",dayDesc:"新千歲初見，夜訪冰濤祭",wear:"機上薄外套；落地換上羽絨、毛帽與防滑鞋",weatherIco:"✈️",spots:[
     S("08:35 TPE → 13:35 CTS","transport","中華航空 CI130，桃園飛新千歲。",{dur:"約4小時",fullDesc:"抵達後依序入境、領行李。新千歲機場離支笏湖不遠，這天的重點是放慢步調、平安抵達旅館。",img:SCENE.airport}),
     S("新千歲機場逛逛","attraction","國內線航廈的美食街、甜點店與伴手禮區，等車前慢慢逛。",{listNotes:true,tags:["輕鬆"],dur:"約2–2.5小時",fullDesc:"國內線航廈集合北海道各地的拉麵、甜點與伴手禮品牌，也有可以看飛機起降的空間。16:30 出發前往支笏湖，行李不必拖著到處走，可先找寄物處。",img:SCENE.airport}),
     S("16:30 機場 → 17:10 水之謌","transport","從新千歲機場前往支笏湖畔的旅館。",{removed:true,dur:"約40分鐘",fullDesc:"冬季傍晚天色暗得早，車程沿途多為森林與雪地。交通方式依預約內容為準。",img:SCENE.ice})
   ],moreSpots:[
     hotel(H_MIZU,"支笏湖畔溫泉旅館，連住兩晚。",SCENE.ice,{tags:["連住2晚"]})
   ]},
-{dayNum:"2",date:"2/5",weekday:"五",region:"支笏湖冰濤祭",enRegion:"支笏湖冰濤祭",drive:"🚶 湖畔步行，夜間點燈",title:"把冬天泡暖",dayDesc:"冰瀑祭的藍，水之謌的暖",wear:"全身防寒：發熱衣、羽絨、毛帽、手套、暖暖包",weatherIco:"❄️",spots:[
-    S("千歲・支笏湖冰濤祭","attraction","以支笏湖湖水噴灑凍成的冰柱與冰雕，入夜後點燈。",{tags:["祭典","夜間點燈"],dur:"約1–2小時",fullDesc:"冰濤祭的冰柱透出支笏湖特有的「支笏湖藍」，白天看得到冰的色澤，夜間點燈後氣氛完全不同。會場在湖畔溫泉街旁，可以白天、晚上各去一次。",img:SCENE.ice}),
+{dayNum:"2",date:"2/5",weekday:"五",region:"支笏湖冰濤祭",enRegion:"支笏湖冰濤祭",drive:"🚶 上午冰濤祭白天重遊（同一張旅泊者限定券）",title:"把冬天泡暖",dayDesc:"冰瀑祭的藍，水之謌的暖",wear:"全身防寒：發熱衣、羽絨、毛帽、手套、暖暖包",weatherIco:"❄️",spots:[
+    S("千歲・支笏湖冰濤祭","attraction","以支笏湖湖水噴灑凍成的冰柱與冰雕，入夜後點燈。",{alsoDays:[0],tags:["祭典","夜間點燈","旅泊者限定券"],dur:"約1–2小時",fullDesc:"冰濤祭的冰柱透出支笏湖特有的「支笏湖藍」，白天看得到冰的色澤，夜間點燈後氣氛完全不同。會場在湖畔溫泉街旁，可以白天、晚上各去一次。",img:SCENE.ice}),
     S("支笏湖溫泉街散步","activity","湖畔小小的溫泉街，泡湯、吃點熱食，在旅館休息也很好。",{tags:["慢活"],fullDesc:"這天沒有移動，冰濤祭以外的時間可以留給旅館與溫泉。湖邊風大，散步不要停留太久。",img:SCENE.ice})
   ],moreSpots:[
     hotel(H_MIZU,"第二晚，續住。",SCENE.ice)
@@ -956,7 +956,7 @@ days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","
    ===================================================================== */
 const SPOT_FACTS={
   '新千歲機場逛逛':{fullDesc:'國內線航廈 3 樓是逛的重點：「北海道拉麵道場」集合道內多家拉麵名店，可以比較口味；「ROYCE' + "'" + ' 巧克力世界」有玻璃窗可看巧克力生產線；往國際線的連絡通道「Smile Road」上有哆啦A夢主題的「わくわくスカイパーク」等設施。2 樓是伴手禮區（白色戀人、六花亭、ROYCE' + "'" + ' 等都有）。16:30 出發前往支笏湖，大件行李可先寄放。',note:'各店營業時間不同，詳見新千歲機場官網。',link:'https://www.hokkaido-airports.com/ja/new-chitose/',linkLabel:'新千歲機場官網'},
-  '千歲・支笏湖冰濤祭':{desc:'2027/1/30–2/23 舉辦。用支笏湖水噴灑凍成的冰柱與冰雕，傍晚 16:30 起點燈。',hours:'10:00–20:00（點燈 16:30–20:00）',note:'2027 年起門票分平日／假日：國中以上 平日 ¥1,000、週六日與假日 ¥3,000，小學生以下免費（2/5 是週五，算平日）。可用現金、信用卡、PayPay。會場內沒有販賣部。冰況會受天氣影響，出發前看官網。',fullDesc:'2027 年主題是「冰之美術館」，以造型簡單的冰像呈現冰本身的美。冰柱透出支笏湖特有的「支笏湖藍」，白天看得到冰的色澤，16:30 點燈後氣氛完全不同。會場就在湖畔溫泉街旁，住水之謌可以白天、晚上各去一次。2027 年沒有煙火。',link:'https://hyoutou-special.asia/',linkLabel:'冰濤祭官網'},
+  '千歲・支笏湖冰濤祭':{desc:'2/4 晚上用旅泊者限定券 20:15–21:15 進場，2/5 上午 10:00–12:00 憑同一張票再看白天的「支笏湖藍」。',hours:'旅泊者限定券：住宿當晚 20:15–21:15、隔天 10:00–12:00｜一般：10:00–20:00（點燈 16:30–20:00）',note:'🎫 旅泊者限定券（Premium Time Ticket）：每人 ¥1,500（含入場費）。只在 2027/2/1–2/18 的平日販售與開放，週六日與國定假日（例如 2/11 建國紀念日）沒有。當晚 20:15–21:15 是一般閉場後 15 分鐘才開放、共 1 小時；隔天 10:00–12:00 憑同一張票退房後再入場。2/4（四）晚＋2/5（五）上午剛好都是平日。怎麼買要問水之謌（2026 年是附在住宿方案裡）。\n一般門票：國中以上 平日 ¥1,000、週六日與假日 ¥3,000，小學生以下免費。可用現金、信用卡、PayPay。會場內沒有販賣部。冰況會受天氣影響，出發前看官網。',fullDesc:'2027 年主題是「冰之美術館」，以造型簡單的冰像呈現冰本身的美。冰柱透出支笏湖特有的「支笏湖藍」，白天看得到冰的色澤，16:30 點燈後氣氛完全不同。會場就在湖畔溫泉街旁，住水之謌可以用旅泊者限定券：2/4 晚上人少時看點燈、2/5 上午再看白天的冰。2027 年沒有煙火。',link:'https://hyoutou-special.asia/',linkLabel:'冰濤祭官網'},
   '支笏湖溫泉街散步':{fullDesc:'溫泉街旁的「支笏湖遊客中心」（ビジターセンター，免費）可以近看支笏湖名產姬鱒的水槽、看介紹支笏湖四季的影片，冬天也能進去取暖。這天沒有移動，冰濤祭以外的時間留給旅館與溫泉。湖邊風大，散步不要停留太久。',hours:'遊客中心 12–3 月 9:30–16:30，週二休（遇假日改隔天）',note:'遊客中心免費入館。'},
   '北海道廳舊本廳舍（紅磚廳舍）':{desc:'1888 年完工的美式新巴洛克紅磚建築，2025 年整修完成重新開放。',hours:'8:45–21:00（12/29–1/3 休館）',note:'入館：一般 ¥300、大學生／高中生 ¥200、國中生以下免費。前庭可免費拍照。',fullDesc:'紅磚廳舍是札幌的代表建築，經過多年整修，2025 年 7 月 25 日重新開館，由「北海道赤れんが未來機構」營運。前庭冬天積滿雪，晚上也開到 21:00，可以順路進去取暖參觀。離札幌站步行約 8 分鐘。',link:'https://www.hokkaido-redbrick.jp/',linkLabel:'紅磚廳舍官網'},
   'さっぽろ雪まつり（札幌雪祭）大通會場':{desc:'2027 第 77 屆札幌雪祭：2/4（四）–2/11（四・假日）。大通公園整排大型雪像，入夜點燈。',hours:'2027/2/4–2/11，大通會場點燈到 22:00',note:'免費。我們 2/6、2/9 晚上在札幌，兩天都在會期內；2/13 已經結束。薄野會場（冰雕，約 60 座）點燈到 23:00，最後一天到 22:00。',fullDesc:'2027 年是第 77 屆，2/4–2/11 共 8 天，有大通、薄野、つどーむ三個會場，都免費。大通會場有大型雪像與雪雕，晚上點燈最漂亮；薄野會場在札幌站前通（南 4 條到南 7 條）是冰雕。從 2027 年起，陸上自衛隊製作的大雪像從 2 座減為 1 座。2/6 晚餐後從札幌站搭地下鐵或走地下街到大通即可，2/9 也可以再去。會場人多、地面結冰，穿防滑鞋。',link:'https://www.snowfes.com/',linkLabel:'札幌雪祭官網'},
@@ -3298,7 +3298,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk67-2026-12-26';
+const APP_VERSION='hk68-2026-12-28';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5341,7 +5341,9 @@ function isSpotMoved(key){const n=naturalDayOf(key),e=spotDayOf(key);return n!=n
 function spotsShownOnDay(dayIdx){
   const fixed=[],custom=[];
   days.forEach((d,di)=>{
-    d.spots.forEach((s,i)=>{const key=`d${di}-m${i}`;if(!s.removed&&spotDayOf(key)===dayIdx)fixed.push({spot:s,key,fixedMeta:{dayIdx}});});
+    d.spots.forEach((s,i)=>{const key=`d${di}-m${i}`;if(s.removed)return;const sd=spotDayOf(key);
+      /* hk68：alsoDays＝同一張卡片也出現在別天（例如冰濤祭 2/4 晚＋2/5 上午），資料、照片、評論共用；被改日期的就只放新日期 */
+      if(sd===dayIdx||(sd===naturalDayOf(key)&&Array.isArray(s.alsoDays)&&s.alsoDays.includes(dayIdx)))fixed.push({spot:s,key,fixedMeta:{dayIdx}});});
     (d.moreSpots||[]).forEach((s,i)=>{const raw=`d${di}-s${i}`;if(spotDayOf(raw)!==dayIdx)return;const key=moreKey(di,i);if(fixed.some(o=>o.key===key))return;fixed.push({spot:spotByKey(key)||s,key,rawKey:raw,fixedMeta:{dayIdx}});});
     getCustomSpots(di).forEach((s,i)=>{const key=`d${di}-c${i}`;if(!s.deleted&&spotDayOf(key)===dayIdx)custom.push({spot:s,key,customMeta:{dayIdx:di,i}});});
   });
@@ -5378,6 +5380,7 @@ const TODO_SEED=[
   {id:'todo-dinner',text:'晚餐訂位：吃·北海道裡標「預約」的店',due:'2027-01-21'},
   {id:'todo-festival',text:'查 2027 小樽雪あかりの路的日期（札幌雪祭已確定 2/4–2/11）',due:'2027-01-15'},
   {id:'todo-usuzan',text:'打電話確認 2/8 有珠山纜車有沒有開（0142-75-2401）：有消息說 2027/1/12–3/7 整備停駛',due:'2027-01-10'},
+  {id:'todo-ice-premium',text:'問水之謌怎麼買冰濤祭「旅泊者限定券」（Premium Time Ticket）：2/4 晚 20:15–21:15＋2/5 上午 10:00–12:00，每人 ¥1,500 含入場（只在平日）',due:'2027-01-21'},
   {id:'todo-ice',text:'確認洞爺湖溫泉冬季花火 2027 日期（活動網站寫 2/3–2/12，觀光協會 0142-75-2446）；冰濤祭已確定 16:30–20:00 點燈',due:'2027-01-21'},
   {id:'todo-ic',text:'準備 Kitaca／Suica（手機或實體卡），先儲值',due:'2027-01-28'},
   {id:'todo-sim',text:'買網卡／eSIM，或開通漫遊',due:'2027-01-28'},
@@ -5397,6 +5400,8 @@ function persistTodos(){safeSetItem('hokkaido_todos',todoData);}
   [['todo-mizu',/確認 2\/4 新千歲機場 16:30/],['todo-ice',/確認支笏湖冰濤祭點燈時間/]].forEach(([id,re])=>{const x=todoData.find(x=>x&&x.id===id);const seed=TODO_SEED.find(s=>s.id===id);if(x&&seed&&!x.done&&re.test(x.text||'')){x.text=seed.text;ch=true;}});
   if(!todoData.some(x=>x&&x.id==='todo-shiroi')){todoData.push(structuredClone(TODO_SEED.find(s=>s.id==='todo-shiroi')));ch=true;}
   if(ch&&localStorage.getItem('hokkaido_todos'))persistTodos();}catch(e){}})();
+/* hk68：冰濤祭旅泊者限定券待辦 */
+(function(){try{if(localStorage.getItem('hokkaido_todo_mig_hk68'))return;localStorage.setItem('hokkaido_todo_mig_hk68','1');if(!todoData.some(x=>x&&x.id==='todo-ice-premium')){todoData.push(structuredClone(TODO_SEED.find(s=>s.id==='todo-ice-premium')));if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
 /* hk64：湖の栖 11:00 退房（使用者確認），待辦只留寄行李 */
 (function(){try{const x=todoData.find(x=>x&&x.id==='todo-toya-late');const seed=TODO_SEED.find(s=>s.id==='todo-toya-late');if(x&&seed&&!x.done&&/退房時間幾點/.test(x.text||'')){x.text=seed.text;if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
 /* hk63：2/9 在飯店待到退房時間，13:01 在サイロ展望台上車 */
@@ -5511,14 +5516,17 @@ const DAY_TIMELINE=[
 13:35 抵達新千歲機場｜入境、領行李
 14:30 新千歲機場逛逛｜國內線美食街、甜點、伴手禮
 16:30 前往支笏湖｜水之謌免費接駁約 50 分（3 天前 19:00 前要預約）
-17:30 入住支笏湖 水之謌｜泡湯、旅館晚餐`,
+17:30 入住支笏湖 水之謌｜泡湯
+18:30 旅館晚餐
+20:05 走到冰濤祭會場｜水之謌就在旁邊；全身防寒、防滑鞋
+20:15 冰濤祭 旅泊者限定夜間場｜20:15–21:15（一般閉場後才開放，人少）；每人 ¥1,500 含入場，票留著明天上午再用
+21:15 回旅館泡湯暖身`,
 `08:00 旅館早餐、晨間泡湯
-10:00 支笏湖溫泉街散步
+10:00 冰濤祭白天重遊｜10:00–12:00 憑昨晚同一張旅泊者限定券再入場，看白天的「支笏湖藍」
 12:00 溫泉街午餐｜熱食暖身
-13:30 千歲・支笏湖冰濤祭（白天）｜冰柱、冰雕
+13:30 支笏湖溫泉街散步、遊客中心
 15:00 回旅館休息、泡湯
-17:00 冰濤祭夜間點燈｜16:30–20:00 點燈；穿暖、防滑鞋
-19:00 旅館晚餐`,
+19:00 旅館晚餐｜想再看一次點燈：一般場 16:30–20:00，要另買門票（平日 ¥1,000）`,
 `08:00 早餐、泡湯
 11:00 退房，溫泉街喝杯熱飲
 13:35 支笏湖出發往 JR 千歲站｜水之謌接駁（免費、要預約）或中央巴士；時間以預約為準
@@ -5989,7 +5997,7 @@ function sunTimes(lat,lon,iso){
 function daySun(i){
   try{const cs=DAY_CITIES[i]||['Sapporo'];const c=CITIES[cs[cs.length-1]];return sunTimes(c.lat,c.lon,dayISO(i));}catch(e){return null;}
 }
-const SUN_OUTDOOR=/公園|散步|雪原|神社|神宮|湖畔|纜車|山頂|雪林|冰濤祭（白天）|溫泉街/;
+const SUN_OUTDOOR=/公園|散步|雪原|神社|神宮|湖畔|纜車|山頂|雪林|冰濤祭（白天）|冰濤祭白天|溫泉街/;
 const SUN_NIGHT_OK=/夜|燈|點燈|花火|夜景|あかり|晚餐|入住|休息|回飯店|回旅館/;
 /* 時間表上：戶外行程（非夜間活動）在天黑後還沒結束，就提醒 */
 function sunWarnFor(rows,k,sun){
@@ -6079,6 +6087,7 @@ function backupCardHTML(i){
 /* ---------- 倒推起床時間 ---------- */
 const BACK_PRESET={
   0:{place:'桃園機場第二航廈（華航報到）',target:'06:05',travel:60,wait:0,checkout:0,bf:0,ready:40,tip:'國際線建議起飛前 2.5 小時到機場；從家裡到機場要多久請自己改'},
+  1:{place:'冰濤祭會場（旅泊者限定券 白天重遊）',target:'10:00',travel:10,wait:0,checkout:0,tip:'從水之謌走過去很近；憑 2/4 晚上同一張票入場，10:00–12:00'},
   3:{place:'カナモトホール前（湖の栖接駁車，大通西 1 丁目）',target:'12:45',travel:15,wait:10,checkout:15,tip:'12:45 集合、13:00 出發（以飯店確認為準）；從日航搭計程車約 10 分，已多留 10 分提早到'},
   5:{place:'湖の栖 早餐',target:'08:00',travel:0,wait:0,checkout:0,bf:0,tip:'這天在飯店待到退房時間，不用早起；退房後逛溫泉街，13:01 在サイロ展望台搭巴士'},
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'地下鐵＋走路約 25 分；計程車約 15 分'},
