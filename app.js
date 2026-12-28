@@ -279,7 +279,8 @@ function publicMediaUrl(path){
   return `${SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 function storageHeaders(contentType){
-  return {'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+accessToken(),'Content-Type':contentType,'x-upsert':'false'};
+  /* hk70：每張照片網址都不重複、不會改，讓瀏覽器與 CDN 長期快取，少算流量 */
+  return {'apikey':SUPABASE_ANON_KEY,'Authorization':'Bearer '+accessToken(),'Content-Type':contentType,'x-upsert':'false','cache-control':'max-age=31536000'};
 }
 async function compressImageToBlob(file){
   if(!file.type.startsWith('image/')) return file;
@@ -562,8 +563,15 @@ function friendlySyncError(e){
 }
 async function restGetRows(){
   await ensureAuthToken();
-  const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?select=key,value,updated_at`,{headers:syncHeaders(),cache:'no-store'});
-  const text=await r.text(); if(!r.ok) throw new Error(text||`HTTP ${r.status}`); return text?JSON.parse(text):[];
+  /* hk70 省流量：開網站時先只問各類的更新時間；和這台上次同步時一模一樣的（時間相同、本機留有當時的雲端內容），
+     直接用本機留存的那份，不再整包重新下載；只有變過的才下載內容 */
+  const get=async q=>{const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?${q}`,{headers:syncHeaders(),cache:'no-store'});const t=await r.text();if(!r.ok)throw Object.assign(new Error(t||`HTTP ${r.status}`),{status:r.status});return t?JSON.parse(t):[];};
+  const heads=await get('select=key,updated_at');
+  const meta=getSyncMeta(),base=getSyncBase(),same=(a,b)=>!!a&&!!b&&Date.parse(a)===Date.parse(b);
+  const out=[],need=[];
+  heads.forEach(h=>{if(same(h.updated_at,meta[h.key])&&Object.prototype.hasOwnProperty.call(base,h.key))out.push({key:h.key,value:JSON.stringify(base[h.key]),updated_at:h.updated_at});else need.push(h.key);});
+  for(let i=0;i<need.length;i+=20){const part=need.slice(i,i+20);(await get(`select=key,value,updated_at&key=in.(${part.map(k=>encodeURIComponent(`"${k}"`)).join(',')})`)).forEach(r=>out.push(r));}
+  return out;
 }
 /* 省流量：平常只問「哪幾類有更新」，有變動的才下載內容 */
 async function restGetChanged(){
@@ -575,6 +583,14 @@ async function restGetChanged(){
 }
 async function restGetRow(key){
   await ensureAuthToken();
+  /* hk70 省流量：送出修改前先只問更新時間；雲端沒被別人改過就用本機留存的那份合併，不再下載整包 */
+  try{const meta=getSyncMeta(),base=getSyncBase();
+    if(meta[key]&&Object.prototype.hasOwnProperty.call(base,key)){
+      const r0=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?key=eq.${encodeURIComponent(key)}&select=key,updated_at`,{headers:syncHeaders(),cache:'no-store'});
+      const t0=await r0.text();if(!r0.ok)throw Object.assign(new Error(t0||`HTTP ${r0.status}`),{status:r0.status});
+      const h=(t0?JSON.parse(t0):[])[0];if(!h)return null;
+      if(Date.parse(h.updated_at)===Date.parse(meta[key]))return {key,value:JSON.stringify(base[key]),updated_at:h.updated_at};
+    }}catch(e){if(e&&e.status)throw e;}
   const r=await fetch(`${SUPABASE_URL}/rest/v1/hokkaido_sync?key=eq.${encodeURIComponent(key)}&select=key,value,updated_at`,{headers:syncHeaders(),cache:'no-store'});
   const text=await r.text(); if(!r.ok) throw new Error(text||`HTTP ${r.status}`);
   const rows=text?JSON.parse(text):[]; return rows[0]||null;
@@ -3344,7 +3360,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk69-2026-12-28';
+const APP_VERSION='hk70-2026-12-28';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
