@@ -3406,7 +3406,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk71-2026-12-28';
+const APP_VERSION='hk72-2026-12-28';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4648,18 +4648,22 @@ function pickPhotoBySel(sel,idx,spot){
   if(typeof sel==='string'){const p=list.find(x=>x.url===sel);return p?p.url:null;}
   return null;
 }
+/* hk72：同一張卡片出現在好幾天（alsoDays，例如冰濤祭 2/4、2/5）時，封面／大圖可以每天設不一樣；
+   沒有另外設的那天沿用共用的設定。照片、評論還是共用。 */
+function coverDayKey(idx,spot){spot=spot||spotByKey(idx);return (spot&&Array.isArray(spot.alsoDays)&&spot.alsoDays.length&&typeof activeDay==='number')?`${idx}@d${activeDay}`:null;}
 function coverUrlFor(idx,spot){
-  const l=spotPhotoList(idx,spot);
-  return pickPhotoBySel(coverStore[idx],idx,spot)||(l[0]&&l[0].url)||'';
+  const l=spotPhotoList(idx,spot);const dk=coverDayKey(idx,spot);
+  return (dk&&pickPhotoBySel(coverStore[dk],idx,spot))||pickPhotoBySel(coverStore[idx],idx,spot)||(l[0]&&l[0].url)||'';
 }
 function detailUrlFor(idx,spot){
-  return pickPhotoBySel(detailCoverStore[idx],idx,spot)||coverUrlFor(idx,spot);
+  const dk=coverDayKey(idx,spot);
+  return (dk&&pickPhotoBySel(detailCoverStore[dk],idx,spot))||pickPhotoBySel(detailCoverStore[idx],idx,spot)||coverUrlFor(idx,spot);
 }
 function spotCoverFor(key,spot){return coverUrlFor(key,spot)||'';}
 function reopenCard(idx){setTimeout(()=>{const card=document.getElementById('spot-card-'+idx);if(card){card.classList.add('open');openSpotCardKeys.add(String(idx));}},50);}
 function selValueFor(p){return p.kind==='orig'?'original':p.url;}
-function setCoverPhoto(key,sel){coverStore[key]=sel;persistCover();renderDayContent();reopenCard(key);}
-function setDetailPhoto(key,sel){detailCoverStore[key]=sel;persistDetailCovers();renderDayContent();reopenCard(key);}
+function setCoverPhoto(key,sel){coverStore[coverDayKey(key)||key]=sel;persistCover();renderDayContent();reopenCard(key);}
+function setDetailPhoto(key,sel){detailCoverStore[coverDayKey(key)||key]=sel;persistDetailCovers();renderDayContent();reopenCard(key);}
 function hideOrigPhoto(idx){
   const prev={hidden:hiddenOrigStore[idx],cover:coverStore[idx],big:detailCoverStore[idx]};
   hiddenOrigStore[idx]=1;
@@ -4692,7 +4696,7 @@ function photoManagerHTML(idx,spot){
     return `<div class="pm-tile ${isC?'is-cover':''}"><div class="pm-img" data-src="${escAttr(p.url)}" onclick="event.stopPropagation();openAttachModal(this.dataset.src)"><img src="${escAttr(p.url)}"${photoPosAttr(p.url)} alt="" loading="lazy" onerror="imageErrorFallback(this)">${isC?'<span class="pm-b c">封面</span>':''}${isB?'<span class="pm-b b">大圖</span>':''}${p.kind==='orig'?'<span class="pm-b o">原圖</span>':''}</div>${mv}<div class="pm-btns edit-only"><button type="button" class="${isC?'on':''}" onclick="pmAct(event,'${q}',${i},'cover')">封面</button><button type="button" class="${isB?'on':''}" onclick="pmAct(event,'${q}',${i},'big')">大圖</button><button type="button" onclick="pmAct(event,'${q}',${i},'pos')">位置</button><button type="button" class="del" onclick="pmAct(event,'${q}',${i},'del')">${p.kind==='orig'?'隱藏':'刪除'}</button></div></div>`;
   }).join('');
   const add=`<button type="button" class="pm-add edit-only" onclick="event.stopPropagation();document.getElementById('file-${escAttr(idx)}').click()">＋ 新增照片</button>`;
-  return `<div class="pm" onclick="event.stopPropagation()"><div class="pm-head"><b>照片（${list.length}）</b><span class="pm-hint edit-only">「封面」＝卡片縮圖，「大圖」＝展開後最上方的圖</span>${hidden?`<button type="button" class="pm-restore edit-only" onclick="restoreOrigPhoto(event,'${q}')">還原原圖</button>`:''}</div><div class="pm-grid">${tiles}${add}</div></div>`;
+  return `<div class="pm" onclick="event.stopPropagation()"><div class="pm-head"><b>照片（${list.length}）</b><span class="pm-hint edit-only">「封面」＝卡片縮圖，「大圖」＝展開後最上方的圖${coverDayKey(idx,spot)&&days[activeDay]?`；這張卡片好幾天都有，封面和大圖只改 ${days[activeDay].date} 這天`:''}</span>${hidden?`<button type="button" class="pm-restore edit-only" onclick="restoreOrigPhoto(event,'${q}')">還原原圖</button>`:''}</div><div class="pm-grid">${tiles}${add}</div></div>`;
 }
 function removePhoto(e,idx,photoIdx){
   if(e)e.stopPropagation();
