@@ -1573,7 +1573,10 @@ const dayContent = document.getElementById('dayContent');
 let activeDay = 0;
 
 const FALLBACK_IMAGE='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CDDBF3"/><stop offset="1" stop-color="#ABC2EC"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M0 520 L260 330 L430 450 L640 260 L900 480 L1200 360 V700 H0Z" fill="#7DA1DE" opacity=".55"/><path d="M0 600 Q300 520 600 590 T1200 580 V700 H0Z" fill="#F7F3EA"/><text x="600" y="315" text-anchor="middle" font-size="58" font-family="sans-serif" fill="#27478C">北海道冬旅</text><text x="600" y="380" text-anchor="middle" font-size="26" font-family="sans-serif" fill="#27478C">圖片暫時無法載入</text></svg>`);
-function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied)return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';img.src=FALLBACK_IMAGE;}
+const OLD_CLOUD_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#E8EEF8"/><text x="400" y="225" text-anchor="middle" font-size="44" font-family="sans-serif" fill="#334986">☁️ 照片在舊雲端</text><text x="400" y="295" text-anchor="middle" font-size="30" font-family="sans-serif" fill="#5B6B8F">舊雲端暫停中，恢復後會自動搬過來</text></svg>');
+function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied)return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';
+  /* hk73：舊雲端（額度用完暫停）的照片：顯示說明，不是壞掉；照片紀錄都還在 */
+  const src=img.getAttribute('src')||'';img.src=/ieiiqpscadmgyaupnbsn\.supabase\.co/.test(src)?OLD_CLOUD_IMG:FALLBACK_IMAGE;}
 function mapsLink(value){
   const v=String(value||'').trim();
   if(/^https?:\/\//i.test(v))return v;
@@ -3406,7 +3409,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk72-2026-12-28';
+const APP_VERSION='hk73-2026-12-28';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3557,13 +3560,14 @@ async function renderDeviceStatus(){
   let swState='不支援';
   if(navigator.serviceWorker){try{const reg=await navigator.serviceWorker.getRegistration();swState=reg?(navigator.serviceWorker.controller?'已啟用（離線可用）':'已註冊，重新整理後啟用'):'未註冊';}catch(e){swState='無法取得';}}
   const email=(typeof familyAuthSession!=='undefined'&&familyAuthSession&&familyAuthSession.email)||(readAuthSession()&&readAuthSession().email)||'未登入';
-  const rows=[['網站版本',APP_VERSION],['登入帳號',email],['雲端同步',cloudSync.enabled?'已連線':'未連線（離線或未登入）'],['最後成功同步',fmtTime(cloudSync.lastOk)],['離線快取',swState],['網路',navigator.onLine?'線上':'離線']];
+  const rows=[['網站版本',APP_VERSION],['舊雲端照片',(()=>{let n=0;try{const all=SYNC_KEYS.map(k=>localStorage.getItem(k)||'').join(' ');n=new Set(all.match(/https:\/\/ieiiqpscadmgyaupnbsn\.supabase\.co\/storage\/v1\/object\/public\/[^\s"'\\\]\)<>]+/g)||[]).size;}catch(e){}return n?`還有 ${n} 張等舊雲端恢復後搬過來`:'都已搬到新雲端';})()],['登入帳號',email],['雲端同步',cloudSync.enabled?'已連線':'未連線（離線或未登入）'],['最後成功同步',fmtTime(cloudSync.lastOk)],['離線快取',swState],['網路',navigator.onLine?'線上':'離線']];
   el.innerHTML=rows.map(([k,v])=>`<div class="ds-row"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('');
 }
 async function forceRefreshApp(){
+  /* hk73：已存在手機的照片（hokkaido-images-persist）不再清掉：舊雲端暫停時，那是唯一看得到的那份 */
   if(!confirm('會清除這台裝置的網站快取並重新載入，取得最新版本。你的行程資料、照片與登入狀態不會被刪除。要繼續嗎？'))return;
   try{if(navigator.serviceWorker){const reg=await navigator.serviceWorker.getRegistration();if(reg)await reg.unregister();}}catch(e){}
-  try{if(window.caches){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('hokkaido-')&&!k.endsWith('-local-media')).map(k=>caches.delete(k)));}}catch(e){}
+  try{if(window.caches){const keys=await caches.keys();await Promise.all(keys.filter(k=>k.startsWith('hokkaido-')&&!k.endsWith('-local-media')&&k!=='hokkaido-images-persist').map(k=>caches.delete(k)));}}catch(e){}
   location.reload();
 }
 async function syncNowManual(){
