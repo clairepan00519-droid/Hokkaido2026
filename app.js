@@ -441,6 +441,12 @@ function mergePreservingLocal(local,remote){
    改成三方合併：記住「上次同步完成時的內容（base）」，再比較 本機／雲端 各自相對 base 改了什麼——
    只有一邊改就採用那一邊（包含刪除）；兩邊改不同項目就都保留；同一項目兩邊都改則以本機為準。 */
 const SYNC_BASE_KEY='hokkaido_sync_base_v1';
+/* hk71：換了 Supabase 專案（舊的流量用完，搬到新組織）：舊專案的登入與同步紀錄不能沿用，
+   清掉讓大家重新登入一次；手機上的資料本身完全不動，登入後會整包合併到新雲端。 */
+(function(){try{if(!CLOUD_CONFIGURED)return;const PK='hokkaido_cloud_project';const prev=localStorage.getItem(PK);
+  if(prev!==SUPABASE_URL){
+    if(prev||localStorage.getItem(SYNC_META_KEY)){localStorage.removeItem(SYNC_META_KEY);localStorage.removeItem(SYNC_BASE_KEY);localStorage.removeItem(FAMILY_SESSION_KEY);try{sessionStorage.removeItem(FAMILY_SESSION_KEY);}catch(e){}familyAuthSession=null;}
+    localStorage.setItem(PK,SUPABASE_URL);}}catch(e){console.warn(e);}})();
 function getSyncBase(){try{return JSON.parse(localStorage.getItem(SYNC_BASE_KEY))||{};}catch(e){return {};}}
 function setSyncBase(key,value){
   const b=getSyncBase();b[key]=value;
@@ -615,7 +621,7 @@ async function initCloudSync(){
     cloudSync.ready=true; cloudSync.lastError=null; updateSyncStatus();
     try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(hideRetiredSpotsOnce()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
-    setTimeout(()=>{migrateLocalMediaEverywhere().catch(e=>console.warn(e));},1500);
+    setTimeout(()=>{migrateLocalMediaEverywhere().catch(e=>console.warn(e)).then(()=>migrateOldProjectMedia()).catch(e=>console.warn(e));},1500);
     clearInterval(cloudSync.pollTimer); cloudSync.pollTimer=setInterval(pollCloudChanges,20000);
   }catch(e){cloudSync.enabled=false;cloudSync.lastError=e;console.error('家人同步初始化失敗：',e);updateSyncStatus(e);throw e;}
 }
@@ -666,7 +672,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cloudSync
 async function pollCloudChanges(){
   if(!navigator.onLine||cloudSync.applyingRemote||document.hidden)return; /* 畫面沒開著就不查 */
   try{const rows=await restGetChanged();rows.forEach(r=>applyRemoteRow(r));cloudSync.lastError=null;cloudSync.lastOk=Date.now();updateSyncStatus();
-    if(Date.now()-(window._lmSweepAt||0)>300000){window._lmSweepAt=Date.now();migrateLocalMediaEverywhere().catch(()=>{});}}
+    if(Date.now()-(window._lmSweepAt||0)>300000){window._lmSweepAt=Date.now();migrateLocalMediaEverywhere().catch(()=>{}).then(()=>migrateOldProjectMedia()).catch(()=>{});}}
   catch(e){cloudSync.lastError=e;updateSyncStatus(e);}
 }
 
@@ -2790,6 +2796,46 @@ async function migrateLocalMediaEverywhere(){
   if(moved&&typeof showToast==='function')showToast('手機上先存的照片已經補傳到雲端 ☁️');
   return moved;
 }
+/* hk71：舊專案的照片搬到新專案。優先用這支手機已經存著的那份（不必再從舊雲端下載），
+   新路徑固定為 moved/<舊路徑>，好幾支手機同時搬也只會有一份；搬好就換網址，舊網址的快取也複製一份給新網址。 */
+const OLD_MEDIA_PREFIXES=['https://ieiiqpscadmgyaupnbsn.supabase.co/storage/v1/object/public/'+MEDIA_BUCKET+'/'];
+async function migrateOldProjectMedia(){
+  if(!CLOUD_CONFIGURED||!cloudSync.ready||!navigator.onLine||window._oldMigrating)return 0;
+  const pre=OLD_MEDIA_PREFIXES.filter(x=>!x.startsWith(SUPABASE_URL+'/'));if(!pre.length)return 0;
+  const keys=SYNC_KEYS.filter(k=>{const v=localStorage.getItem(k);return v&&pre.some(x=>v.includes(x));});if(!keys.length)return 0;
+  window._oldMigrating=true;let moved=0;const esc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const RE=new RegExp('('+pre.map(esc).join('|')+')[^\\s"\'\\]\\)<>]+','g');
+  let done={};try{done=JSON.parse(localStorage.getItem('hokkaido_oldmedia_done')||'{}')||{};}catch(e){}
+  const saveDone=()=>{try{localStorage.setItem('hokkaido_oldmedia_done',JSON.stringify(done));}catch(e){}};
+  try{
+    const imgCache=('caches' in window)?await caches.open(IMAGE_CACHE_NAME):null;
+    for(const key of keys){
+      const urls=[...new Set((localStorage.getItem(key)||'').match(RE)||[])];
+      for(const oldUrl of urls){
+        if(done[oldUrl])continue;
+        try{
+          let res=imgCache?await imgCache.match(oldUrl):null;
+          if(!res||res.type==='opaque'||!res.ok){res=null;try{const r=await fetch(oldUrl,{mode:'cors',cache:'force-cache'});if(r.ok)res=r;}catch(e){}}
+          if(!res)continue; /* 這支手機沒有、舊雲端也還讀不到：保留舊網址，下次再試 */
+          const blob=await res.blob();if(!blob.size)continue;
+          const oldPath=decodeURIComponent(oldUrl.slice(pre.find(x=>oldUrl.startsWith(x)).length).split('?')[0]);
+          const path='moved/'+oldPath;
+          await ensureAuthToken();
+          const r=await fetch(`${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'POST',headers:storageHeaders(blob.type||'image/jpeg'),body:blob});
+          const t=await r.text();
+          if(!r.ok&&!(r.status===409||/Duplicate|already exists/i.test(t)))throw Object.assign(new Error(t||`HTTP ${r.status}`),{status:r.status});
+          const newUrl=publicMediaUrl(path);
+          if(imgCache){try{const c2=await imgCache.match(oldUrl);if(c2&&c2.type!=='opaque')await imgCache.put(newUrl,c2);else await imgCache.put(newUrl,new Response(blob,{headers:{'Content-Type':blob.type||'image/jpeg'}}));}catch(e){}}
+          done[oldUrl]=newUrl;saveDone();
+        }catch(e){console.warn('舊照片搬家失敗，先保留舊網址',oldUrl,e);if(overQuota(e)||!navigator.onLine)break;}
+      }
+      const raw=localStorage.getItem(key)||'';let out=raw;
+      for(const [o,n] of Object.entries(done)){if(out.includes(o))out=out.split(o).join(n);}
+      if(out!==raw){let obj;try{obj=JSON.parse(out);}catch(e){continue;}replaceLocalJson(key,obj);applyStoreUpdate(key,out);scheduleCloudPush(key,obj);moved++;}
+    }
+  }finally{window._oldMigrating=false;}
+  return moved;
+}
 async function startFamilyCloud(){
   if(!CLOUD_CONFIGURED)return;
   if(cloudSync.ready||cloudSync.starting)return;
@@ -3360,7 +3406,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk70-2026-12-28';
+const APP_VERSION='hk71-2026-12-28';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
