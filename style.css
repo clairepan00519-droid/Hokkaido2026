@@ -3364,3 +3364,7 @@ body.layout-wide .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body
 .day-share{margin-left:auto;border:0;background:#EEF3FB;color:#27478C;border-radius:14px;min-height:32px;padding:0 11px;font-family:var(--hand);font-size:13px;letter-spacing:0;white-space:nowrap;cursor:pointer;}
 .day-eyebrow span{white-space:nowrap;}
 body.large-text .day-eyebrow{gap:7px;letter-spacing:.02em;}body.large-text .day-eyebrow i{width:12px;flex:none;}body.large-text .day-share{font-size:14px;padding:0 9px;}
+/* hk89：每日圖是透明背景，直接放在卡片上，不裁切、不加底色框 */
+.weather-strip{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;}
+.weather-strip .day-hero,body.layout-wide .weather-strip .day-hero{aspect-ratio:auto!important;height:auto!important;max-height:440px;object-fit:contain!important;border-radius:16px;}
+.weather-strip .txt{background:linear-gradient(120deg,#EAF0FB,#F0EAF6);border-radius:16px;margin-top:4px;}
