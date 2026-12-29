@@ -32,7 +32,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&family=Caveat:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="preload" href="fonts/ChenYuluoyan-Thin-sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=hk74">
+<link rel="stylesheet" href="style.css?v=hk80">
 <link rel="stylesheet" href="splash.css?v=hk21">
 <link rel="stylesheet" href="snowbird/snowbird-widget.css?v=hk17">
 </head>
@@ -99,11 +99,11 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
         <div class="cloud-sync-status" id="cloudSyncStatus">☁️ 同步中</div>
       </div>
       <div class="header-tools">
-        <button type="button" class="ht-btn ht-fav" id="favCorner" onclick="openMarksPanel('fav')" aria-label="收藏與預約">★<span class="ht-badge" id="favBadge" style="display:none"></span></button>
-        <button type="button" class="ht-btn ht-board" onclick="openBoard()" aria-label="家庭留言板">💬<span class="ht-badge board-badge" style="display:none"></span></button>
+        <button type="button" class="ht-btn ht-fav" id="favCorner" onclick="openMarksPanel('fav')" aria-label="收藏與預約"><i>★</i><small>收藏</small><span class="ht-badge" id="favBadge" style="display:none"></span></button>
+        <button type="button" class="ht-btn ht-board" onclick="openBoard()" aria-label="家庭留言板"><i>💬</i><small>留言</small><span class="ht-badge board-badge" style="display:none"></span></button>
         <button type="button" class="ht-pill" id="modeBtn" onclick="toggleUiMode()">✎ 編輯</button>
         <button type="button" class="ht-pill" id="sizeBtn" onclick="toggleTextSize()">字放大</button>
-        <button type="button" class="ht-btn" onclick="openToolsSheet()" aria-label="工具與設定">⚙️</button>
+        <button type="button" class="ht-btn" onclick="openToolsSheet()" aria-label="工具與設定"><i>⚙️</i><small>設定</small></button>
       </div>
     </div>
     <div class="header-title">
@@ -204,7 +204,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
   <div class="view" id="view-guide">
 
     <details class="section-card todo-section" id="todoSection" ontoggle="try{localStorage.setItem('hokkaido_todo_open',this.open?'1':'0')}catch(e){}">
-      <summary class="todo-sum"><span class="todo-sum-ic">✅</span><span><b>出發前待辦</b><small id="todoSumLine">全家共用的準備清單</small></span><i aria-hidden="true">▾</i></summary>
+      <summary class="todo-sum"><span class="todo-sum-ic">✅</span><span><b>出發前待辦</b><small id="todoSumLine">全家共用的準備清單</small></span><i class="fold-lb"></i></summary>
       <div class="sub">全家共用：誰勾了完成，大家都看得到。可以自己新增、修改日期與備註（預約編號、網址等）。</div>
       <div id="todoListWrap"></div>
     </details>
@@ -239,7 +239,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
   <div class="view" id="view-weather">
     <div class="section-card" style="margin-bottom:14px;">
       <h3><img class="h-ic" src="images/nav-weather.webp" alt="" width="28" height="28"> 即時氣象與雪國穿搭指南</h3>
-      <div class="sub">以日本氣象廳（JMA）模式的預報數值顯示千歲、札幌、洞爺湖與小樽的氣溫、風雪與穿搭建議；每個地點下方都有 tenki.jp 逐時／10 天預報連結。</div>
+      <div class="sub">以日本氣象廳（JMA）模式的預報數值顯示千歲、札幌、洞爺湖、錢函與小樽的氣溫、風速（公尺/秒）、降雪與穿搭建議；每個地點下方都有 tenki.jp 逐時／10 天預報連結。</div>
       <div class="add-row" style="margin-bottom:10px;">
         <button onclick="loadLiveWeather()" style="flex:1; background:var(--blue); color:#fff; border:none; border-radius:999px; padding:10px 0; font-family:inherit; font-weight:700; font-size:12.5px; cursor:pointer; box-shadow:var(--shadow-sm);">🔄 取得最新即時氣象與穿搭</button>
       </div>
@@ -248,7 +248,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
       <div class="source-note" id="liveWeatherTime">即時資料尚未更新</div>
     </div>
     <details class="section-card snow-section" id="snowSection" style="margin-bottom:14px;" ontoggle="try{localStorage.setItem('hokkaido_snow_open',this.open?'1':'0')}catch(e){}">
-      <summary class="snow-sum"><img class="h-ic" src="images/weather/snowbird-light-snow.webp" alt="" width="40" height="40"><span><b>今日雪況與降雪提醒</b><small id="snowSumLine">積雪、新雪、接下來會不會下雪、路面</small></span><i aria-hidden="true">▾</i></summary>
+      <summary class="snow-sum"><img class="h-ic" src="images/weather/snowbird-light-snow.webp" alt="" width="40" height="40"><span><b>今日雪況與降雪提醒</b><small id="snowSumLine">積雪、新雪、接下來會不會下雪、路面</small></span><i class="fold-lb"></i></summary>
       <div class="sub">各地現在的積雪、過去 24 小時新雪、接下來 12 小時會不會下雪，以及路面好不好走。出發前 16 天內，行程日的降雪預報也會顯示在每天的行程頁。</div>
       <div id="snowAlertBox"></div>
       <div id="snowNowList" class="snow-now-list"></div>
@@ -275,13 +275,13 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
     </div>
     <div class="section-card" style="margin-bottom:14px;">
       <h3>🌧️ 雨雲與天氣圖</h3>
-      <div class="sub">Windy 圖層可查看北海道的雲雪、風向與體感變化；日本氣象廳按鈕則連到官方即時雨雪雷達。</div>
-      <div class="add-row" style="margin-bottom:10px;">
-        <button onclick="refreshRainRadar()" style="flex:1; background:var(--blue); color:#fff; border:none; border-radius:999px; padding:10px 0; font-family:inherit; font-weight:700; font-size:12.5px; cursor:pointer; box-shadow:var(--shadow-sm);">🔄 重新整理雲圖</button>
+      <div class="sub">以下是日本氣象廳官方頁面，會另開新分頁。</div>
+      <div class="jma-links">
+        <a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener"><b>雨雲雷達</b><small>接下來 1 小時的雨雪移動</small></a>
+        <a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener"><b>積雪與降雪</b><small>現在積雪和接下來幾小時</small></a>
+        <a href="https://www.jma.go.jp/bosai/map.html#contents=himawari" target="_blank" rel="noopener"><b>衛星雲圖</b><small>向日葵衛星</small></a>
+        <a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener"><b>警報・注意報</b><small>大雪、暴風雪</small></a>
       </div>
-      <div id="rainRadarMap" class="windy-embed-wrap"></div>
-      <div class="source-note" id="rainRadarTime">衛星雲圖尚未更新</div>
-      <a href="https://www.jma.go.jp/bosai/realtimerad/" target="_blank" rel="noopener" style="display:block; text-align:center; margin-top:10px; background:#fff; border:1.5px solid var(--blue); color:var(--blue); border-radius:999px; padding:10px 0; font-family:inherit; font-weight:700; font-size:12.5px; text-decoration:none;">🔗 查看日本氣象廳雨雲雷達（另開新分頁）</a>
     </div>
   </div>
 
@@ -366,7 +366,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <script src="snowbird/snowbird-content.js?v=hk9"></script>
 <script src="snowbird/snowbird-widget.js?v=hk17"></script>
 <script src="storage.js?v=hk74"></script>
-<script src="app.js?v=hk79"></script>
+<script src="app.js?v=hk80"></script>
 
 
 
