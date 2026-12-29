@@ -3321,3 +3321,23 @@ details[open]>summary .fold-lb::after{content:"收合 ▲";}
 .meet-panel .mc-btns .mc-lost{border-color:#B8271C;color:#fff;}
 .sheet .sheet-btn.meet-open{background:#B8271C;border-color:#B8271C;color:#fff;font-weight:700;}
 .cat-hotel{background-color:#6A4A9C!important;}
+/* hk85：每日大圖、住宿設施小圖示 */
+.weather-strip{flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:0!important;overflow:hidden;}
+.weather-strip .day-hero{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;}
+.weather-strip .txt{padding:10px 14px 12px;}
+body.layout-wide .weather-strip .day-hero{aspect-ratio:21/9;}
+@media(min-width:620px){.weather-strip .day-hero{aspect-ratio:21/9;}}
+.amen-mini{flex:1 1 auto;min-width:0;}
+.amen-mini>summary{display:flex;align-items:center;gap:7px;min-height:40px;list-style:none;cursor:pointer;}
+.amen-mini>summary::-webkit-details-marker{display:none;}
+.am-ic{position:relative;font-size:18px;line-height:1;padding-right:7px;}
+.am-ic b{position:absolute;right:-1px;bottom:-4px;min-width:13px;height:13px;border-radius:50%;font-size:9.5px;line-height:13px;text-align:center;font-weight:700;color:#fff;background:#5A6480;}
+.am-ic.am-yes b{background:#1F7A45;}.am-ic.am-no b{background:#B8271C;}
+.am-ic.am-no{filter:none;}
+.amen-mini[open]{flex-basis:100%;}
+.amen-mini .amen-row{padding:4px 0 6px;}
+.amen-mini .fold-lb{font-size:12px;margin-left:2px;}
+.amen-mini>summary{gap:3px;}
+.amen-mini .fold-lb::after{content:"展開";}
+details.amen-mini[open]>summary .fold-lb::after{content:"收合";}
+.stay-quick-amen .stay-quick-nav,.stay-quick-amen .stay-quick-driver{padding:0 10px!important;}
