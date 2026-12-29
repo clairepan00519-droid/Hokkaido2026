@@ -947,20 +947,20 @@ const days = [
 const SAPPORO_EATS=[
   ['スープカレーGARAKU sitatte sapporo店','湯咖哩名店 GARAKU 的 sitatte sapporo 分店。','大通・狸小路',['湯咖哩']],
   ['極上だしスープカレー おだし食堂 札幌大通狸小路 本店','以和風高湯為底的湯咖哩。','大通・狸小路',['湯咖哩']],
-  ['Soul Store Sapporo Odori','大通一帶的湯咖哩店。','大通・狸小路',['湯咖哩']],
-  ['ラマイ 札幌中央店','湯咖哩店。','札幌其他',['湯咖哩']],
+  ['Soul Store Sapporo Odori','招牌是大片炸牛蒡的湯咖哩名店。','大通・狸小路',['湯咖哩']],
+  ['ラマイ 札幌中央店','印尼峇里島風的湯咖哩店，份量大、座位多。','札幌其他',['湯咖哩']],
   ['スープカレー奥芝商店 駅前創成寺','以蝦湯為特色的湯咖哩，札幌站前分店。','札幌站周邊',['湯咖哩']],
   ['シハチ鮮魚店 狸COMICHI店','狸小路 COMICHI 裡的海鮮店。','大通・狸小路',['海鮮']],
-  ['海膽專門店 世壱屋 札幌南二條店','海膽專門店。','大通・狸小路',['海膽']],
-  ['とんかつ檍','炸豬排名店。','札幌其他',['炸豬排']],
-  ['Trattoria KUJIRA sapporo','義式餐館。','札幌其他',['義式']],
+  ['海膽專門店 世壱屋 札幌南二條店','二條市場旁的海膽丼專門店，冬天也有螃蟹丼。','大通・狸小路',['海膽']],
+  ['とんかつ檍','東京蒲田起家的炸豬排名店，沾鹽吃是特色。','札幌其他',['炸豬排']],
+  ['Trattoria KUJIRA sapporo','西 11 丁目站附近的義式小餐館。','札幌其他',['義式']],
   ['雨は、やさしく NO,2','雞白肝醬拉麵人氣店（東區，札幌站北東步行約 15 分）。','札幌其他',['拉麵']],
-  ['春楡珈琲','咖啡店。','札幌其他',['咖啡']],
+  ['春楡珈琲','喫茶店風格的人氣咖啡店，有蛋包飯和硬布丁。','札幌其他',['咖啡']],
   ['寿司と炉端焼 四季花まる 北口店','迴轉壽司「花まる」的壽司與爐端燒店，札幌站北口。','札幌站周邊',['壽司']],
   ['GELATERIA La Giostra','義式冰淇淋。','札幌其他',['甜點']],
   ['Milk & Parfait White Cosy','牛奶與芭菲甜點。','札幌其他',['芭菲']],
   ['パフェ、珈琲、酒、佐々木','札幌「夜芭菲」文化的人氣店。','札幌其他',['夜芭菲']],
-  ['MÓNT・JÉLI. CAKE SHOP','蛋糕店。','札幌其他',['甜點']]
+  ['MÓNT・JÉLI. CAKE SHOP','中島公園站旁的老牌洋菓子店。','札幌其他',['甜點']]
 ];
 days[2].moreSpots.push(...SAPPORO_EATS.map(([n,d,area,tags])=>S(n,'food',d,{tags,pool:true,eatArea:area,fullDesc:'細節待補，可在編輯模式補上營業時間與導航位置。'})));
 /* hk56：札幌餐廳營業時間（2026/12 依各大美食網站整理；來源矛盾的寫範圍，出發前打電話確認）
@@ -983,6 +983,26 @@ const EAT_FACTS={
   'パフェ、珈琲、酒、佐々木':{hours:'18:00–24:00（週五、六到 1:00）；週二休',note:'⚠️ 2/9（二）公休，2/6、2/13（六）晚上可以。南 2 條西 1 丁目 アスカビル 地下 1 樓，大通站 34 號出口步行約 3 分。電話 011-212-1375。'},
   'MÓNT・JÉLI. CAKE SHOP':{hours:'11:00–21:00；週三、週四休（中島店）',note:'⚠️ 2/10（三）公休。1930 年創業的老牌洋菓子店，中島店在南 9 條西 4 丁目，地下鐵「中島公園」站步行 1 分，2/13 逛中島公園可以順路。琴似另有分店。電話 011-511-5920。'}
 };
+/* hk76：札幌 16 家店的詳細介紹（2026/12 網路搜尋整理；使用者自己改過的以使用者版本為主） */
+const EAT_INTRO={
+ "スープカレーGARAKU sitatte sapporo店": "札幌很有人氣的湯咖哩店。湯底以豚骨和雞熬成，再加和風高湯與 21 種香料，味道濃但有層次。第一次來可以點軟嫩的帶骨雞腿配蔬菜；喜歡豬肉就選炙燒角煮。",
+ "極上だしスープカレー おだし食堂 札幌大通狸小路 本店": "重點在「高湯」的湯咖哩，用羅臼的鮭魚節和昆布熬湯，配北海道食材與自家農園蔬菜。基本款是「梅」極上高湯湯咖哩，附焙茶煮的飯；也有十勝牛、昆布絲等套餐。有資料寫每天只接 12 組，想去建議先訂位。",
+ "Soul Store Sapporo Odori": "曾多次入選食べログ咖哩百名店。最有名的是插在湯裡的大片炸牛蒡；想多吃蔬菜可以點「季節の旬菜カリー」，有 15–20 種當季蔬菜，多半來自北海道長沼。湯底和辣度都能選，怕辣就選低一點。",
+ "ラマイ 札幌中央店": "店裡是峇里島風的裝潢，座位約 110 席，一家人比較好坐。招牌是份量很足的雞肉湯咖哩，雞肉可選酥炸或燉煮；飯是帶椰香的薑黃飯，大小可以選。辣度也能調整。",
+ "スープカレー奥芝商店 駅前創成寺": "以甜蝦熬出的濃郁蝦湯出名，也可以改選雞湯或牡蠣湯。人氣第一是「宗谷岬おくしばーぐ」，有北海道牛肉漢堡排、當季蔬菜和蛋；也有軟嫩的雞腿和羊肉口味。用餐時間常要等。",
+ "シハチ鮮魚店 狸COMICHI店": "中午是海鮮丼專門店，晚上變成居酒屋。招牌是「10 種海鮮丼」，生魚片切得很厚，堆到看不見飯。白飯有分小碗和一般；可以加點魚高湯，最後倒進碗裡做成茶泡飯。",
+ "海膽專門店 世壱屋 札幌南二條店": "主打海膽丼，在小樽也有分店。冬天另有「三大螃蟹比較丼」，可以一次吃到鱈場蟹（帝王蟹）、松葉蟹和イバラガニ（帝王蟹的近親），查到的價格約 ¥6,600–7,700。海膽丼價格依產地差很多，點餐前先看清楚菜單。",
+ "とんかつ檍": "來自東京蒲田的炸豬排店，使用林 SPF 豬肉，麵衣、炸油和米飯也很講究。先不沾醬，撒一點岩鹽最能吃出豬肉的甜味。用餐時間可能要排隊。",
+ "Trattoria KUJIRA sapporo": "位在南 3 條西 12 丁目、離觀光區稍遠的義式餐館，適合想換口味、坐下來慢慢吃的晚上。目前查不到可靠的菜單介紹，訂位時可以順便問當天推薦。",
+ "雨は、やさしく NO,2": "2017 年開的二號店，外觀像小酒館。特色是碗裡放了一球雞白肝醬，先喝原味湯，再慢慢把醬拌開，味道會越來越濃；也有帆立貝醬的版本。牛蒡天婦羅很多人推薦。只有 8 個吧台座位，有資料寫不收信用卡，記得帶現金。",
+ "春楡珈琲": "南 4 條西 9 丁目的人氣咖啡店，走老派喫茶店風格，可以吃蛋包飯，也可以只點硬布丁配咖啡。適合下雪天進來坐著休息；假日人多，可能要等。",
+ "寿司と炉端焼 四季花まる 北口店": "根室起家的迴轉壽司「花まる」的姊妹店，這家不是迴轉台，可以坐下來慢慢吃壽司和爐端燒。食材以根室海鮮為主，帆立貝很受歡迎，冬天可以找找鱈魚白子。也有根室的日本酒「北の勝」。",
+ "GELATERIA La Giostra": "狸小路 7 丁目的義式冰淇淋店，只在週五、週六晚上開，常常大排長龍。很適合當晚餐後的「結尾甜點」。每天的口味以現場為準，隊伍長的時候請長輩先在有屋頂的地方等。",
+ "Milk & Parfait White Cosy": "北海道乳品品牌「四葉」（よつ葉）的甜點店。招牌是「よつ葉の白いパフェ」，用十勝牛奶做的霜淇淋和鮮奶油，奶味很濃；份量不小，兩個人分一杯剛好。也有鬆餅。",
+ "パフェ、珈琲、酒、佐々木": "帶動札幌「夜芭菲」風潮的名店「佐藤」開的二號店。晚餐後來一杯做工細緻的芭菲，配手沖咖啡或酒，是札幌人的收尾方式。口味會換，熱門時段要排隊。",
+ "MÓNT・JÉLI. CAKE SHOP": "1930 年創業的老牌洋菓子店，可以買蛋糕帶回飯店吃。離地下鐵中島公園站步行約 1 分鐘，逛完中島公園順路就到。每天的品項以現場櫥窗為準。"
+};
+days[2].moreSpots.forEach(sp=>{if(sp&&EAT_INTRO[sp.name])sp.fullDesc=EAT_INTRO[sp.name];});
 days[2].moreSpots.forEach(sp=>{const f=sp&&EAT_FACTS[sp.name];if(f){Object.assign(sp,f);if(/細節待補/.test(sp.fullDesc||''))sp.fullDesc=sp.desc;}});
 /* hk19：冬季祭典（加在各天景點最後面，原本景點的編號不變，筆記照片不會錯位）。2027 年日期待官方公布。 */
 days[2].spots.push(S("さっぽろ雪まつり（札幌雪祭）大通會場","attraction","大通公園一整排大型雪像，入夜點燈；通常在 2 月上旬舉辦約一週。",{tags:["祭典","夜間點燈"],dur:"約1–2小時",fullDesc:"札幌雪祭通常在 2 月上旬舉辦約一週，大通會場有大型雪像與雪雕，晚上點燈最漂亮；薄野會場是冰雕。2027 年的日期請以官方公布為準：如果 2/6 有舉辦，晚餐後從札幌站搭地下鐵或步行到大通即可；2/9、2/13 晚上也住札幌，可以再去。會場人多、地面結冰，穿防滑鞋。",mapQuery:"大通公園",link:"https://www.snowfes.com/",linkLabel:"雪祭官網",img:SCENE.doucho}));
@@ -3415,7 +3435,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk75-2026-12-29';
+const APP_VERSION='hk76-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3906,6 +3926,24 @@ let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;});
 function isStandalone(){return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone);}
+/* hk76：簡介還是自動產生文字的自訂景點，和沒有附註的自訂吃逛店家 */
+function missingIntros(){
+  const out=[];
+  days.forEach((d,i)=>(customSpotsStore[i]||[]).forEach((sp,j)=>{
+    if(!sp||sp.deleted)return;const k=`d${i}-c${j}`,val=f=>currentFieldValue(k,f,sp[f]);
+    if(!/^您親自新增的/.test(String(val('desc')||'')))return;
+    const day=days[spotDayStore[k]]||d,nav=val('mapQuery');
+    out.push(`${day.date}｜${(CAT[sp.cat]||CAT.attraction).label}｜${val('name')||sp.name}${nav?`｜${nav}`:''}`);
+  }));
+  eatShopStore.forEach(c=>{if(c&&!c.deleted&&c.name&&!String(c.note||'').trim())out.push(`吃逛｜${c.kind==='shop'?'購物':'美食'}｜${c.name}${c.area?`（${c.area}）`:''}${c.mapQuery?`｜${c.mapQuery}`:''}`);});
+  return out;
+}
+async function copyMissingIntros(){
+  const list=missingIntros();if(!list.length){alert('沒有待寫的簡介 🎉');return;}
+  const text=`北海道 待寫簡介（${list.length} 筆）\n${list.join('\n')}`;
+  try{await navigator.clipboard.writeText(text);alert(`已複製 ${list.length} 筆，貼到對話裡就可以了。`);}
+  catch(e){closeToolsSheet();openFormModal({title:'待寫簡介名單',fields:[{id:'t',label:'請長按下面的文字，全選後複製',type:'textarea',rows:14,value:text}],saveText:'關閉',onSave:()=>{}});}
+}
 function closeToolsSheet(){document.getElementById('toolsSheet')?.remove();}
 function openToolsSheet(){
   closeToolsSheet();
@@ -3922,6 +3960,7 @@ function openToolsSheet(){
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p>${mediaMissingNote()}<div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
+    <section><h4>✍️ 還沒寫的簡介</h4><p class="sheet-note">找出簡介還是「您親自新增…」的景點和餐廳，整理成名單。只複製名稱、日期和導航位置，不含筆記和照片。</p><div class="sheet-row one"><button type="button" data-act="introlist">複製待寫名單（${missingIntros().length} 筆）</button></div></section>
     <section><h4>🛟 備份與還原</h4><div class="sheet-row"><button type="button" data-act="backup">⬇️ 下載備份</button><button type="button" data-act="restore">⬆️ 還原</button><button type="button" data-act="snap">🕘 快照</button></div><div class="sheet-row one"><button type="button" data-act="storage">儲存空間</button></div></section>
     <section><h4>📱 版本與同步</h4><div id="deviceStatusBody" class="ds-body"></div><div class="sheet-row"><button type="button" data-act="sync">🔄 同步</button><button type="button" data-act="diag">🔍 比對雲端</button><button type="button" data-act="force">⬇️ 強制更新</button></div></section>
   </div></div>`;
@@ -3934,6 +3973,7 @@ function openToolsSheet(){
     restore:()=>{closeToolsSheet();document.getElementById('restoreFile').click();},
     snap:()=>{closeToolsSheet();showSnapshots();},
     storage:()=>openStoragePanel(),
+    introlist:()=>copyMissingIntros(),
     sync:()=>syncNowManual(),
     diag:()=>{closeToolsSheet();diagnoseCloud();},
     precache:()=>startOfflinePrecache(true),
