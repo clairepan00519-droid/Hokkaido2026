@@ -245,7 +245,7 @@ function setPreviewWidth(width,{persist=true}={}){
   if(document.body)document.body.classList.toggle('layout-wide',wide);
   document.querySelectorAll('[data-preview-width]').forEach(btn=>btn.classList.toggle('active',String(btn.dataset.previewWidth)===String(next)));
   if(persist){try{localStorage.setItem(PREVIEW_WIDTH_KEY,String(next));}catch(e){}
-    if(wide&&!wasWide&&!document.body.classList.contains('mode-edit'))setUiMode('edit');}
+    }
   if(persist&&wasWide!==wide){window.dispatchEvent(new Event('resize'));if(typeof mapUI!=='undefined'&&mapUI.map)setTimeout(()=>{try{mapUI.map.invalidateSize();}catch(e){}},80);}
 }
 setUiMode(initialUiMode(),{persist:false});
@@ -661,6 +661,27 @@ function fixUserTexts(){
   });
   return n;
 }
+/* hk82：以前按儲存會把沒改的網站舊文字也存進去；一字不差的才清掉，家人自己改過的不動 */
+const OLD_BUILTIN_TEXTS=new Set([
+ "纜車停駛時的備案：在山腳看 1943 年才隆起的昭和新山，旁邊就是熊牧場。",
+ "昭和新山是私有地，不能爬，在山腳的停車場就看得很清楚。有珠山纜車的山麓站也在這裡；纜車停駛時，附近的伴手禮店可能也沒開。主要在戶外，風雪大就不要去。",
+ "在洞爺湖北邊的高處，一眼看到整個湖、中島和遠方的山，有伴手禮店。",
+ "展望台在湖北側的坡上，視野是整個洞爺湖的全景，天氣好可以看到羊蹄山。室內有伴手禮賣場，可以避風。",
+ "場外市場的鮮魚店，可現場挑活蟹請店家處理；附設食堂「まるさん亭」。",
+ "小樽藝術村 ステンドグラス美術館，在運河旁的舊倉庫裡展示英國教堂花窗。",
+ "美術館位在色內大通、運河旁的舊高橋倉庫，室內光線透過花窗非常漂亮。小樽藝術村有多館套票，想多看幾館的話買套票較划算。",
+ "2/4 晚上用旅泊者限定券 20:15–21:15 進場，2/5 上午 10:00–12:00 憑同一張票再看白天的「支笏湖藍」。",
+ "2027 第 77 屆札幌雪祭：2/4（四）–2/11（四・假日）。大通公園整排大型雪像，入夜點燈。",
+ "搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。⚠️ 2027 冬季可能停駛整備。",
+ "單程約 6 分鐘，山頂展望台可同時看到洞爺湖與 1943 年才隆起的昭和新山。天氣晴朗時視野最好。冬季每年都有一段整備停駛期，2027 年可能是 1/12–3/7；如果停駛，時間表切到「B 纜車停駛」：上午看昭和新山和熊牧場，下午泡湯休息，晚上照樣看燈光隧道和煙火。",
+ "洞爺湖溫泉「にぎわい廣場」的冬季燈飾：40 萬顆燈泡、長 70 公尺的燈光隧道與直徑 9 公尺的圓頂。",
+ "就在溫泉街上，晚餐後散步過去即可，可以和 20:30 的冬季煙火排在一起。"
+]);
+function dropOldBuiltinTexts(){
+  const hit=Object.keys(fieldOverrideStore).filter(k=>typeof fieldOverrideStore[k]==='string'&&OLD_BUILTIN_TEXTS.has(fieldOverrideStore[k].trim()));
+  if(!hit.length)return 0;
+  hit.forEach(k=>delete fieldOverrideStore[k]);persistFieldOverrides();return hit.length;
+}
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
   try{
@@ -668,6 +689,7 @@ async function initCloudSync(){
     await reconcileInitialCloudData();
     cloudSync.ready=true; cloudSync.lastError=null; updateSyncStatus();
     try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(dropOldBuiltinTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(applyCustomIntros()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(hideRetiredSpotsOnce()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
@@ -1275,8 +1297,9 @@ function saveSpotEditModal(){
   const idx = _spotEditModalIdx;
   if(!idx) return;
   const setField = (field, val) => {
-    const v = (val || '').trim();
-    fieldOverrideStore[fieldOverrideKey(idx, field)] = v || null;
+    const v = (val || '').trim(), k = fieldOverrideKey(idx, field), base = String((window._spotFieldOriginals[idx]||{})[field] || '').trim();
+    /* hk82：沒改的欄位不要存，之後網站更新文字才會跟著換 */
+    if(v === base) delete fieldOverrideStore[k]; else fieldOverrideStore[k] = v || null;
   };
   setField('name', document.getElementById('editSpotName').value);
   setField('desc', document.getElementById('editSpotDesc').value);
@@ -2084,7 +2107,6 @@ function renderDayContent(){
       <div id="daySnowSlot">${daySnowBannerHTML(activeDay)}</div>
     </div>
     <div id="dayCloseSlot">${typeof closingCardHTML==='function'?closingCardHTML(activeDay):''}</div>
-    <div id="dayMeetSlot">${typeof meetCardHTML==='function'?meetCardHTML(activeDay):''}</div>
     ${dayTimelineHTML(activeDay)}
     ${typeof backupCardHTML==='function'?backupCardHTML(activeDay):''}
     <div id="day-card-${activeDay}">
@@ -3502,7 +3524,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk81-2026-12-29';
+const APP_VERSION='hk82-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4033,6 +4055,7 @@ function openToolsSheet(){
   const install=isStandalone()?'<p class="sheet-note">✅ 已經是從主畫面打開的 App 模式。</p>':`<div class="sheet-row one"><button type="button" class="sheet-btn primary" data-act="install">📲 ${deferredInstall?'安裝到主畫面':'加到主畫面（看步驟）'}</button></div>`;
   const wrap=document.createElement('div');wrap.id='toolsSheet';wrap.className='sheet-wrap';
   wrap.innerHTML=`<div class="sheet" role="dialog" aria-label="工具與設定"><div class="sheet-grab"></div><div class="sheet-head"><b>⚙️ 工具與設定</b><button type="button" data-close aria-label="關閉">✕</button></div><div class="sheet-body">
+    <section><h4>📍 走散了</h4><div class="sheet-row one"><button type="button" class="sheet-btn meet-open" data-act="meet">看集合地點／通知家人我走散了</button></div></section>
     <section><h4>📲 加到主畫面</h4>${install}</section>
     <section><h4>🐦 雪雀小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprises">查看／編輯小知識、笑話、提醒</button></div></section>
     <section><h4>📸 旅行回憶</h4><div class="sheet-row one"><button type="button" data-act="memories">打開旅行回憶（可列印／存 PDF）</button></div></section>
@@ -4051,6 +4074,7 @@ function openToolsSheet(){
   wrap.querySelector('[data-close]').onclick=closeToolsSheet;
   const acts={
     install:()=>{if(deferredInstall)doNativeInstall();else{closeToolsSheet();openInstallGuide();}},
+    meet:()=>{closeToolsSheet();openMeetPanel();},
     backup:()=>downloadBackup(),
     restore:()=>{closeToolsSheet();document.getElementById('restoreFile').click();},
     snap:()=>{closeToolsSheet();showSnapshots();},
@@ -6354,7 +6378,19 @@ function editMeet(i){
     onSave:v=>{const prev=meetStore[i];if(!v.place&&!v.time&&!v.note)delete meetStore[i];else meetStore[i]={place:v.place||'',time:v.time||'',note:v.note||''};persistMeet();refreshMeetCard();
       offerUndo('已更新集合點',()=>{if(prev===undefined)delete meetStore[i];else meetStore[i]=prev;persistMeet();refreshMeetCard();});}});
 }
-function refreshMeetCard(){const s=document.getElementById('dayMeetSlot');if(s&&typeof activeDay==='number')s.innerHTML=meetCardHTML(activeDay);}
+/* hk82：「走散了」不再每天出現在行程上，改成 ⚙️ 裡的功能；旅行中自動開今天，其他時候開正在看的那天 */
+let _meetDay=0;
+function refreshMeetCard(){const s=document.getElementById('meetPanelSlot');if(!s)return;const d=days[_meetDay];document.getElementById('meetPanelDay').textContent=`${d.date}（${d.weekday}）`;s.innerHTML=meetCardHTML(_meetDay);}
+function closeMeetPanel(){document.getElementById('meetPanel')?.remove();}
+function openMeetPanel(){
+  closeMeetPanel();
+  const t=tripTodayIndex();_meetDay=t>=0?t:(typeof activeDay==='number'?activeDay:lastNumericDay);
+  const w=document.createElement('div');w.id='meetPanel';w.className='edit-confirm meet-panel';
+  w.innerHTML='<div class="ec-card" role="dialog" aria-modal="true" aria-label="走散了怎麼辦"><div class="mp-head"><b>走散了怎麼辦</b><button type="button" data-close>關閉</button></div><div class="mp-day"><button type="button" data-step="-1">‹ 前一天</button><strong id="meetPanelDay"></strong><button type="button" data-step="1">後一天 ›</button></div><div id="meetPanelSlot"></div><p>按「我走散了」，會把訊息傳到留言板，家人的畫面會跳紅色提醒。</p></div>';
+  document.body.appendChild(w);
+  w.addEventListener('click',e=>{if(e.target===w||e.target.closest('[data-close]'))return closeMeetPanel();const s=e.target.closest('[data-step]');if(s){_meetDay=Math.min(days.length-1,Math.max(0,_meetDay+Number(s.dataset.step)));refreshMeetCard();}});
+  refreshMeetCard();
+}
 function iAmLost(i){
   const m=meetFor(i);
   if(!confirm('要把你現在的位置傳給家人嗎？\n\n會發在「家庭留言板」，也可以再轉傳到 LINE。'))return;
