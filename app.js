@@ -951,7 +951,7 @@ const days = [
   ],moreSpots:[
     hotel(H_OMO,"小樽運河附近，連住兩晚。",SCENE.cheesecake,{tags:["連住2晚"]})
   ]},
-{dayNum:"9",date:"2/12",weekday:"五",region:"小樽・鱗友朝市 → 堺町通",enRegion:"鱗友朝市 → 堺町通",drive:"🚶 小樽市區步行",title:"喜歡的，再逛一次",dayDesc:"鱗友朝市與堺町的小店",wear:"注意結冰路面，手套方便拿東西",weatherIco:"🛍️",spots:[
+{dayNum:"9",date:"2/12",weekday:"五",region:"小樽・南樽市場 → 住吉神社 → 堺町通",enRegion:"南樽市場 → 堺町通",drive:"🚶 小樽市區步行",title:"喜歡的，再逛一次",dayDesc:"南樽市場、住吉神社與堺町的小店",wear:"注意結冰路面，手套方便拿東西",weatherIco:"🛍️",spots:[
     S("鱗友朝市","attraction","小樽在地人也會去的朝市，海鮮早餐。",{hours:"約 4:00–14:00，週日公休（出發前確認）",tags:["早餐"],fullDesc:"朝市一早開門、中午前後就陸續收攤，早點出門。",img:SCENE.market}),
     S("小樽堺町通り商店街","shopping","玻璃工藝、音樂盒、甜點與伴手禮集中的街道。",{hours:"多數店家約 9:00–18:00（出發前確認）",dur:"半天",fullDesc:"街道不長但店家密集，慢慢逛很容易就半天。坡道與人行道可能結冰。",img:SCENE.market})
   ],moreSpots:[
@@ -1034,6 +1034,8 @@ days[2].moreSpots.forEach(sp=>{if(sp&&EAT_INTRO[sp.name])sp.fullDesc=EAT_INTRO[s
 days[2].moreSpots.forEach(sp=>{const f=sp&&EAT_FACTS[sp.name];if(f){Object.assign(sp,f);if(/細節待補/.test(sp.fullDesc||''))sp.fullDesc=sp.desc;}});
 /* hk19：冬季祭典（加在各天景點最後面，原本景點的編號不變，筆記照片不會錯位）。2027 年日期待官方公布。 */
 days[2].spots.push(S("さっぽろ雪まつり（札幌雪祭）大通會場","attraction","大通公園一整排大型雪像，入夜點燈；通常在 2 月上旬舉辦約一週。",{tags:["祭典","夜間點燈"],dur:"約1–2小時",fullDesc:"札幌雪祭通常在 2 月上旬舉辦約一週，大通會場有大型雪像與雪雕，晚上點燈最漂亮；薄野會場是冰雕。2027 年的日期請以官方公布為準：如果 2/6 有舉辦，晚餐後從札幌站搭地下鐵或步行到大通即可；2/9、2/13 晚上也住札幌，可以再去。會場人多、地面結冰，穿防滑鞋。",mapQuery:"大通公園",link:"https://www.snowfes.com/",linkLabel:"雪祭官網",img:SCENE.doucho}));
+/* hk79：2/12 鱗友朝市改成南樽市場。新項目加在最後面，原本的用隱藏保留，照片筆記才不會對錯 */
+days[8].spots.push(S("南樽市場","attraction","小樽在地人買菜的市場，早餐到場內的「まんまる食堂」吃海鮮丼。",{tags:["早餐"],dur:"約1小時",hours:"約 9:00–18:00；週日休（まんまる食堂約 9:00–16:30）",note:"9:00 才開門，不能太早去。有店家賣完就提早收。資料是 2026/12 從網路查到的，出發前可打 0134-23-0722（市場）或 0134-24-8212（まんまる食堂）確認。",fullDesc:"被稱為「小樽市民的廚房」的市場，有鮮魚、乾物和熟食。場內的「市場のめしや まんまる食堂」有海鮮丼、生魚片定食和拉麵；在市場買的海膽或生魚片，也可以帶去請店家做成丼（有資料寫加 500 圓）。離 JR 南小樽站走路約 5–15 分。我們去的 2/12 是週五，有開。",mapQuery:"南樽市場 小樽市新富町12-1",img:SCENE.market}));
 days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
 
 /* =====================================================================
@@ -1342,10 +1344,10 @@ let customSpotsStore = JSON.parse(localStorage.getItem('hokkaido_custom_spots'))
 let hiddenFixedSpotsStore = JSON.parse(localStorage.getItem('hokkaido_hidden_fixed_spots')) || {};
 function persistHiddenFixedSpots(){ safeSetItem('hokkaido_hidden_fixed_spots', hiddenFixedSpotsStore); }
 /* hk59：2/9 不去莫埃來沼了，用原本的「隱藏」功能把它藏起來（資料、照片、筆記都保留；當天「還原」可找回）。雲端同步完成後才做，避免被舊資料蓋掉；每台裝置只做一次 */
-function hideRetiredOnce(flag,keys){try{if(localStorage.getItem(flag))return false;localStorage.setItem(flag,'1');
-  const list=hiddenFixedSpotsStore[5]||(hiddenFixedSpotsStore[5]=[]);let ch=false;keys.forEach(k=>{if(!list.includes(k)){list.push(k);ch=true;}});if(ch)persistHiddenFixedSpots();return ch;}catch(e){return false;}}
+function hideRetiredOnce(flag,keys,day=5){try{if(localStorage.getItem(flag))return false;localStorage.setItem(flag,'1');
+  const list=hiddenFixedSpotsStore[day]||(hiddenFixedSpotsStore[day]=[]);let ch=false;keys.forEach(k=>{if(!list.includes(k)){list.push(k);ch=true;}});if(ch)persistHiddenFixedSpots();return ch;}catch(e){return false;}}
 /* hk61：遊覽船（坐過了）、火山科學館（不去了）也用隱藏的方式拿掉，資料保留 */
-function hideRetiredSpotsOnce(){const a=hideRetiredOnce('hokkaido_mig_hk59_hide',['d5-m0']);const b=hideRetiredOnce('hokkaido_mig_hk61_hide',['d5-m1','d5-m2']);return a||b;}
+function hideRetiredSpotsOnce(){const a=hideRetiredOnce('hokkaido_mig_hk59_hide',['d5-m0']);const b=hideRetiredOnce('hokkaido_mig_hk61_hide',['d5-m1','d5-m2']);const c=hideRetiredOnce('hokkaido_mig_hk79_hide',['d8-m0'],8);const d=migrateRinyuSurprises();return a||b||c||d;}
 function hideFixedSpot(dayIdx,key){ if(!confirm('要從這一天隱藏此項目嗎？'))return; if(!hiddenFixedSpotsStore[dayIdx])hiddenFixedSpotsStore[dayIdx]=[]; if(!hiddenFixedSpotsStore[dayIdx].includes(key))hiddenFixedSpotsStore[dayIdx].push(key); persistHiddenFixedSpots(); renderDayContent(); updateSpotCount();offerUndo('已隱藏行程項目',()=>{hiddenFixedSpotsStore[dayIdx]=(hiddenFixedSpotsStore[dayIdx]||[]).filter(k=>k!==key);persistHiddenFixedSpots();renderDayContent();updateSpotCount();}); }
 function restoreFixedSpots(dayIdx){ delete hiddenFixedSpotsStore[dayIdx]; persistHiddenFixedSpots(); renderDayContent(); updateSpotCount(); }
 function persistCustomSpots(){ safeSetItem('hokkaido_custom_spots', customSpotsStore); }
@@ -3463,7 +3465,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk78-2026-12-29';
+const APP_VERSION='hk79-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4202,6 +4204,9 @@ function initSurprises(){
 }
 function persistSurprises(){safeSetItem('hokkaido_surprises',surprisesData);}
 /* hk59：莫埃來沼的小知識／笑話不再出現在 2/9 */
+/* hk79：提到鱗友朝市的三則改成南樽市場；自己改過文字的不動 */
+const RINYU_SURP={"sd-u17": ["小樽的「鱗友朝市」是當地歷史最悠久的朝市，清晨四點就開始營業。相較於觀光客雲集的大市場，這裡更保有濃濃的在地漁港日常感，許多小樽人會一大早來這裡挑魚貨、順便吃一碗熱騰騰的海鮮丼。", "小樽的「南樽市場」被稱為小樽市民的廚房。這裡早上九點才開門，在市場買的海膽或生魚片，還可以帶去場內的食堂做成海鮮丼。"], "sd-u57": ["提醒一下：去鱗友朝市或場外市場這種早起行程，前一晚請對飯店的床保持適當距離。", "提醒一下：去場外市場這種早起行程，前一晚請對飯店的床保持適當距離。"], "sd-u68": ["鱗友朝市開得很早，但我對海鮮的愛比鬧鐘更早起。", "南樽市場九點才開，但我對海鮮的愛比鬧鐘更早起。"]};
+function migrateRinyuSurprises(){try{let ch=false;surprisesData.forEach(x=>{const m=x&&RINYU_SURP[x.id];if(m&&x.text===m[0]){x.text=m[1];ch=true;}});if(ch)persistSurprises();return ch;}catch(e){return false;}}
 function migrateMoereSurprises(){try{let ch=false;surprisesData.forEach(x=>{if(x&&['sd-u10','sd-u11','sd-u36','sd-u65'].includes(x.id)&&Array.isArray(x.days)&&x.days.length===1&&x.days[0]===5){x.days=[-1];ch=true;}});if(ch)persistSurprises();return ch;}catch(e){return false;}}
 function hash36(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return (h>>>0).toString(36);}
 function accountKey(){
@@ -4854,7 +4859,7 @@ const SURPRISE_TRIP_SEED=[
   {"id": "sd-u14", "type": "tip", "text": "小樽老字號和菓子店「元祖雷除志ん古」，招牌點心聽起來很霸氣，其實名字源自「避雷、消災解厄」的寓意。過去人們會吃這款傳統點心祈求航海平安與生活順遂，咬下去是樸實溫柔的老味道。", "days": [7]},
   {"id": "sd-u15", "type": "tip", "text": "小樽花窗博物館（似鳥美術館）收藏了許多 19 世紀末至 20 世紀初、真正曾在英國教堂裡使用過的彩繪玻璃。因為當年教堂拆毀，這些珍貴作品才飄洋過海來到小樽，在微暗的展廳裡看光線穿透玻璃，氣氛非常靜謐神聖。", "days": [7]},
   {"id": "sd-u16", "type": "tip", "text": "小樽超人氣甜點店「LeTAO」的名字其實藏了浪漫巧思，它取自法文「親愛的小樽之塔（La Tour Amitié Otaru）」的字首縮寫，同時也巧妙地把小樽的羅馬拼音「OTARU」藏在裡面，去運河店吃起司蛋糕時可以順便看一下招牌。", "days": [7]},
-  {"id": "sd-u17", "type": "tip", "text": "小樽的「鱗友朝市」是當地歷史最悠久的朝市，清晨四點就開始營業。相較於觀光客雲集的大市場，這裡更保有濃濃的在地漁港日常感，許多小樽人會一大早來這裡挑魚貨、順便吃一碗熱騰騰的海鮮丼。", "days": [7, 8]},
+  {"id": "sd-u17", "type": "tip", "text": "小樽的「南樽市場」被稱為小樽市民的廚房。這裡早上九點才開門，在市場買的海膽或生魚片，還可以帶去場內的食堂做成海鮮丼。", "days": [7, 8]},
   {"id": "sd-u18", "type": "tip", "text": "小樽堺町通兩旁充滿異國風情的石造建築，很多都是明治到大正時期留下的銀行與倉庫。當時小樽是北海道的金融與貿易中心，甚至被稱為「北方華爾街」，如今這些老建築華麗轉身，成了玻璃工藝店與甜點鋪。", "days": [7, 8]},
   {"id": "sd-u19", "type": "tip", "text": "你們在小樽入住的「OMO5 小樽 by 星野集團」，其中一棟建築本身就是小樽市指定的歷史建築——它是 1933 年建成的「舊小樽商工會議所」改建而成，保留了復古的石造外觀與優雅的圓弧窗框，住進去就像睡在古蹟裡。", "days": [7, 8]},
   {"id": "sd-u20", "type": "tip", "text": "2/13 安排的圓山公園、北海道神宮與中島公園，全都是札幌市區最有名的野生雪雀（シマエナガ）出沒熱點！想遇見本尊的秘訣是早上入園、放慢腳步抬頭聽樹梢傳來細碎高音的「ジュリリ、チーチー」叫聲，看到一團白色小毛球在枝頭跳動就是牠了。", "days": [8, 9]},
@@ -4894,7 +4899,7 @@ const SURPRISE_TRIP_SEED=[
   {"id": "sd-u54", "type": "care", "text": "提醒一下：冬天日落很快，想拍雪景藍調的話，下午四點半左右就可以開始找好角度了。"},
   {"id": "sd-u55", "type": "care", "text": "提醒一下：北海道的室內暖氣很熱情，護唇膏跟護手霜請放在隨手拿得到的地方。"},
   {"id": "sd-u56", "type": "care", "text": "提醒一下：泡完溫泉不要馬上衝去吹冷風，不然剛剛累積的暖氣會瞬間被風搶走。", "days": [0, 1, 3, 4]},
-  {"id": "sd-u57", "type": "care", "text": "提醒一下：去鱗友朝市或場外市場這種早起行程，前一晚請對飯店的床保持適當距離。", "days": [5, 6, 7, 8]},
+  {"id": "sd-u57", "type": "care", "text": "提醒一下：去場外市場這種早起行程，前一晚請對飯店的床保持適當距離。", "days": [5, 6, 7, 8]},
   {"id": "sd-u58", "type": "care", "text": "提醒一下：排隊吃湯咖哩或拉麵時，記得偶爾動動腳趾，確認它們還跟你有保持聯繫。", "days": [2, 5, 9]},
   {"id": "sd-u59", "type": "care", "text": "提醒一下：逛小樽運河和藻岩山夜景時風特別大，帽子和暖暖包請務必全員到齊。", "days": [7, 8, 9]},
   {"id": "sd-u60", "type": "care", "text": "提醒一下：搭 CI131 回程前記得再檢查一次隨身包包，免得把北海道的零錢或滿滿的回憶忘在候機室。", "days": [10]},
@@ -4905,7 +4910,7 @@ const SURPRISE_TRIP_SEED=[
   {"id": "sd-u65", "type": "joke", "text": "莫埃來沼公園大到像沒有邊界，還好我的散步速度也沒有上限。", "days": [-1]},
   {"id": "sd-u66", "type": "joke", "text": "住在「錢函」的那一晚，我夢到自己的錢包也變成了裝滿銀錢的木箱。", "days": [6]},
   {"id": "sd-u67", "type": "joke", "text": "在小樽花窗博物館看彩繪玻璃，覺得光很有氣質，但我下一秒就想到 LeTAO。", "days": [7]},
-  {"id": "sd-u68", "type": "joke", "text": "鱗友朝市開得很早，但我對海鮮的愛比鬧鐘更早起。", "days": [8]},
+  {"id": "sd-u68", "type": "joke", "text": "南樽市場九點才開，但我對海鮮的愛比鬧鐘更早起。", "days": [8]},
   {"id": "sd-u69", "type": "joke", "text": "圓山公園的樹上可能有我的親戚，看到圓圓白白的請先禮貌打招呼。", "days": [9]},
   {"id": "sd-u70", "type": "joke", "text": "在北海道神宮許願的時候，我決定把「吃不胖」排在第一順位。", "days": [9]},
   {"id": "sd-u71", "type": "joke", "text": "藻岩山山頂的風很大，但為了夜景，我願意暫時放棄瀏海。", "days": [9]},
@@ -5308,6 +5313,7 @@ const DRIVER_INFO=[
   ['三上商店',{ja:'マルサン三上商店（札幌場外市場）'}],
   ['花窗玻璃',{ja:'小樽芸術村 ステンドグラス美術館'}],
   ['鱗友朝市',{ja:'鱗友朝市（小樽）'}],
+  ['南樽市場',{ja:'南樽市場（小樽市新富町12-1）'}],
   ['堺町',{ja:'小樽 堺町通り'}],
   ['圓山公園',{ja:'円山公園'}],
   ['北海道神宮',{ja:'北海道神宮'}],
@@ -5755,13 +5761,15 @@ const DAY_TIMELINE=[
 16:00 入住 OMO5小樽
 17:30 小樽雪あかりの路｜運河、手宮線點燈
 19:30 晚餐`,
-`07:30 鱗友朝市｜海鮮早餐
-09:00 計程車往元祖雷除志ん古｜南小樽站旁；買麻糬、和菓子，賣完為止
-09:30 往小樽住吉神社｜搭計程車最省力；坡道和石階結冰會滑
-09:45 小樽住吉神社｜紅色鳥居參道、看海；社務所約 9:00 開，可以求御朱印
-10:35 往堺町通｜走路或計程車，下坡路滑慢慢走
-11:00 小樽堺町通り商店街｜玻璃、音樂盒、甜點
-13:00 午餐
+`08:30 計程車往元祖雷除志ん古｜先去買，賣完就收；還沒吃早餐，麻糬可以先墊肚子
+08:45 元祖雷除志ん古｜麻糬、和菓子
+09:05 往南樽市場｜都在南小樽這一帶，路滑就搭計程車
+09:15 南樽市場｜9:00 開；到まんまる食堂吃海鮮早餐，再逛市場
+10:20 往小樽住吉神社｜搭計程車最省力；坡道和石階結冰會滑
+10:35 小樽住吉神社｜紅色鳥居參道、看海；可以求御朱印
+11:25 往堺町通｜走路或計程車，下坡路滑慢慢走
+11:45 小樽堺町通り商店街｜玻璃、音樂盒、甜點
+13:30 午餐
 14:30 回飯店休息
 17:30 雪あかりの路再逛一次（可選）
 19:00 晚餐`,
@@ -6234,7 +6242,7 @@ const MEET_SUGGEST={
   5:'湖の栖 飯店大廳（上午）／札幌站 西口 JR 綜合服務中心前（下午）',
   6:'札幌場外市場 正門大招牌下',
   7:'小樽運河 淺草橋（運河觀光案內所前）',
-  8:'鱗友朝市 入口',
+  8:'南樽市場 入口',
   9:'北海道神宮 本殿前的手水舍',
   10:'白色戀人公園 鐘塔正門'
 };
@@ -6306,7 +6314,7 @@ const BACK_PRESET={
   5:{place:'湖の栖 早餐',target:'08:00',travel:0,wait:0,checkout:0,bf:0,tip:'這天在飯店待到退房時間，不用早起；退房後逛溫泉街，13:01 在サイロ展望台搭巴士'},
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'地下鐵＋走路約 25 分；計程車約 15 分'},
   7:{place:'錢函站（搭 JR 往小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
-  8:{place:'鱗友朝市（早餐在朝市吃）',target:'07:30',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分'},
+  8:{place:'元祖雷除志ん古（早餐在南樽市場吃）',target:'08:45',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分；南樽市場 9:00 才開'},
   9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'OMO5 走到小樽站約 15 分，下雪路滑'},
   10:{place:'札幌站（地下鐵往宮の沢）',target:'09:20',travel:10,wait:5,checkout:15,tip:'白色戀人公園 10:00 開門，地下鐵約 25–30 分；記得 12:00 左右要搭 JR 去機場'}
 };
