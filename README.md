@@ -2,6 +2,14 @@
 
 由「京丹雅行 v67」改版而來，功能完全沿用（家人同步、離線 PWA、開場動畫、每日交通補充、MaMa、小驚喜、收藏與預約），內容與風格換成北海道。
 
+## hk75（2/8 纜車停駛備案、志ん古改日、白色戀人時間）
+
+- 2/8 時間表分成「A 纜車有開」「B 纜車停駛・昭和新山」，可以按「就決定」全家同步；以前改過的 2/8 時間表會接到 A。新增景點「昭和新山・熊牧場」。
+- 雷除志ん古補上地址與營業時間；週日、國定假日休，2/11 是國定假日，時間表改排 2/12 早上（卡片兩天都看得到）。2/11 改成直接到小樽站、先去 OMO5 寄行李。
+- 小樽雪あかりの路 2027 日期：2/6–2/13；雪祭與雪燈之路拿掉「日期待公布」標籤，待辦文字一起更新。
+- 2/14 白色戀人公園停留從 50 分延長到 1 小時 10 分，JR 改約 12:00；大雪照原本時間或放棄。
+- 店家與景點資料來自 2026/12 網路搜尋，出發前請再確認。
+
 ## hk74（後台手動搬的照片自動接上）
 
 - 舊雲端讀不到、手機也沒存的照片，會檢查新雲端 trip-media/moved/<原本路徑> 有沒有；從 Supabase 後台手動搬過去的照片會自動換成新網址。
@@ -476,7 +484,7 @@
 
 ## 單機預覽模式
 
-`app.js` 開頭的 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 目前留空，網站會：
+目前已連接 Supabase。如果把 `config.js` 的 `SUPABASE_URL`、`SUPABASE_ANON_KEY` 都留空，網站會：
 
 - 不需登入，直接進入
 - 筆記、照片、勾選都只存在這台裝置（照片暫存為 Base64）
@@ -489,9 +497,9 @@
 1. 到 supabase.com 建立新專案。
 2. **SQL Editor → New query**，貼上 `SUPABASE_SETUP.sql` 全部內容並按 **Run**（建立 `hokkaido_sync` 資料表與 `trip-media` 圖片空間）。
 3. **Authentication → Users → Add user**，為每位家人建立 Email／Password，勾選 **Auto Confirm User**。
-4. **Project Settings → API**，複製 Project URL 與 `anon public` key，填進 `app.js` 第 180 行附近的兩個常數。
+4. **Project Settings → API**，複製 Project URL 與 `anon public` key，填進 `config.js` 的 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（網址只填到 `.supabase.co`）。
 5. 重新部署後，網站會出現登入畫面。
 
 ## 部署
 
-上傳到 GitHub Pages（需 HTTPS）。檔案：`index.html`、`app.js`、`style.css`、`splash.css`、`splash.js`、`sw.js`、`manifest.webmanifest`、`SUPABASE_SETUP.sql`、`images/`。
+上傳到 GitHub Pages（需 HTTPS）。檔案：`index.html`、`config.js`、`storage.js`、`app.js`、`style.css`、`leaflet.js`、`leaflet.css`、`splash.css`、`splash.js`、`sw.js`、`manifest.webmanifest`、`SUPABASE_SETUP.sql`、`images/`、`fonts/`、`snowbird/`。

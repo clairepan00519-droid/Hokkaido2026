@@ -893,9 +893,10 @@ const days = [
   ],moreSpots:[
     hotel(H_TOYA,"湖畔旅館，連住兩晚。",SCENE.fireworks,{tags:["連住2晚"]})
   ]},
-{dayNum:"5",date:"2/8",weekday:"一",region:"有珠山纜車・燈光隧道",enRegion:"有珠山纜車・燈光隧道",drive:"🚡 洞爺湖溫泉周邊",title:"往山上，往光裡",dayDesc:"有珠山纜車與湖畔光廊",wear:"山頂強風，防風外套必備",weatherIco:"🚡",spots:[
+{dayNum:"5",date:"2/8",weekday:"一",region:"有珠山纜車・燈光隧道",enRegion:"有珠山纜車・燈光隧道",drive:"🚡 纜車可能停駛：時間表有 A／B 兩個方案",title:"往山上，往光裡",dayDesc:"有珠山纜車與湖畔光廊",wear:"山頂強風，防風外套必備",weatherIco:"🚡",spots:[
     S("有珠山纜車","activity","搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。",{hours:"冬季約 9:00–16:00，強風停駛（出發前確認）",dur:"約1.5–2小時",fullDesc:"山頂有展望台可同時看到洞爺湖與昭和新山。天氣晴朗時視野最好；強風時纜車可能停駛，出發前先查營運。",img:SCENE.gondola}),
-    S("洞爺湖溫泉 燈光隧道","attraction","Lake Toya Onsen Illumination Tunnel，冬季夜間的燈光隧道。",{tags:["夜間"],fullDesc:"溫泉街上的冬季點燈，晚餐後散步過去即可。點燈期間與時間請出發前確認。",img:SCENE.fireworks})
+    S("洞爺湖溫泉 燈光隧道","attraction","Lake Toya Onsen Illumination Tunnel，冬季夜間的燈光隧道。",{tags:["夜間"],fullDesc:"溫泉街上的冬季點燈，晚餐後散步過去即可。點燈期間與時間請出發前確認。",img:SCENE.fireworks}),
+    S("昭和新山・熊牧場","attraction","纜車停駛時的備案：在山腳看 1943 年才隆起的昭和新山，旁邊就是熊牧場。",{tags:["纜車停駛備案"],dur:"約1–1.5小時",hours:"熊牧場冬季約 8:30–16:30（出發前確認）",note:"熊牧場大人約 ¥1,000、6 歲以上小孩約 ¥500，資料寫年中無休；時間和票價是 2026/12 從旅遊網站查到的，去之前先打 0142-75-2290 確認有沒有開。回程的計程車先跟司機約好時間。",fullDesc:"昭和新山是私有地，不能爬，在山腳的停車場就看得很清楚。有珠山纜車的山麓站也在這裡；纜車停駛時，附近的伴手禮店可能也沒開。主要在戶外，風雪大就不要去。",mapQuery:"昭和新山熊牧場",img:SCENE.gondola})
   ],moreSpots:[
     hotel(H_TOYA,"第二晚，續住。",SCENE.gondola)
   ]},
@@ -915,8 +916,8 @@ const days = [
   ],moreSpots:[
     hotel(H_SHUN,"錢函海邊的獨棟別墅。",SCENE.crab)
   ]},
-{dayNum:"8",date:"2/11",weekday:"四",region:"小樽・南小樽 → 運河",enRegion:"錢函 → 南小樽・小樽運河",drive:"🚆 錢函站搭 JR 往小樽",title:"光有顏色，冬天有甜",dayDesc:"小樽花窗、運河與甜點",wear:"坡道結冰，防滑鞋＋冰爪",weatherIco:"🏮",spots:[
-    S("元祖雷除志ん古","food","南小樽的和菓子老店。",{tags:["和菓子"],fullDesc:"細節待補。",img:SCENE.cheesecake}),
+{dayNum:"8",date:"2/11",weekday:"四",region:"錢函 → 小樽運河",enRegion:"錢函 → 小樽運河",drive:"🚆 錢函站搭 JR 往小樽",title:"光有顏色，冬天有甜",dayDesc:"小樽花窗、運河與甜點",wear:"坡道結冰，防滑鞋＋冰爪",weatherIco:"🏮",spots:[
+    S("元祖雷除志ん古","food","南小樽的麻糬、和菓子老店，一早開門、賣完就收。",{alsoDays:[8],tags:["和菓子","賣完為止"],dur:"約20分",hours:"約 5:30 起，賣完為止（有資料寫 7:30 起）；週日、國定假日休",note:"⚠️ 2/11 是日本國定假日，很可能休息，所以時間表排在 2/12（五）早上。地址 小樽市若松 1-5-13，離 JR 南小樽站約 200 公尺。資料是 2026/12 從旅遊網站查到的，出發前請再確認。",fullDesc:"小樽在地的老字號麻糬店，賣各式麻糬、和菓子，外帶為主。早點去選擇比較多。新光 2 丁目另有水果大福專門店（約 10:00–17:00，週四、五休），我們 2/11、2/12 剛好都遇到公休。",mapQuery:"雷除志ん古 小樽市若松1-5-13",img:SCENE.cheesecake}),
     S("花窗玻璃美術館（舊高橋倉庫）","attraction","小樽藝術村 ステンドグラス美術館，在運河旁的舊倉庫裡展示英國教堂花窗。",{dur:"約1小時",hours:"打烊約 17:00（出發前確認）",fullDesc:"美術館位在色內大通、運河旁的舊高橋倉庫，室內光線透過花窗非常漂亮。小樽藝術村有多館套票，想多看幾館的話買套票較划算。",mapQuery:"小樽芸術村 ステンドグラス美術館",img:SCENE.cheesecake}),
     S("LeTAO 運河店","food","小樽代表性的起司蛋糕品牌。",{tags:["甜點"],fullDesc:"招牌是雙層起司蛋糕，可以內用也能買伴手禮。",img:SCENE.cheesecake})
   ],moreSpots:[
@@ -937,7 +938,7 @@ const days = [
     hotel(H_NIKKO,"最後一晚，回到札幌站。",SCENE.shrine)
   ]},
 {dayNum:"11",date:"2/14",weekday:"日",region:"白色戀人公園 → 返程",enRegion:"白色戀人公園 → 新千歲 → 桃園",drive:"✈️ CI131 15:05 起飛，預留大雪緩衝",title:"最後一口，留給甜",dayDesc:"白色戀人與返家的航程",wear:"機艙備薄外套，羽絨可收納",weatherIco:"💌",spots:[
-    S("白い恋人パーク（白色戀人公園）","attraction","石屋製菓的觀光工廠與歐風庭園。",{hours:"約 10:00–17:00（出發前確認）",dur:"約1.5小時",fullDesc:"可以參觀白色戀人的生產線與巧克力工廠，冬天庭園有點燈裝飾。上午去，之後直接前往機場。",img:SCENE.koibito}),
+    S("白い恋人パーク（白色戀人公園）","attraction","石屋製菓的觀光工廠與歐風庭園。",{hours:"約 10:00–17:00（出發前確認）",dur:"約1小時10分",fullDesc:"可以參觀白色戀人的生產線與巧克力工廠，冬天庭園有點燈裝飾。上午去，之後直接前往機場。",img:SCENE.koibito}),
     S("15:05 CTS → 18:15 TPE","transport","中華航空 CI131，新千歲飛桃園。",{dur:"約4小時10分",fullDesc:"國際線建議 2 小時前抵達機場。大雪可能影響機場交通，回程日不要排太緊。",img:SCENE.airport})
   ],moreSpots:[]}
 ];
@@ -984,8 +985,8 @@ const EAT_FACTS={
 };
 days[2].moreSpots.forEach(sp=>{const f=sp&&EAT_FACTS[sp.name];if(f){Object.assign(sp,f);if(/細節待補/.test(sp.fullDesc||''))sp.fullDesc=sp.desc;}});
 /* hk19：冬季祭典（加在各天景點最後面，原本景點的編號不變，筆記照片不會錯位）。2027 年日期待官方公布。 */
-days[2].spots.push(S("さっぽろ雪まつり（札幌雪祭）大通會場","attraction","大通公園一整排大型雪像，入夜點燈；通常在 2 月上旬舉辦約一週。",{tags:["祭典","夜間點燈","日期待公布"],dur:"約1–2小時",fullDesc:"札幌雪祭通常在 2 月上旬舉辦約一週，大通會場有大型雪像與雪雕，晚上點燈最漂亮；薄野會場是冰雕。2027 年的日期請以官方公布為準：如果 2/6 有舉辦，晚餐後從札幌站搭地下鐵或步行到大通即可；2/9、2/13 晚上也住札幌，可以再去。會場人多、地面結冰，穿防滑鞋。",mapQuery:"大通公園",link:"https://www.snowfes.com/",linkLabel:"雪祭官網",img:SCENE.doucho}));
-days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，通常在 2 月上中旬舉辦。",{tags:["祭典","夜間點燈","日期待公布"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。通常在 2 月上旬到中旬舉辦，2027 年日期請以官方公布為準；如果有舉辦，2/11、2/12 晚餐後從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
+days[2].spots.push(S("さっぽろ雪まつり（札幌雪祭）大通會場","attraction","大通公園一整排大型雪像，入夜點燈；通常在 2 月上旬舉辦約一週。",{tags:["祭典","夜間點燈"],dur:"約1–2小時",fullDesc:"札幌雪祭通常在 2 月上旬舉辦約一週，大通會場有大型雪像與雪雕，晚上點燈最漂亮；薄野會場是冰雕。2027 年的日期請以官方公布為準：如果 2/6 有舉辦，晚餐後從札幌站搭地下鐵或步行到大通即可；2/9、2/13 晚上也住札幌，可以再去。會場人多、地面結冰，穿防滑鞋。",mapQuery:"大通公園",link:"https://www.snowfes.com/",linkLabel:"雪祭官網",img:SCENE.doucho}));
+days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
 
 /* =====================================================================
    hk49：景點／住宿資料查核（2026/12 依官方公告與觀光協會、各大旅遊資訊整理）
@@ -1000,14 +1001,14 @@ const SPOT_FACTS={
   'JRタワーホテル 日航札幌':{fullDesc:'就在 JR 札幌站正上方，下雨下雪都不用出門就能進出車站、地下街與百貨。22 樓有天然溫泉 SPA「プラウブラン」（鈉－氯化物泉），可以邊泡邊看札幌市景。',note:'SPA 限 18 歲以上、要另外付費（住客有優惠價）；營業時間與價格以飯店公告為準。2027/5/10 SPA 全日休館（不影響我們）。'},
   '洞爺湖溫泉花火 20:30～':{desc:'冬季在湖上施放的煙火，20:30 起約 8 分鐘。',hours:'20:30 起約 8 分鐘，天候不佳取消',note:'2027 年多個活動網站寫 2/3–2/12（官方正式公告以洞爺湖溫泉觀光協會為準）；我們 2/7、2/8 都在洞爺湖。免費。',fullDesc:'從洞爺湖汽船本社前的棧橋附近施放，溫泉街湖畔都看得到。只有約 8 分鐘，建議 20:15 前到湖邊，或先問旅館房間看不看得到。湖邊夜間非常冷，看完就回旅館泡湯。'},
   '洞爺湖 ザ・レイクスイート 湖の栖':{fullDesc:'洞爺湖溫泉街的湖畔旅館，每間客房都有溫泉露天浴池與露台。大浴場「湖上の湯」在 8 樓，設計成往湖面突出的無邊際浴池；另有三溫暖與室內游泳池。',hours:'退房 11:00',note:'8 樓大浴場不能包場（客房都有自己的露天溫泉）。從 JR 洞爺站搭計程車約 20 分。'},
-  '有珠山纜車':{desc:'搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。⚠️ 2027 冬季可能停駛整備。',hours:'冬季 9:00–16:00（下山末班）；2027/1/12–3/7 可能整備停駛',note:'⚠️ 有旅遊業者公告：纜車 2027/1/12–3/7 整備停駛，會涵蓋我們的 2/8（官網尚未查到正式公告）。請先打電話確認：0142-75-2401。往返約 大人 ¥2,000、小學生 ¥1,000（以官網為準）。強風也會停駛。',fullDesc:'單程約 6 分鐘，山頂展望台可同時看到洞爺湖與 1943 年才隆起的昭和新山。天氣晴朗時視野最好。冬季每年都有一段整備停駛期，2027 年可能是 1/12–3/7；如果停駛，這天改成溫泉街散步、泡湯休息，晚上照樣看燈光隧道和煙火。',link:'https://usuzan.hokkaido.jp/',linkLabel:'有珠山纜車官網'},
+  '有珠山纜車':{desc:'搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。⚠️ 2027 冬季可能停駛整備。',hours:'冬季 9:00–16:00（下山末班）；2027/1/12–3/7 可能整備停駛',note:'⚠️ 有旅遊業者公告：纜車 2027/1/12–3/7 整備停駛，會涵蓋我們的 2/8（官網尚未查到正式公告）。請先打電話確認：0142-75-2401。往返約 大人 ¥2,000、小學生 ¥1,000（以官網為準）。強風也會停駛。',fullDesc:'單程約 6 分鐘，山頂展望台可同時看到洞爺湖與 1943 年才隆起的昭和新山。天氣晴朗時視野最好。冬季每年都有一段整備停駛期，2027 年可能是 1/12–3/7；如果停駛，時間表切到「B 纜車停駛」：上午看昭和新山和熊牧場，下午泡湯休息，晚上照樣看燈光隧道和煙火。',link:'https://usuzan.hokkaido.jp/',linkLabel:'有珠山纜車官網'},
   '洞爺湖溫泉 燈光隧道':{desc:'洞爺湖溫泉「にぎわい廣場」的冬季燈飾：40 萬顆燈泡、長 70 公尺的燈光隧道與直徑 9 公尺的圓頂。',hours:'2026/11/1–2027/4/27，17:00–22:00（3/1 起 18:00 開始）',note:'免費。',fullDesc:'就在溫泉街上，晚餐後散步過去即可，可以和 20:30 的冬季煙火排在一起。'},
   'モエレ沼公園（莫埃來沼公園）':{hours:'冬季（11/4–4/28）玻璃金字塔 9:00–17:00；週一休（遇假日改隔天）',note:'公園免費。冬天園內只有玻璃金字塔和棒球場兩處廁所可用。2025–26 冬季在玻璃金字塔 1 樓有出借雪橇、雪靴、越野滑雪板（10:00–16:00，視積雪而定），2027 年的出借日程以官網為準。我們去的 2/9 是週二，有開。',fullDesc:'雕塑家野口勇（Isamu Noguchi）設計的公園，整座公園被當成一件雕塑作品。冬天是一大片雪原，可以玩雪、滑雪橇；玻璃金字塔「HIDAMARI」室內可以取暖休息。公園在札幌東北郊，回程班次較少，留意時間。',link:'https://moerenumapark.jp/',linkLabel:'莫埃來沼公園官網'},
   '札幌場外市場':{hours:'約 6:00–17:00（飲食店約 7:00 起，各店不同，部分店 15:00 收）',note:'地下鐵東西線「二十四軒」站步行約 7 分。11 點以後商品變少，早點去。',fullDesc:'在札幌中央批發市場旁，約 60 家海鮮、蔬果與食堂。一早來吃海鮮丼最划算，螃蟹可以請店家現場處理。'},
   'マルサン三上商店':{note:'附設食堂「まるさん亭」早上 7:00 起營業（打烊時間各來源不同，以店家公告為準）。入口在建物進去左手邊。'},
   '錢函 山鄉春 Villa -SHUN':{desc:'小樽春香町山邊的獨棟別墅，吹拔大窗看雪景。',fullDesc:'「山鄉」共有 5 棟獨棟 Villa，「春 -SHUN-」的特色是挑高整面落地窗，把外面的森林雪景帶進室內。約 145 平方公尺，最多可住 6 人。在春香山腳，步行 5 分鐘內就到滑雪場。',note:'位置在小樽市春香町，從 JR 錢函站開車約 6 分（不是在海邊）。接駁時間要先跟 Villa 約好。'},
   '花窗玻璃美術館（舊高橋倉庫）':{hours:'冬季（11–4 月）10:00–16:00（閉館前 30 分停止入館）；週三休（遇假日改隔天）',note:'小樽藝術村 3 館共通券：一般 ¥2,000、學生 ¥1,500、高中生 ¥1,000。單館票價各來源不一，以官網為準。我們去的 2/11 是週四，有開。',link:'https://www.otaru-art-base.com/',linkLabel:'小樽藝術村官網'},
-  '小樽雪あかりの路（雪燈之路）':{note:'2027 年（第 29 屆）日期截至 2026/12 尚未公布。2026 年是 2/7–2/14、17:00–21:00 點燈，往年都在 2 月上旬的一週左右。免費。'},
+  '小樽雪あかりの路（雪燈之路）':{hours:'2027/2/6–2/13，約 17:00–21:00',note:'免費。日期已公布；點燈時間各來源說法不一（2026 年是 17:00–21:00），出發前看官網。今年主會場多了おたるポートスクエア，共 4 處。'},
   'OMO5小樽（星野リゾート）':{fullDesc:'由小樽市指定歷史建造物「舊小樽商工會議所」改裝的飯店，窗戶挑高、空間開闊。晚上有點煤油燈的「灯る小樽ナイトラウンジ」。走到小樽運河約 3 分鐘，JR 小樽站步行約 9 分。',note:'入住 15:00、退房 11:00（依訂房內容為準）。'},
   '鱗友朝市':{hours:'4:00–14:00；週日休',note:'位置在小樽市色內 3-10-15，靠近小樽站這一側（不是南小樽站旁的「南樽市場」）。年初 1/1–1/10 休市。',fullDesc:'小樽在地人也會去的朝市，有海鮮丼食堂與鮮魚店。中午前後就陸續收攤，早點出門。我們去的 2/12 是週五。'},
   '北海道神宮':{hours:'2 月 7:00–16:00（3 月到 17:00）',fullDesc:'札幌最重要的神社，參道兩旁的樹林積雪很美。境內有六花亭經營的「神宮茶屋」，名物是現烤的「判官さま」（判官餅）。我們去的 2/13 是週六，人會比較多。',note:'神宮茶屋營業時間未查到官方資料，可能比神宮早收，想吃判官餅早點去。'},
@@ -1041,16 +1042,16 @@ const transportPlans = [
     {from:'札幌站',to:'場外市場',mode:'🚇 地下鐵東西線',time:'約 15 分＋步行 7 分',note:'二十四軒站；也可搭計程車'},
     {from:'JR 札幌站',to:'JR 錢函站',mode:'🚆 JR 函館本線',time:'約 25–30 分',note:'往小樽方向'},
     {from:'錢函站',to:'山鄉春 Villa -SHUN',mode:'🚐 住宿接駁',time:'待確認',note:'先跟住宿約好時間'}]},
-  {summary:'住宿接駁到錢函站，JR 往南小樽／小樽。', alert:'小樽坡道與人行道容易結冰，帶行李走路要小心。', routes:[
+  {summary:'住宿接駁到錢函站，JR 往小樽，先到 OMO5 寄行李。', alert:'小樽坡道與人行道容易結冰，帶行李走路要小心。', routes:[
     {from:'山鄉春 Villa -SHUN',to:'錢函站',mode:'🚐 住宿接駁',time:'待確認',note:''},
-    {from:'JR 錢函站',to:'JR 南小樽站',mode:'🚆 JR 函館本線',time:'約 15–20 分',note:'雷除志ん古在南小樽一帶；去飯店可坐到小樽站'}]},
+    {from:'JR 錢函站',to:'JR 小樽站',mode:'🚆 JR 函館本線',time:'約 20–25 分',note:'到 OMO5 走路約 9 分；雷除志ん古改到 2/12 早上去'}]},
   null,
   {summary:'小樽回札幌，圓山一帶走地下鐵東西線；藻岩山搭市電轉接駁。', alert:'藻岩山夜景很冷，強風時纜車可能停駛。', routes:[
     {from:'小樽',to:'札幌',mode:'🚆 JR 函館本線',time:'約 35–50 分',note:'快速 Airport 也會停靠小樽'},
     {from:'札幌／大通',to:'圓山公園',mode:'🚇 地下鐵東西線',time:'約 5–10 分',note:'圓山公園站'}]},
-  {summary:'上午白色戀人公園（10:00 開門），11:45 JR 去新千歲機場搭 CI131。', alert:'15:05 起飛，建議 13:00 前抵達機場；大雪日提早出發，白色戀人公園可以放棄。', routes:[
+  {summary:'上午白色戀人公園（10:00 開門），12:00 左右 JR 去新千歲機場搭 CI131。', alert:'15:05 起飛，建議 13:00 前抵達機場；大雪日提早出發，白色戀人公園可以放棄。', routes:[
     {from:'札幌站',to:'宮の沢站（白色戀人公園）',mode:'🚇 地下鐵 南北線→大通轉東西線',time:'約 25–30 分',note:'09:20 出發，10:00 開門'},
-    {from:'JR 札幌站',to:'新千歲機場',mode:'🚆 JR 快速 Airport',time:'11:45 → 約 12:25',note:'約 40 分；大雪時 JR 可能延誤，提早一班'},
+    {from:'JR 札幌站',to:'新千歲機場',mode:'🚆 JR 快速 Airport',time:'約 12:00 → 約 12:40',note:'約 40 分；大雪時 JR 可能延誤，提早一班'},
     {from:'新千歲 CTS',to:'桃園 TPE',mode:'✈️ 中華航空 CI131',time:'15:05 → 18:15',note:'國際線航廈'}]}
 ];
 const transportGeneralTips = ['準備 Kitaca 或 Suica 等 IC 卡','冬季 JR 與巴士可能因大雪停駛，重要移動日預留緩衝'];
@@ -3414,7 +3415,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk74-2026-12-29';
+const APP_VERSION='hk75-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5244,6 +5245,8 @@ const DRIVER_INFO=[
   ['北海道神宮',{ja:'北海道神宮'}],
   ['中島公園',{ja:'中島公園'}],
   ['藻岩山',{ja:'もいわ山ロープウェイ 山麓駅',drop:'もいわ山ロープウェイの山麓駅でお願いします。',dropZh:'到藻岩山纜車山麓站。'}],
+  ['昭和新山',{ja:'昭和新山熊牧場',drop:'熊牧場の入口までお願いします。',dropZh:'到熊牧場入口。'}],
+  ['志ん古',{ja:'雷除志ん古（小樽市若松1-5-13）'}],
   ['有珠山',{ja:'有珠山ロープウェイ 山麓駅'}],
   ['白色戀人',{ja:'白い恋人パーク'}],
   ['洞爺湖溫泉',{ja:'洞爺湖温泉'}],
@@ -5499,8 +5502,8 @@ const TODO_SEED=[
   {id:'todo-shun',text:'山鄉春 Villa：約好 2/10 錢函站接駁、2/11 送到錢函站的時間',due:'2027-01-21'},
   {id:'todo-hokuto',text:'如果 2/7 改搭 JR 特急北斗：先劃位',due:'2027-01-28'},
   {id:'todo-dinner',text:'晚餐訂位：吃·北海道裡標「預約」的店',due:'2027-01-21'},
-  {id:'todo-festival',text:'查 2027 小樽雪あかりの路的日期（札幌雪祭已確定 2/4–2/11）',due:'2027-01-15'},
-  {id:'todo-usuzan',text:'打電話確認 2/8 有珠山纜車有沒有開（0142-75-2401）：有消息說 2027/1/12–3/7 整備停駛',due:'2027-01-10'},
+  {id:'todo-festival',text:'看官網確認小樽雪あかりの路的點燈時間（日期已公布：2/6–2/13，我們 2/11、2/12 看得到）',due:'2027-01-28'},
+  {id:'todo-usuzan',text:'打電話確認 2/8 有珠山纜車有沒有開（0142-75-2401）：有消息說 2027/1/12–3/7 整備停駛。沒開就到 2/8 時間表選「B 纜車停駛」',due:'2027-01-10'},
   {id:'todo-ice-premium',text:'問水之謌怎麼買冰濤祭「旅泊者限定券」（Premium Time Ticket）：2/4 晚 20:15–21:15＋2/5 上午 10:00–12:00，每人 ¥1,500 含入場（只在平日）',due:'2027-01-21'},
   {id:'todo-ice',text:'確認洞爺湖溫泉冬季花火 2027 日期（活動網站寫 2/3–2/12，觀光協會 0142-75-2446）；冰濤祭已確定 16:30–20:00 點燈',due:'2027-01-21'},
   {id:'todo-ic',text:'準備 Kitaca／Suica（手機或實體卡），先儲值',due:'2027-01-28'},
@@ -5551,6 +5554,8 @@ function persistTodos(){safeSetItem('hokkaido_todos',todoData);}
 /* hk45：已經存過待辦的裝置補上新項目（只補一次，刪掉的不會再出現） */
 (function(){try{if(localStorage.getItem('hokkaido_todo_mig_hk45'))return;localStorage.setItem('hokkaido_todo_mig_hk45','1');
   if(!todoData.some(x=>x&&x.id==='todo-toya-back')){todoData.push({id:'todo-toya-back',text:TODO_SEED.find(s=>s.id==='todo-toya-back').text,due:'2027-01-21'});if(localStorage.getItem('hokkaido_todos'))persistTodos();}}catch(e){}})();
+/* hk75：雪燈之路日期已公布、纜車停駛有備案：沒勾完成、也沒改過文字的才更新 */
+(function(){try{let ch=false;[['todo-festival','查 2027 小樽雪あかりの路的日期（札幌雪祭已確定 2/4–2/11）'],['todo-usuzan','打電話確認 2/8 有珠山纜車有沒有開（0142-75-2401）：有消息說 2027/1/12–3/7 整備停駛']].forEach(([id,old])=>{const x=todoData.find(x=>x&&x.id===id),seed=TODO_SEED.find(s=>s.id===id);if(x&&seed&&!x.done&&x.text===old){x.text=seed.text;if(id==='todo-festival'&&x.due==='2027-01-15')x.due=seed.due;ch=true;}});if(ch&&localStorage.getItem('hokkaido_todos'))persistTodos();}catch(e){}})();
 function todoWho(){
   try{const e=(familyAuthSession&&familyAuthSession.email)||(readAuthSession()&&readAuthSession().email)||'';return e?e.split('@')[0]:'';}catch(e){return '';}
 }
@@ -5663,13 +5668,7 @@ const DAY_TIMELINE=[
 15:30 抵達湖の栖，入住｜泡湯、休息
 18:00 晚餐
 20:30 洞爺湖溫泉花火｜約 8 分鐘，湖畔或房間看`,
-`08:00 早餐
-10:00 有珠山纜車｜⚠️ 2027/1/12–3/7 可能整備停駛，先打 0142-75-2401 確認
-12:00 午餐
-14:00 回旅館休息、泡湯
-18:00 晚餐
-19:30 洞爺湖溫泉 燈光隧道｜17:00–22:00 點燈，免費
-20:30 洞爺湖溫泉花火`,
+'',
 '',
 `08:00 早餐
 09:30 札幌場外市場｜海鮮丼早午餐
@@ -5679,8 +5678,8 @@ const DAY_TIMELINE=[
 15:00 入住 山鄉春 Villa -SHUN
 18:00 晚餐，享受山鄉的夜`,
 `09:00 早餐、退房
-10:30 錢函站搭 JR 往南小樽
-11:15 元祖雷除志ん古｜和菓子
+10:30 錢函站搭 JR 往小樽
+11:15 OMO5小樽寄放行李｜小樽站走路約 9 分，行李多就搭計程車；志ん古今天國定假日可能休息，改明天早上去
 12:00 午餐
 13:30 花窗玻璃美術館（舊高橋倉庫）｜冬季 16:00 關門，15:30 停止入館；2/11 是日本國定假日，人會比較多
 15:00 LeTAO 運河店｜下午茶
@@ -5688,6 +5687,8 @@ const DAY_TIMELINE=[
 17:30 小樽雪あかりの路｜運河、手宮線點燈
 19:30 晚餐`,
 `07:30 鱗友朝市｜海鮮早餐
+09:00 計程車往元祖雷除志ん古｜南小樽站旁；買麻糬、和菓子，賣完為止
+09:40 走到堺町通｜約 10–15 分，路滑慢慢走，也可以搭計程車
 10:00 小樽堺町通り商店街｜玻璃、音樂盒、甜點
 12:30 午餐
 14:00 回飯店休息
@@ -5697,16 +5698,34 @@ const DAY_TIMELINE=[
 `08:00 早餐、退房
 09:20 地下鐵往宮の沢｜南北線到大通轉東西線，約 25–30 分
 10:00 白い恋人パーク｜10:00 開門；先網路預約，週日＋情人節人可能很多
-10:50 離開，搭地下鐵回札幌站
-11:20 日航札幌拿行李
-11:45 JR 快速エアポート往新千歲｜約 40 分，大雪多留時間
-12:45 新千歲機場報到、逛伴手禮
+11:10 離開，搭地下鐵回札幌站｜預報大雪就改 10:50 離開，或整個不去、直接往機場
+11:40 日航札幌拿行李
+12:00 JR 快速エアポート往新千歲｜約 40 分；大雪改搭更早的班次
+12:50 新千歲機場報到、逛伴手禮
 15:05 起飛 → 18:15 抵達桃園｜中華航空 CI131`
 ];
 var timelineStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_timeline'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistTimeline(){safeSetItem('hokkaido_timeline',timelineStore);}
 /* 京都 v96：有多個方案的日子（晴天版／大雪備案）。決定的方案存在 timelineStore['5_plan']，全家同步；各方案的時間表各自可改 */
-const DAY_PLANS={5:[
+const DAY_PLANS={4:[ /* hk75：有珠山纜車可能整備停駛 */
+  {id:'A',name:'纜車有開',sub:'有珠山纜車、溫泉街休息、燈光隧道與花火',level:'先打電話確認有開',tl:`08:00 早餐
+10:00 有珠山纜車｜⚠️ 2027/1/12–3/7 可能整備停駛，先打 0142-75-2401 確認
+12:00 午餐
+14:00 回旅館休息、泡湯
+18:00 晚餐
+19:30 洞爺湖溫泉 燈光隧道｜17:00–22:00 點燈，免費
+20:30 洞爺湖溫泉花火`},
+  {id:'B',name:'纜車停駛・昭和新山',sub:'在山腳看昭和新山和熊牧場，下午泡湯，晚上照樣看燈光隧道與花火',level:'戶外短短的，下午休息',tl:`08:00 早餐
+10:00 計程車往昭和新山｜約 15 分；先跟司機約好回程時間，或請飯店幫忙叫車
+10:15 昭和新山・熊牧場｜先打 0142-75-2290 確認有開；大雪或強風就不去，留在飯店泡湯
+11:30 計程車回溫泉街
+12:00 溫泉街午餐
+13:30 湖畔散步，泡免費足湯｜帶小毛巾；風大就直接回飯店
+14:30 回旅館休息、泡湯
+18:00 晚餐
+19:30 洞爺湖溫泉 燈光隧道｜17:00–22:00 點燈，免費
+20:30 洞爺湖溫泉花火｜約 8 分鐘，天候不佳取消`}],
+5:[
   {id:'A',name:'晴天・溫泉街＋展望台',sub:'在飯店待到退房，溫泉街泡足湯，最後到サイロ展望台看湖、在展望台搭巴士',level:'展望台風大，穿暖',tl:`08:00 早餐
 08:45 飯店泡湯、房間休息｜在飯店待到退房時間
 11:00 退房，大行李寄櫃台｜湖の栖 11:00 退房
@@ -5752,7 +5771,10 @@ const tlViewPlan={};
 function dayPlanDecided(i){const v=timelineStore[i+'_plan'];return (DAY_PLANS[i]||[]).some(p=>p.id===v)?v:'';}
 function dayPlanView(i){const ps=DAY_PLANS[i];if(!ps)return '';return ps.some(p=>p.id===tlViewPlan[i])?tlViewPlan[i]:(dayPlanDecided(i)||ps[0].id);}
 function tlKey(i){const p=dayPlanView(i);return p?i+'_'+p:String(i);}
-function timelineText(i){const k=tlKey(i);if(typeof timelineStore[k]==='string')return timelineStore[k];const p=dayPlanView(i);return p?DAY_PLANS[i].find(x=>x.id===p).tl:(DAY_TIMELINE[i]||'');}
+/* hk75：2/8 以前只有一張時間表（存在 '4'），改成 A／B 後，家人改過的內容接到 A，不會不見 */
+function legacyTimeline(i){const ps=DAY_PLANS[i];return ps&&dayPlanView(i)===ps[0].id&&typeof timelineStore[i]==='string'?timelineStore[i]:null;}
+function timelineSeed(i){const p=dayPlanView(i);return p?DAY_PLANS[i].find(x=>x.id===p).tl:(DAY_TIMELINE[i]||'');}
+function timelineText(i){const k=tlKey(i);if(typeof timelineStore[k]==='string')return timelineStore[k];const old=legacyTimeline(i);return old!==null?old:timelineSeed(i);}
 function viewDayPlan(i,id){tlViewPlan[i]=id;userRender();}
 function decideDayPlan(i,id){
   const prev=timelineStore[i+'_plan'];timelineStore[i+'_plan']=id;tlViewPlan[i]=id;persistTimeline();userRender();
@@ -5786,7 +5808,7 @@ function dayTimelineHTML(i){
   if(sun){const sm=hhmmToMin(sun.set);let pos=rows.findIndex(r=>r.t&&hhmmToMin(r.t)>sm);if(pos<0)pos=items.length;
     items.splice(pos,0,`<li class="tl-sun" aria-label="日落" title="天黑後氣溫下降、路面更滑"><span class="tl-time">${sun.set}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text">🌇 日落<small>（日出 ${sun.rise}）</small></span></li>`);}
   const itemsHTML=items.join('');
-  const edited=typeof timelineStore[tlKey(i)]==='string';
+  const edited=timelineText(i)!==timelineSeed(i);
   let closed=false;try{closed=!isToday&&!!localStorage.getItem('hokkaido_tl_closed_'+i);}catch(e){}
   const peek=rows.find(r=>r.t)||rows[0];
   return `<div class="day-timeline${closed?' closed':''}" data-tl-day="${i}"><button type="button" class="tl-head" aria-expanded="${!closed}" onclick="toggleTimeline(this)"><span class="tl-head-title"><img class="tl-icon" src="images/bird-suitcase.webp" alt="" width="34" height="34">今日時間表</span><span class="tl-head-hint"><span class="tl-when-open">收起 ▲</span><span class="tl-when-closed">點開看 ▼</span></span></button><div class="tl-peek">${peek?`${escHtml(peek.t||'')} ${escHtml(peek.text.split('｜')[0])}… 共 ${rows.length} 項`:''}</div><div class="tl-body">${dayPlanBarHTML(i)}<div class="bp-chips">${backChipHTML(i)}</div><ol class="tl-list">${itemsHTML}</ol><div class="tl-foot"><span>點任一行就能修改；時間是建議，依現場與天氣調整。</span><span class="tl-btns"><button type="button" class="tl-back" onclick="openBackPlanner(${i})">⏰ 倒推起床時間</button><button type="button" class="tl-add" onclick="editTimelineRow(${i},-1)">＋ 新增一項</button><button type="button" onclick="editTimeline(${i})">整張修改</button>${edited?`<button type="button" class="tl-reset" onclick="resetTimeline(${i})">還原建議</button>`:''}</span></div></div></div>`;
@@ -5870,8 +5892,8 @@ function editTimelineRow(i,k){
 }
 function resetTimeline(i){
   if(!confirm('把這天的時間表還原成建議版本？'))return;
-  const k=tlKey(i),prev=timelineStore[k];delete timelineStore[k];persistTimeline();userRender();
-  offerUndo('已還原建議時間表',()=>{timelineStore[k]=prev;persistTimeline();userRender();});
+  const k=tlKey(i),prev=timelineStore[k];if(legacyTimeline(i)!==null)timelineStore[k]=timelineSeed(i);else delete timelineStore[k];persistTimeline();userRender();
+  offerUndo('已還原建議時間表',()=>{if(prev===undefined)delete timelineStore[k];else timelineStore[k]=prev;persistTimeline();userRender();});
 }
 
 /* ============ hk22（移植京丹雅行 v92–v95）：每日回顧（每個帳號各寫一則，全家都看得到） ============ */
@@ -6137,7 +6159,7 @@ const MEET_SUGGEST={
   1:'冰濤祭 會場入口（售票處旁）',
   2:'札幌電視塔正下方（大通西 1 丁目）',
   3:'湖の栖 飯店大廳',
-  4:'有珠山纜車 山麓站 售票處',
+  4:'有珠山纜車 山麓站 售票處（纜車停駛時：昭和新山 熊牧場 入口）',
   5:'湖の栖 飯店大廳（上午）／札幌站 西口 JR 綜合服務中心前（下午）',
   6:'札幌場外市場 正門大招牌下',
   7:'小樽運河 淺草橋（運河觀光案內所前）',
@@ -6192,7 +6214,7 @@ const BACKUP_LEGS={
   3:[{leg:'札幌 → 洞爺湖（接駁車）',main:'湖の栖接駁車 約 2.5–3 小時（經中山峠）',alts:['接駁車停駛（中山峠大雪封路）：JR 特急北斗 札幌 → 洞爺 約 1 小時 50 分，再搭道南巴士到洞爺湖溫泉約 20 分（或問飯店能不能到洞爺站接）','JR 也停：不要硬走，先在札幌多住一晚，打給「湖の栖」改日期','計程車太遠（約 4 萬日圓以上），不建議'],links:['jr','donan','road']}],
   5:[{leg:'洞爺湖 → 札幌（道南巴士）',main:'13:01 サイロ展望台上車（同一班車 12:40 從東町出發），15:30 到札幌站前',alts:['中山峠大雪封路、巴士停駛：計程車到 JR 洞爺站（約 10–20 分，¥2,300–3,000）＋JR 特急北斗到札幌（每人 ¥6,690；14:09、15:30 等班次）','JR 也停：請「湖の栖」協助延住，札幌的飯店打電話說明','當天改走「B 大雪・溫泉街慢慢來」計畫'],links:['donan','jr','road']}],
   6:[{leg:'札幌 → 錢函（JR）',main:'JR 函館本線 約 30 分',alts:['JR 停駛：計程車 札幌 → 錢函 約 35–45 分，約 ¥9,000–12,000（日航札幌樓下就有計程車）','JR 只開到手稻：手稻站搭計程車約 15–20 分，約 ¥4,000–5,000','先打給 山鄉春 Villa，請他們調整接駁時間'],links:['jr','road']}],
-  7:[{leg:'錢函 → 南小樽（JR）',main:'JR 約 25 分',alts:['JR 停駛：請 Villa 幫忙叫計程車，錢函 → 小樽 約 30 分，約 ¥6,000–8,000','行李多時直接坐計程車到 OMO5 寄放，再去逛'],links:['jr','road']}],
+  7:[{leg:'錢函 → 小樽（JR）',main:'JR 約 25 分',alts:['JR 停駛：請 Villa 幫忙叫計程車，錢函 → 小樽 約 30 分，約 ¥6,000–8,000','行李多時直接坐計程車到 OMO5 寄放，再去逛'],links:['jr','road']}],
   9:[{leg:'小樽 → 札幌（JR）',main:'JR 約 40 分',alts:['JR 停駛：中央巴士「高速おたる号」小樽站前 → 札幌站前，約 60–70 分，班次多','計程車：約 1 小時，約 ¥15,000–18,000','下午的藻岩山可能也停，改「B 風雪・JR塔」計畫'],links:['jr','chuo','road']}],
   10:[{leg:'札幌 → 新千歲機場（JR）',main:'JR 快速エアポート 約 40 分',alts:['JR 停駛：機場巴士（中央巴士・北都交通）札幌站前 → 新千歲，約 70–80 分；巴士站會排很長，比原定再提早 1.5–2 小時出門','計程車：約 1 小時，約 ¥17,000–20,000','先查華航 CI131 航班是否延誤；大雪時航班常延誤或取消'],links:['jr','chuo','hokto','cts']}]
 };
@@ -6212,10 +6234,10 @@ const BACK_PRESET={
   3:{place:'カナモトホール前（湖の栖接駁車，大通西 1 丁目）',target:'12:45',travel:15,wait:10,checkout:15,tip:'12:45 集合、13:00 出發（以飯店確認為準）；從日航搭計程車約 10 分，已多留 10 分提早到'},
   5:{place:'湖の栖 早餐',target:'08:00',travel:0,wait:0,checkout:0,bf:0,tip:'這天在飯店待到退房時間，不用早起；退房後逛溫泉街，13:01 在サイロ展望台搭巴士'},
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'地下鐵＋走路約 25 分；計程車約 15 分'},
-  7:{place:'錢函站（搭 JR 往南小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
+  7:{place:'錢函站（搭 JR 往小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'鱗友朝市（早餐在朝市吃）',target:'07:30',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分'},
   9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'OMO5 走到小樽站約 15 分，下雪路滑'},
-  10:{place:'札幌站（地下鐵往宮の沢）',target:'09:20',travel:10,wait:5,checkout:15,tip:'白色戀人公園 10:00 開門，地下鐵約 25–30 分；記得 11:45 要搭 JR 去機場'}
+  10:{place:'札幌站（地下鐵往宮の沢）',target:'09:20',travel:10,wait:5,checkout:15,tip:'白色戀人公園 10:00 開門，地下鐵約 25–30 分；記得 12:00 左右要搭 JR 去機場'}
 };
 var backplanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_backplan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistBackplan(){safeSetItem('hokkaido_backplan',backplanStore);}
