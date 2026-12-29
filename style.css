@@ -16,7 +16,7 @@
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
 html,body{ margin:0; padding:0; scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
 body{
-  font-family:'Zen Maru Gothic','Zen Kaku Gothic New',sans-serif;
+  font-family:'HkIcon','Zen Maru Gothic','Zen Kaku Gothic New',sans-serif;
   background: radial-gradient(circle at 12% 8%, rgba(233,209,160,.42), transparent 42%),
               radial-gradient(circle at 90% 4%, rgba(215,225,245,.55), transparent 38%),
               linear-gradient(180deg,#F9FAFD 0%,#EDF2FA 100%);
@@ -124,7 +124,7 @@ button, .tab-btn, .day-chip, .btn, .guide-header, .sub-spot-header, .spot-subtab
 .weather-strip{ display:flex; align-items:center; gap:10px; background:linear-gradient(120deg,var(--pale),var(--sand)); border-radius:var(--r-sm); padding:10px 12px; margin-top:6px; }
 .weather-strip .ico{font-size:22px;}
 .weather-strip .txt{font-size:12px; color:var(--ink); line-height:1.5;}
-.weather-strip b{font-size:14px; font-family:'Zen Kaku Gothic New', sans-serif;}
+.weather-strip b{font-size:14px; font-family:'HkIcon','Zen Kaku Gothic New', sans-serif;}
 .stay-line{ margin-top:10px; font-size:12.5px; color:var(--ink-soft); display:flex; gap:6px; align-items:center; }
 .stay-quick-card{margin-top:10px;padding:12px 13px;border:1px solid rgba(61,88,162,.22);border-radius:14px;background:linear-gradient(135deg,rgba(252,250,245,.96),rgba(255,255,255,.94));display:flex;align-items:center;gap:10px;box-shadow:0 5px 16px rgba(27,39,72,.07)}
 .stay-quick-icon{font-size:23px;flex:none}.stay-quick-copy{min-width:0;flex:1}.stay-quick-copy small{display:block;color:var(--ink-soft);font-size:10.5px;font-weight:800}.stay-quick-copy strong{display:block;margin-top:2px;font-size:13px;line-height:1.35}.stay-quick-nav{flex:none;border:0;border-radius:999px;padding:8px 11px;background:var(--blue);color:#fff;text-decoration:none;font-size:11px;font-weight:900}
@@ -1837,16 +1837,16 @@ body{
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(120% 60% at 50% -10%, #FFFDF8 0, rgba(255,253,248,0) 60%)!important;
   color:var(--ink);
-  font-family:'Zen Kaku Gothic New','Noto Sans TC',sans-serif!important;
+  font-family:'HkIcon','Zen Kaku Gothic New','Noto Sans TC',sans-serif!important;
 }
 h1,h2,h3,.region,.page-title,.family-gate-card h2{font-family:var(--serif);}
 
 /* ---------- 標頭 ---------- */
 .header{background:transparent!important;box-shadow:none!important;border-radius:0!important;color:var(--ink)!important;padding:calc(10px + env(safe-area-inset-top,0px)) 18px 0!important;}
 .header::after{content:none!important;}
-.header .eyebrow{color:#2F56A6!important;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:500;font-size:10.5px!important;letter-spacing:.28em!important;margin-top:14px!important;}
+.header .eyebrow{color:#2F56A6!important;font-family:'HkIcon','Zen Kaku Gothic New',sans-serif;font-weight:500;font-size:10.5px!important;letter-spacing:.28em!important;margin-top:14px!important;}
 .header h1{font-family:var(--serif)!important;font-weight:700!important;color:var(--ink)!important;font-size:30px!important;letter-spacing:.06em;margin:4px 0 8px!important;}
-.header h1 small{font-family:'Zen Kaku Gothic New',sans-serif;color:var(--ink-soft)!important;font-weight:500!important;font-size:12.5px!important;letter-spacing:.12em;margin-top:6px!important;}
+.header h1 small{font-family:'HkIcon','Zen Kaku Gothic New',sans-serif;color:var(--ink-soft)!important;font-weight:500!important;font-size:12.5px!important;letter-spacing:.12em;margin-top:6px!important;}
 .header .dates{background:transparent!important;border:1px solid #27478C33;color:var(--v1)!important;backdrop-filter:none!important;font-weight:500!important;letter-spacing:.04em;}
 .header-scene{margin:12px -18px 0!important;}
 .header-art{border-radius:0!important;box-shadow:none!important;
@@ -1886,7 +1886,7 @@ h1,h2,h3,.region,.page-title,.family-gate-card h2{font-family:var(--serif);}
 .day-eyebrow{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.22em;color:#2F56A6;font-weight:500;margin:2px 0 4px;}
 .day-eyebrow i{flex:none;width:22px;height:1.5px;background:var(--mustard);}
 .day-card-head .region{color:var(--ink)!important;font-weight:700!important;font-size:26px!important;letter-spacing:.08em;}
-.day-card-head h2{font-family:'Zen Kaku Gothic New',sans-serif!important;color:var(--ink-soft)!important;font-weight:500!important;font-size:13.5px!important;letter-spacing:.06em;margin:6px 0 14px!important;}
+.day-card-head h2{font-family:'HkIcon','Zen Kaku Gothic New',sans-serif!important;color:var(--ink-soft)!important;font-weight:500!important;font-size:13.5px!important;letter-spacing:.06em;margin:6px 0 14px!important;}
 .weather-strip{background:#FFFDF9!important;border:1px solid var(--line);border-left:3px solid var(--v4);}
 .weather-strip b{color:var(--v1);}
 .stay-quick-card{background:#FFFDF9!important;border:1px solid var(--line)!important;box-shadow:none!important;}
@@ -1946,9 +1946,9 @@ body.cloud-unconfigured .preview-note{display:block;}
    卡片維持奶油白，浮在淺藍底上，像貼在藍色手帳上的便箋。
    ===================================================================== */
 :root{
-  --serif:'LXGW WenKai TC','Zen Kaku Gothic New',serif;
-  --hand:'LXGW WenKai TC','Zen Kaku Gothic New',sans-serif;
-  --script:'Caveat','LXGW WenKai TC',cursive;
+  --serif:'HkIcon','LXGW WenKai TC','Zen Kaku Gothic New',serif;
+  --hand:'HkIcon','LXGW WenKai TC','Zen Kaku Gothic New',sans-serif;
+  --script:'HkIcon','Caveat','LXGW WenKai TC',cursive;
   --line:#D5E0F1;
 }
 body{
@@ -2058,10 +2058,10 @@ h1,h2,h3,h4,.region,.page-title,.day-chip .d,.guide-header-content h3{font-famil
    ===================================================================== */
 @font-face{font-family:'ChenYuluoyan';src:url('fonts/ChenYuluoyan-Thin-sub.woff2') format('woff2');font-display:swap;}
 :root{
-  --title:'ChenYuluoyan','LXGW WenKai TC',serif;
-  --serif:'LXGW WenKai TC','Zen Kaku Gothic New',serif;
-  --hand:'LXGW WenKai TC','Zen Kaku Gothic New',serif;
-  --script:'Caveat','LXGW WenKai TC',cursive;
+  --title:'HkIcon','ChenYuluoyan','LXGW WenKai TC',serif;
+  --serif:'HkIcon','LXGW WenKai TC','Zen Kaku Gothic New',serif;
+  --hand:'HkIcon','LXGW WenKai TC','Zen Kaku Gothic New',serif;
+  --script:'HkIcon','Caveat','LXGW WenKai TC',cursive;
 }
 /* 內文：霞鶩文楷細體；標題與重點：文楷一般粗細 */
 body{font-weight:300;font-synthesis:none;}
@@ -3353,3 +3353,7 @@ body.layout-wide .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body
 @media(max-width:619px){body.large-text .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body.large-text .spots-pane .sub-spot-card:not(.open)>.sub-spot-header .gh-thumb{flex-basis:104px!important;width:104px!important;}}
 .am-ic{color:#27478C;display:inline-flex;}
 .am-ic svg{display:block;width:23px;height:23px;}
+/* hk87：全站 emoji 改成同一套線條圖示（Lucide，字型只含這些符號） */
+@font-face{font-family:'HkIcon';src:url('fonts/hk-line-icons.woff2') format('woff2');font-display:block;unicode-range:U+2139,U+231B,U+23F0,U+23F1,U+23F3,U+2600,U+2601,U+2602,U+2603,U+260E,U+2614,U+2615,U+2630,U+263E,U+2668,U+2699,U+26A0,U+26AA,U+26C4,U+26C5,U+26C8,U+26E9,U+26F0,U+26F4,U+2705,U+2708,U+2709,U+270D,U+270E,U+270F,U+2728,U+2744,U+274C,U+2795,U+2796,U+2B06,U+2B07,U+2B50,U+1F17F,U+1F195,U+1F198,U+1F307,U+1F30A,U+1F319,U+1F31F,U+1F321,U+1F324,U+1F326,U+1F327,U+1F328,U+1F32B,U+1F338,U+1F341,U+1F35C,U+1F35E,U+1F363,U+1F366,U+1F36A,U+1F36C,U+1F370,U+1F372,U+1F373,U+1F374,U+1F37A,U+1F37D,U+1F381,U+1F386,U+1F389,U+1F392,U+1F3A1,U+1F3A8,U+1F3AB,U+1F3B5,U+1F3D4,U+1F3DE,U+1F3E0,U+1F3E2,U+1F3E8,U+1F3EA,U+1F3EC,U+1F3EE,U+1F426,U+1F43B,U+1F440,U+1F44D,U+1F45C,U+1F464,U+1F48A,U+1F48C,U+1F4A1,U+1F4A8,U+1F4AC,U+1F4B3,U+1F4BE,U+1F4C1,U+1F4C5,U+1F4CB,U+1F4CC,U+1F4CD,U+1F4CE,U+1F4D6,U+1F4DA,U+1F4DD,U+1F4DE,U+1F4E3,U+1F4F1,U+1F4F2,U+1F4F7,U+1F4F8,U+1F504,U+1F50D,U+1F512,U+1F513,U+1F514,U+1F516,U+1F517,U+1F525,U+1F534,U+1F552,U+1F553,U+1F558,U+1F576,U+1F5A5,U+1F5A8,U+1F5BC,U+1F5D1,U+1F5FA,U+1F683,U+1F686,U+1F687,U+1F689,U+1F68C,U+1F690,U+1F695,U+1F697,U+1F699,U+1F6A1,U+1F6A2,U+1F6AA,U+1F6B6,U+1F6BF,U+1F6C1,U+1F6CD,U+1F6CF,U+1F6D2,U+1F6DF,U+1F6E3,U+1F6EB,U+1F6EC,U+1F7E1,U+1F7E2,U+1F914,U+1F97E,U+1F980,U+1F98C,U+1F9CA,U+1F9E3,U+1F9F3,U+1F9FA,U+FE0F;}
+/* 家人自己寫的留言、回顧照原樣顯示 */
+.bd-text,.day-review p:not(.rv-sub):not(.rv-empty),.mem-rv p{font-family:'LXGW WenKai TC','Zen Kaku Gothic New',serif!important;}

@@ -12,7 +12,7 @@
 @media(max-width:480px){.snowbird-widget{width:96px}.snowbird-bird{width:96px;height:96px}.snowbird-bubble{bottom:101px}}
 
 /* 雪羽慢旅：避開底部導覽列、沿用網站字體 */
-.snowbird-widget{bottom:calc(104px + env(safe-area-inset-bottom));font-family:'LXGW WenKai TC',serif}
+.snowbird-widget{bottom:calc(104px + env(safe-area-inset-bottom));font-family:'HkIcon','LXGW WenKai TC',serif}
 .snowbird-bubble p{font-size:15px;text-wrap:pretty}
 body.large-text .snowbird-bubble p{font-size:18px}
 body.large-text .snowbird-bubble small,body.large-text .snowbird-controls button{font-size:14px}

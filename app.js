@@ -935,10 +935,10 @@ function S(name, cat, desc, opts={}){
 /* ============ 北海道冬旅：每日行程（hk2，依正式行程） ============
    營業時間、交通班次與車程為規劃參考，出發前請再確認。 */
 const SCENE={
-  airport:'images/scene-airport.webp', ice:'images/scene-ice.webp', doucho:'images/scene-doucho.webp',
-  fireworks:'images/scene-fireworks.webp', gondola:'images/scene-gondola.webp', moerenuma:'images/scene-moere-v2.webp',
-  crab:'images/scene-crab.webp', cheesecake:'images/scene-otaru-cheesecake.webp', market:'images/scene-otaru-market.webp',
-  shrine:'images/scene-shrine-moiwa.webp', koibito:'images/scene-koibito-v2.webp'
+  airport:'images/scene-airport-v2.webp', ice:'images/scene-ice-v2.webp', doucho:'images/scene-doucho-v2.webp',
+  fireworks:'images/scene-fireworks-v2.webp', gondola:'images/scene-gondola-v2.webp', moerenuma:'images/scene-moere-v2.webp',
+  crab:'images/scene-crab-v2.webp', cheesecake:'images/scene-otaru-cheesecake-v2.webp', market:'images/scene-otaru-market-v2.webp',
+  shrine:'images/scene-shrine-moiwa-v2.webp', koibito:'images/scene-koibito-v2.webp'
 };
 const H_MIZU='支笏湖 水之謌 MIZU NO UTA', H_NIKKO='JRタワーホテル 日航札幌', H_TOYA='洞爺湖 ザ・レイクスイート 湖の栖', H_SHUN='錢函 山鄉春 Villa -SHUN', H_OMO='OMO5小樽（星野リゾート）';
 const hotel=(name,desc,img,opts={})=>S(name,'hotel',desc,Object.assign({img},opts));
@@ -3537,7 +3537,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk86-2026-12-29';
+const APP_VERSION='hk87-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
