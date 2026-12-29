@@ -935,10 +935,10 @@ function S(name, cat, desc, opts={}){
 /* ============ 北海道冬旅：每日行程（hk2，依正式行程） ============
    營業時間、交通班次與車程為規劃參考，出發前請再確認。 */
 const SCENE={
-  airport:'images/scene-airport.webp', ice:'images/scene-ice.webp', doucho:'images/scene-doucho.webp',
-  fireworks:'images/scene-fireworks.webp', gondola:'images/scene-gondola.webp', moerenuma:'images/scene-moere-v2.webp',
-  crab:'images/scene-crab.webp', cheesecake:'images/scene-otaru-cheesecake.webp', market:'images/scene-otaru-market.webp',
-  shrine:'images/scene-shrine-moiwa.webp', koibito:'images/scene-koibito-v2.webp'
+  airport:'images/daily-01.webp', ice:'images/daily-02.webp', doucho:'images/daily-03.webp',
+  fireworks:'images/daily-04.webp', gondola:'images/daily-05.webp', moerenuma:'images/daily-11.webp',
+  crab:'images/daily-07.webp', cheesecake:'images/daily-08.webp', market:'images/daily-09.webp',
+  shrine:'images/daily-10.webp', koibito:'images/daily-06.webp'
 };
 const H_MIZU='支笏湖 水之謌 MIZU NO UTA', H_NIKKO='JRタワーホテル 日航札幌', H_TOYA='洞爺湖 ザ・レイクスイート 湖の栖', H_SHUN='錢函 山鄉春 Villa -SHUN', H_OMO='OMO5小樽（星野リゾート）';
 const hotel=(name,desc,img,opts={})=>S(name,'hotel',desc,Object.assign({img},opts));
@@ -2222,7 +2222,7 @@ function renderDayContent(){
       <div class="region">${d.title}</div>
       ${d.gas ? `<div class="gas-info">${d.gas}</div>` : ''}
       ${d.dayDesc ? `<h2>${d.dayDesc}</h2>` : ''}
-      <div class="weather-strip"><img class="day-hero" src="${DAY_HERO_IMG[activeDay]}" alt="" width="1152" height="768" onerror="this.remove()"><div class="txt"><b style="font-family:'Zen Kaku Gothic New', sans-serif; font-size:14px;">${d.enRegion}</b><br><span style="font-size:11.5px; opacity:0.85;">${d.wear}</span></div></div>
+      <div class="weather-strip"><img class="day-hero" src="${DAY_HERO_IMG[activeDay]}" alt="" width="1152" height="${activeDay===10?648:768}" onerror="this.remove()"><div class="txt"><b style="font-family:'Zen Kaku Gothic New', sans-serif; font-size:14px;">${d.enRegion}</b><br><span style="font-size:11.5px; opacity:0.85;">${d.wear}</span></div></div>
       ${stayQuickHTML}
       <div id="daySnowSlot">${daySnowBannerHTML(activeDay)}</div>
     </div>
@@ -3659,7 +3659,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk88-2026-12-29';
+const APP_VERSION='hk89-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
