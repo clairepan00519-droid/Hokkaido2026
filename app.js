@@ -3099,7 +3099,12 @@ const HOTEL_AMENITIES=[
 ];
 /* hk85：住宿設施先只顯示小圖示，點開才看文字；✓ 有、✕ 沒有、？ 待確認 */
 let _amenOpen=false;
-const AMEN_ICON={bath:'🛁',laundry:'🧺',breakfast:'🍳',dinner:'🍽️'};
+const amenSvg=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const AMEN_ICON={
+  bath:amenSvg('<path d="M3 12h18v2a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5z"/><path d="M6 12V6a2 2 0 0 1 4 0"/><path d="M8.5 7.5h3M7 19l-1 2M17 19l1 2"/>'),
+  laundry:amenSvg('<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="13.5" r="4.5"/><path d="M7 6.2h2M16.5 6.2h.5M8.6 14c1.2-1 2.2-1 3.4 0s2.2 1 3.4 0"/>'),
+  breakfast:amenSvg('<path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11.5h1.5a2.3 2.3 0 0 1 0 4.6H17M8 3.5c-1 1.3 1 2.200 0 3.5M12.500 3.500c-1 1.300 1 2.200 0 3.500"/>'),
+  dinner:amenSvg('<path d="M7 3v18M4.500 3v4.500a2.500 2.500 0 0 0 5 0V3M17 21V3c-2.300 1.200-3.500 4-3.500 7.500V13H17"/>')};
 function hotelAmenityMini(key,btns){
   const ic=HOTEL_AMENITIES.map(a=>{const v=currentFieldValue(key,'amen_'+a.id,null),t=v==='yes'?['yes','✓','有']:v==='no'?['no','✕','沒有']:['ask','？','待確認'];return `<span class="am-ic am-${t[0]}" role="img" aria-label="${a.label}：${t[2]}">${AMEN_ICON[a.id]}<b>${t[1]}</b></span>`;}).join('');
   return `<details class="amen-mini"${_amenOpen?' open':''} ontoggle="_amenOpen=this.open"><summary>${ic}<i class="fold-lb"></i></summary><div class="amen-row">${hotelAmenityChips(key)}</div></details>${btns||''}`;
@@ -3532,7 +3537,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk85-2026-12-29';
+const APP_VERSION='hk86-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3881,6 +3886,7 @@ async function refreshDayWeather(){
 function applySpotsView(container,view){
   container.querySelectorAll('.spots-seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
   container.querySelectorAll('.spots-pane').forEach(p=>p.classList.toggle('active',p.dataset.view===view));
+  equalizeSoon();
 }
 function setSpotsView(dayIdx,view){
   activeSubTabStore[dayIdx]=view==='life'?'more':'main';
@@ -4130,7 +4136,20 @@ function goDayTool(t){
 /* hk80：點「天氣／交通／路線圖／逛吃」整頁換成那個內容，並捲到最上面，不再接在行程下方 */
 function scrollToDayTools(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('dayTools')?.scrollIntoView({behavior:'smooth',block:'start'})));}
 const DAY_TOOL_NAMES={weather:'天氣與穿搭',transport:'交通',routemap:'路線圖',eat:'逛吃'};
+/* hk86：同一頁的景點卡一樣高（以內容最多的那張為準，文字不截斷）；展開的卡片不算 */
+function equalizeCards(){
+  document.querySelectorAll('#dayContent .spots-pane.active').forEach(pane=>{
+    pane.style.setProperty('--card-h','0px');
+    const hs=[...pane.querySelectorAll('.guide-card:not(.open)>.guide-header,.sub-spot-card:not(.open)>.sub-spot-header')].map(h=>h.offsetHeight).filter(Boolean);
+    if(hs.length)pane.style.setProperty('--card-h',Math.max(...hs)+'px');
+  });
+}
+function equalizeSoon(){cancelAnimationFrame(window._eqRaf);window._eqRaf=requestAnimationFrame(equalizeCards);}
+window.addEventListener('resize',equalizeSoon);
+window.addEventListener('load',()=>{equalizeSoon();if(document.fonts)document.fonts.addEventListener('loadingdone',equalizeSoon);
+  const b=document.body;new MutationObserver(equalizeSoon).observe(b,{attributes:true,attributeFilter:['class']});});
 function syncToolView(){
+  equalizeSoon();
   const box=document.getElementById('dayContent');if(!box)return;
   const tool=typeof activeDay==='number'?DAY_TOOL_NAMES[activeSubTabStore[activeDay]]:'';
   box.classList.toggle('tool-view',!!tool);

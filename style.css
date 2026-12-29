@@ -3220,8 +3220,8 @@ body.large-text :is(.bp-list small,.bp-f>span:first-child,.bp-in em){font-size:1
 /* ============ hk80：唯讀鎖定提示、工具整頁、導覽列不遮內容、文字不截斷、展開文字、加深小字 ============ */
 /* 編輯狀態 */
 /* 固定在最上面，捲到哪裡都看得到 */
-body.mode-edit .edit-mode-bar{background:#8A2F12;position:fixed;top:var(--sys-top,0px);left:0;right:0;margin:0 auto;max-width:var(--phone-preview-width,none);box-sizing:border-box;height:56px;padding:6px 14px;z-index:9000;}
-@media(min-width:1050px){body.mode-edit.layout-wide .edit-mode-bar{left:var(--wide-l);right:auto;margin:0;width:var(--wide-w);max-width:none;}}
+body.mode-edit .edit-mode-bar{background:#8A2F12;position:fixed;top:var(--sys-top,0px);left:0;right:0;margin:0 auto;box-sizing:border-box;height:56px;padding:6px 14px;z-index:9000;}
+@media(min-width:1050px){body.mode-edit .edit-mode-bar{max-width:var(--phone-preview-width);}body.mode-edit.layout-wide .edit-mode-bar{left:var(--wide-l);right:auto;margin:0;width:var(--wide-w);max-width:none;}}
 body.mode-edit .app{padding-top:56px;}
 body.mode-edit .edit-mode-bar button{color:#8A2F12;}
 .header-tools #modeBtn.edit{background:#8A2F12!important;color:#fff!important;border-color:#8A2F12!important;}
@@ -3341,3 +3341,15 @@ body.layout-wide .weather-strip .day-hero{aspect-ratio:21/9;}
 .amen-mini .fold-lb::after{content:"展開";}
 details.amen-mini[open]>summary .fold-lb::after{content:"收合";}
 .stay-quick-amen .stay-quick-nav,.stay-quick-amen .stay-quick-driver{padding:0 10px!important;}
+/* hk86：景點卡一樣高、照片放大 */
+.spots-pane .guide-card:not(.open)>.guide-header,.spots-pane .sub-spot-card:not(.open)>.sub-spot-header{min-height:max(150px,var(--card-h,0px))!important;box-sizing:border-box;}
+.spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,.spots-pane .sub-spot-card:not(.open)>.sub-spot-header .gh-thumb{flex:0 0 132px!important;width:132px!important;height:auto!important;align-self:stretch;}
+@media(min-width:620px){
+.spots-pane .guide-card:not(.open)>.guide-header,.spots-pane .sub-spot-card:not(.open)>.sub-spot-header{min-height:max(190px,var(--card-h,0px))!important;}
+.spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,.spots-pane .sub-spot-card:not(.open)>.sub-spot-header .gh-thumb{flex-basis:280px!important;width:280px!important;}
+}
+@media(min-width:1050px){body:not(.layout-wide) .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body:not(.layout-wide) .spots-pane .sub-spot-card:not(.open)>.sub-spot-header .gh-thumb{flex-basis:132px!important;width:132px!important;}
+body.layout-wide .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body.layout-wide .spots-pane .sub-spot-card:not(.open)>.sub-spot-header .gh-thumb{flex-basis:170px!important;width:170px!important;}}
+@media(max-width:619px){body.large-text .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body.large-text .spots-pane .sub-spot-card:not(.open)>.sub-spot-header .gh-thumb{flex-basis:104px!important;width:104px!important;}}
+.am-ic{color:#27478C;display:inline-flex;}
+.am-ic svg{display:block;width:23px;height:23px;}
