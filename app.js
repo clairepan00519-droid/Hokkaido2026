@@ -613,6 +613,33 @@ async function restUpsert(key,valueObj,updatedAt){
   const rows=text?JSON.parse(text):[];
   return rows[0]?.updated_at || updatedAt || new Date().toISOString();
 }
+/* hk77：替家人自己新增的項目補簡介（2026/12 網路搜尋整理）。
+   只補「簡介還是自動產生文字」或「吃逛附註空白」的；自己寫過、改過的一律不動。
+   雲端同步完成後才做，並在項目上記 introV，之後就算清空也不會再補回來。 */
+const CUSTOM_INTRO={
+  '水之謌日式晚餐':{desc:'在水之謌的料理茶屋吃日式會席，一道一道上菜，不用出門。',hours:'18:00–21:00（最後點餐 20:30）',fullDesc:'水之謌的日式晚餐在館內的料理茶屋「天の謌」，是會席料理，慢慢上菜，適合這天沒有移動、可以放鬆吃的晚上。館內另一個選擇是「アマム」的自助餐，用北海道當季食材，少油少鹽。',note:'吃會席還是自助餐，要看訂房方案；有的方案是在房間用餐。入住時先跟櫃台確認 2/5 晚餐的地點和時間，有不吃的食材也一起說。'},
+  '大丸札幌店':{desc:'和札幌站相連的百貨公司，地下樓買甜點、便當和伴手禮最方便。',hours:'10:00–20:00；8 樓餐廳街 11:00–22:00',fullDesc:'就在 JR 札幌站南口旁，離日航札幌很近，下雪天也方便。地下 1 樓是食品樓層，可以一次買齊甜點、熟食和伴手禮；8 樓有餐廳街，走累了可以直接上去吃飯。',note:'2/10 很適合排在 12:00 回飯店拿行李、13:30 搭 JR 往錢函之間，順便買晚上在 Villa 吃的東西。想買免稅的話記得帶護照。'},
+  '小樽住吉神社':{desc:'小樽的總鎮守，穿過一座座紅色鳥居上坡，可以回頭看港口和海。',hours:'參拜全天可以；社務所約 9:00–17:30（各來源不一）',fullDesc:'小樽最具代表性的神社，參道上連著朱紅色鳥居，下雪時紅白對比很漂亮，往上走可以看到海港。社務所是小樽市指定的歷史建築，可以求御朱印，也有鯡魚造型的北海道限定籤。',note:'離 JR 南小樽站走路約 8–15 分，2/12 早上去完雷除志ん古可以順路過去。有坡道和石階，結冰很滑，長輩可以搭計程車到上面。有名的花手水只有 4–10 月，冬天看不到。',mapQuery:'住吉神社 小樽市住ノ江'},
+  'KINOTOYA BAKE ポールタウン店':{desc:'札幌甜點店 KINOTOYA 的現烤起司塔，在地下街裡，不用走雪地。',hours:'約 10:00–20:00（有資料寫到 21:00）',fullDesc:'招牌是現烤起司塔，趁熱吃外皮酥脆、內餡濃郁；牛奶霜淇淋也很受歡迎。店在大通站和薄野站之間的地下街「ポールタウン」，逛街時可以當點心。電話 011-219-6161。'},
+  'Baristart coffee':{desc:'可以挑北海道牛奶的拿鐵小店，不同牛奶喝起來味道不一樣。',hours:'約 10:00–18:00（各來源不一，出發前確認）',fullDesc:'特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。'}
+};
+function applyCustomIntros(){
+  const find=n=>{const q=String(n||'').replace(/\s+/g,' ').trim().toLowerCase();const k=Object.keys(CUSTOM_INTRO).find(x=>x.toLowerCase()===q);return k&&CUSTOM_INTRO[k];};
+  let spotCh=false,shopCh=false;
+  Object.entries(customSpotsStore||{}).forEach(([i,arr])=>(Array.isArray(arr)?arr:[]).forEach((sp,j)=>{
+    if(!sp||sp.deleted||sp.introV)return;const k=`d${i}-c${j}`,it=find(currentFieldValue(k,'name',sp.name));
+    if(!it||!/^您親自新增的/.test(String(currentFieldValue(k,'desc',sp.desc)||'')))return;
+    sp.desc=it.desc;sp.fullDesc=it.fullDesc;['hours','note','mapQuery'].forEach(f=>{if(it[f]&&!sp[f])sp[f]=it[f];});
+    sp.introV=1;spotCh=true;
+  }));
+  eatShopStore.forEach(c=>{
+    if(!c||c.introV||String(c.note||'').trim()||fieldOverrideStore[fieldOverrideKey('es:'+c.id,'desc')])return;
+    const it=find(currentFieldValue('es:'+c.id,'name',c.name));if(!it)return;
+    c.note=it.desc;c.fullDesc=it.fullDesc;c.hours=it.hours;c.introV=1;shopCh=true;
+  });
+  if(spotCh)persistCustomSpots();if(shopCh)persistEatShop();
+  return spotCh||shopCh;
+}
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
   try{
@@ -620,6 +647,7 @@ async function initCloudSync(){
     await reconcileInitialCloudData();
     cloudSync.ready=true; cloudSync.lastError=null; updateSyncStatus();
     try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(applyCustomIntros()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(hideRetiredSpotsOnce()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     setTimeout(()=>{migrateLocalMediaEverywhere().catch(e=>console.warn(e)).then(()=>migrateOldProjectMedia()).catch(e=>console.warn(e));},1500);
     clearInterval(cloudSync.pollTimer); cloudSync.pollTimer=setInterval(pollCloudChanges,20000);
@@ -3435,7 +3463,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk76-2026-12-29';
+const APP_VERSION='hk77-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3935,7 +3963,7 @@ function missingIntros(){
     const day=days[spotDayStore[k]]||d,nav=val('mapQuery');
     out.push(`${day.date}｜${(CAT[sp.cat]||CAT.attraction).label}｜${val('name')||sp.name}${nav?`｜${nav}`:''}`);
   }));
-  eatShopStore.forEach(c=>{if(c&&!c.deleted&&c.name&&!String(c.note||'').trim())out.push(`吃逛｜${c.kind==='shop'?'購物':'美食'}｜${c.name}${c.area?`（${c.area}）`:''}${c.mapQuery?`｜${c.mapQuery}`:''}`);});
+  eatShopStore.forEach(c=>{if(c&&!c.deleted&&c.name&&!String(c.note||'').trim()&&!fieldOverrideStore[fieldOverrideKey('es:'+c.id,'desc')])out.push(`吃逛｜${c.kind==='shop'?'購物':'美食'}｜${c.name}${c.area?`（${c.area}）`:''}${c.mapQuery?`｜${c.mapQuery}`:''}`);});
   return out;
 }
 async function copyMissingIntros(){
@@ -4364,7 +4392,7 @@ function toggleNoteDone(key,ni){
 /* ---------- 吃逛資料本體與「排入日期」 ---------- */
 let eatPlanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_plan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistEatPlan(){safeSetItem('hokkaido_eat_plan',eatPlanStore);}
-function eatCustomSpot(c){return S(c.name,c.kind==='shop'?'shopping':'food',c.note||'',{mapQuery:c.mapQuery||null});}
+function eatCustomSpot(c){return S(c.name,c.kind==='shop'?'shopping':'food',c.note||'',{mapQuery:c.mapQuery||null,fullDesc:c.fullDesc||null,hours:c.hours||null});}
 /* hk15（移植 v78）：自己新增的吃逛項目，卡片用詳情頁上傳的照片當封面，名稱／簡介以詳情頁修改後的為準 */
 function esCardData(c){
   const key='es:'+c.id,spot=eatCustomSpot(c);
@@ -6627,7 +6655,7 @@ function placePos(key,name){
 }
 function placeItems(kind){
   const base=collectEatShop(kind).filter(o=>isSapporoArea(o.area)).map(o=>({key:o.key,name:o.name,kind,area:o.area,hours:o.hours,desc:o.desc,nav:o.nav,custom:false}));
-  const cus=eatShopStore.filter(c=>c.kind===kind&&isSapporoArea(c.area)).map(c=>({...esCardData(c),kind,area:c.area||'',hours:currentFieldValue('es:'+c.id,'hours',null)||'',custom:true,editId:c.id}));
+  const cus=eatShopStore.filter(c=>c.kind===kind&&isSapporoArea(c.area)).map(c=>({...esCardData(c),kind,area:c.area||'',hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',custom:true,editId:c.id}));
   return [...base,...cus].map(o=>{const p=placePos(o.key,o.name);return {...o,pos:p.pos,approx:p.approx};});
 }
 function placeAll(){return [...placeItems('eat'),...placeItems('shop')];}
