@@ -2819,10 +2819,15 @@ async function migrateOldProjectMedia(){
         try{
           let res=imgCache?await imgCache.match(oldUrl):null;
           if(!res||res.type==='opaque'||!res.ok){res=null;try{const r=await fetch(oldUrl,{mode:'cors',cache:'force-cache'});if(r.ok)res=r;}catch(e){}}
-          if(!res)continue; /* 這支手機沒有、舊雲端也還讀不到：保留舊網址，下次再試 */
-          const blob=await res.blob();if(!blob.size)continue;
           const oldPath=decodeURIComponent(oldUrl.slice(pre.find(x=>oldUrl.startsWith(x)).length).split('?')[0]);
           const path='moved/'+oldPath;
+          if(!res){
+            /* hk74：手機沒有、舊雲端也讀不到時，看看新雲端是不是已經有了（例如從 Supabase 後台手動搬到 moved/ 資料夾）：有就直接換網址 */
+            const newUrl=publicMediaUrl(path);
+            try{const h=await fetch(newUrl,{method:'HEAD',cache:'no-store'});if(h.ok){done[oldUrl]=newUrl;saveDone();}}catch(e){}
+            continue; /* 都沒有：保留舊網址，下次再試 */
+          }
+          const blob=await res.blob();if(!blob.size)continue;
           await ensureAuthToken();
           const r=await fetch(`${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'POST',headers:storageHeaders(blob.type||'image/jpeg'),body:blob});
           const t=await r.text();
@@ -3409,7 +3414,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk73-2026-12-28';
+const APP_VERSION='hk74-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
