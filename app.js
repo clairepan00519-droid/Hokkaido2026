@@ -267,7 +267,7 @@ const SUPABASE_ANON_KEY = ((window.HOKKAIDO_CONFIG||{}).SUPABASE_ANON_KEY||"").t
 const CLOUD_CONFIGURED = !!(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 const SYNC_META_KEY = 'hokkaido_sync_meta_v3';
-const SYNC_KEYS = ['hokkaido_meet','hokkaido_backplan','hokkaido_notes','hokkaido_info_overrides','hokkaido_field_overrides','hokkaido_photos','hokkaido_covers','hokkaido_custom_spots','hokkaido_order','hokkaido_block_order','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps','hokkaido_pack','hokkaido_shop','hokkaido_rules','hokkaido_docs','hokkaido_hidden_fixed_spots','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_photo_pos','hokkaido_marks','hokkaido_livelinks','hokkaido_mama','hokkaido_surprises','hokkaido_tips_seen','hokkaido_eat_area','hokkaido_eat_plan','hokkaido_detail_covers','hokkaido_hidden_orig','hokkaido_transport_custom','hokkaido_eat_area_custom','hokkaido_sub_spots','hokkaido_spot_day','hokkaido_eat_area_order','hokkaido_todos','hokkaido_reviews','hokkaido_place_pos','hokkaido_place_ug','hokkaido_timeline','hokkaido_board'];
+const SYNC_KEYS = ['hokkaido_meet','hokkaido_backplan','hokkaido_notes','hokkaido_info_overrides','hokkaido_field_overrides','hokkaido_photos','hokkaido_covers','hokkaido_custom_spots','hokkaido_order','hokkaido_block_order','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps','hokkaido_pack','hokkaido_shop','hokkaido_rules','hokkaido_docs','hokkaido_hidden_fixed_spots','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_photo_pos','hokkaido_marks','hokkaido_livelinks','hokkaido_mama','hokkaido_surprises','hokkaido_tips_seen','hokkaido_eat_area','hokkaido_eat_plan','hokkaido_detail_covers','hokkaido_hidden_orig','hokkaido_transport_custom','hokkaido_eat_area_custom','hokkaido_sub_spots','hokkaido_spot_day','hokkaido_eat_area_order','hokkaido_todos','hokkaido_reviews','hokkaido_place_pos','hokkaido_place_ug','hokkaido_timeline','hokkaido_board','hokkaido_visited','hokkaido_locs'];
 const MEDIA_SYNC_KEYS = new Set(['hokkaido_photos','hokkaido_covers','hokkaido_route_maps','hokkaido_transport_extras','hokkaido_foliage_maps']);
 const STRUCTURED_LIST_KEYS = new Set(['hokkaido_shop','hokkaido_rules','hokkaido_todos','hokkaido_docs','hokkaido_transport_cards','hokkaido_eatshop','hokkaido_livelinks','hokkaido_surprises']);
 const cloudSync = {enabled:false, starting:false, applyingRemote:false, pending:{}, timer:null, pollTimer:null, lastError:null, ready:false};
@@ -836,7 +836,7 @@ function flushPendingDayRender(){
 }
 function applyStoreUpdate(key,jsonStr){
   let parsed;try{parsed=JSON.parse(jsonStr);}catch(e){return;}
-  switch(key){case'hokkaido_notes':notesStore=parsed;break;case'hokkaido_info_overrides':infoOverrideStore=parsed||{};break;case'hokkaido_field_overrides':fieldOverrideStore=parsed||{};break;case'hokkaido_photos':photoStore=parsed;break;case'hokkaido_covers':coverStore=parsed;break;case'hokkaido_custom_spots':customSpotsStore=parsed;break;case'hokkaido_order':orderStore=parsed;break;case'hokkaido_block_order':blockOrderStore=parsed;break;case'hokkaido_route_maps':routeMapStore=parsed;break;case'hokkaido_transport_extras':transportExtrasStore=parsed||{};break;case'hokkaido_foliage_maps':foliageMapStore=Array.isArray(parsed)?parsed:[];renderFoliageMaps();return;case'hokkaido_pack':packData=migratePackCategoryNames(parsed);window._packLive=packData;if(isPackComposerEditing()){window._packRemoteRenderPending=true;}else{renderPackList();}return;case'hokkaido_shop':shopData=normalizeStructuredList('hokkaido_shop',parsed);renderShopList();return;case'hokkaido_rules':rulesData=normalizeStructuredList('hokkaido_rules',parsed);renderRulesList();return;case'hokkaido_docs':docsData=mergeDocsWithDefaults(parsed);persistDocs();renderDocsList();return;case'hokkaido_transport_cards':transportCardsData=normalizeStructuredList('hokkaido_transport_cards',parsed);renderTransportCards();return;case'hokkaido_eatshop':eatShopStore=normalizeStructuredList('hokkaido_eatshop',parsed);if(typeof activeDay==='string')renderDayContent();return;case'hokkaido_photo_pos':photoPosStore=parsed||{};safeRenderDayContent();return;case'hokkaido_marks':marksStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderMarksBar();safeRenderDayContent();return;case'hokkaido_livelinks':liveData=normalizeStructuredList('hokkaido_livelinks',parsed);renderLive();return;case'hokkaido_surprises':surprisesData=normalizeStructuredList('hokkaido_surprises',parsed);renderSurpriseAdmin();return;case'hokkaido_tips_seen':tipsSeen=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};return;case'hokkaido_transport_custom':transportCustomStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_detail_covers':detailCoverStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_hidden_orig':hiddenOrigStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_plan':eatPlanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area':eatAreaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_mama':mamaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};refreshMamaButtons(null);if(document.getElementById('mamaModal'))renderMamaList();return;case'hokkaido_hidden_fixed_spots':hiddenFixedSpotsStore=parsed||{};safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();return;case'hokkaido_sub_spots':subSpotStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area_custom':eatAreaCustom=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;case'hokkaido_spot_day':spotDayStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderDayChips();safeRenderDayContent();return;case'hokkaido_place_pos':placePosStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_place_ug':placeUgStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_board':{const prev=boardStore;boardStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};onBoardRemote(prev);return;}case'hokkaido_meet':meetStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();break;case'hokkaido_backplan':backplanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();break;case'hokkaido_timeline':timelineStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_reviews':reviewStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_todos':todoData=normalizeStructuredList('hokkaido_todos',parsed);renderTodos();return;case'hokkaido_eat_area_order':eatAreaOrder=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;default:return;}
+  switch(key){case'hokkaido_locs':onLocRemote(parsed);return;case'hokkaido_visited':visitStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};pmRefresh();return;case'hokkaido_notes':notesStore=parsed;break;case'hokkaido_info_overrides':infoOverrideStore=parsed||{};break;case'hokkaido_field_overrides':fieldOverrideStore=parsed||{};break;case'hokkaido_photos':photoStore=parsed;break;case'hokkaido_covers':coverStore=parsed;break;case'hokkaido_custom_spots':customSpotsStore=parsed;break;case'hokkaido_order':orderStore=parsed;break;case'hokkaido_block_order':blockOrderStore=parsed;break;case'hokkaido_route_maps':routeMapStore=parsed;break;case'hokkaido_transport_extras':transportExtrasStore=parsed||{};break;case'hokkaido_foliage_maps':foliageMapStore=Array.isArray(parsed)?parsed:[];renderFoliageMaps();return;case'hokkaido_pack':packData=migratePackCategoryNames(parsed);window._packLive=packData;if(isPackComposerEditing()){window._packRemoteRenderPending=true;}else{renderPackList();}return;case'hokkaido_shop':shopData=normalizeStructuredList('hokkaido_shop',parsed);renderShopList();return;case'hokkaido_rules':rulesData=normalizeStructuredList('hokkaido_rules',parsed);renderRulesList();return;case'hokkaido_docs':docsData=mergeDocsWithDefaults(parsed);persistDocs();renderDocsList();return;case'hokkaido_transport_cards':transportCardsData=normalizeStructuredList('hokkaido_transport_cards',parsed);renderTransportCards();return;case'hokkaido_eatshop':eatShopStore=normalizeStructuredList('hokkaido_eatshop',parsed);if(typeof activeDay==='string')renderDayContent();return;case'hokkaido_photo_pos':photoPosStore=parsed||{};safeRenderDayContent();return;case'hokkaido_marks':marksStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderMarksBar();safeRenderDayContent();return;case'hokkaido_livelinks':liveData=normalizeStructuredList('hokkaido_livelinks',parsed);renderLive();return;case'hokkaido_surprises':surprisesData=normalizeStructuredList('hokkaido_surprises',parsed);renderSurpriseAdmin();return;case'hokkaido_tips_seen':tipsSeen=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};return;case'hokkaido_transport_custom':transportCustomStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_detail_covers':detailCoverStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_hidden_orig':hiddenOrigStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_plan':eatPlanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area':eatAreaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_mama':mamaStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};refreshMamaButtons(null);if(document.getElementById('mamaModal'))renderMamaList();return;case'hokkaido_hidden_fixed_spots':hiddenFixedSpotsStore=parsed||{};safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();return;case'hokkaido_sub_spots':subSpotStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_eat_area_custom':eatAreaCustom=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;case'hokkaido_spot_day':spotDayStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};renderDayChips();safeRenderDayContent();return;case'hokkaido_place_pos':placePosStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_place_ug':placeUgStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};if(typeof activeDay==='string')safeRenderDayContent();return;case'hokkaido_board':{const prev=boardStore;boardStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};onBoardRemote(prev);return;}case'hokkaido_meet':meetStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();break;case'hokkaido_backplan':backplanStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();break;case'hokkaido_timeline':timelineStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_reviews':reviewStore=(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))?parsed:{};safeRenderDayContent();return;case'hokkaido_todos':todoData=normalizeStructuredList('hokkaido_todos',parsed);renderTodos();return;case'hokkaido_eat_area_order':eatAreaOrder=Array.isArray(parsed)?parsed:[];safeRenderDayContent();return;default:return;}
   safeRenderDayContent();if(typeof updateSpotCount==='function')updateSpotCount();
 }
 function scheduleCloudPush(key,valueObj){
@@ -1766,6 +1766,7 @@ function navItinerary(){
 function syncNavState(){
   const sub=typeof activeDay!=='number'||['weather','transport','routemap','eat'].includes(activeSubTabStore[activeDay]);
   document.querySelector('.nav-btn[data-nav-tab="itinerary"]')?.classList.toggle('in-sub',sub);
+  pmSync();
 }
 function centerDayChip(){
   const go=()=>{const c=dayScroll.querySelector('.day-chip.active');if(c&&dayScroll.clientWidth)dayScroll.scrollLeft+=c.getBoundingClientRect().left+c.offsetWidth/2-dayScroll.getBoundingClientRect().left-dayScroll.clientWidth/2;};
@@ -1779,7 +1780,7 @@ async function shareDay(i){
 
 const FALLBACK_IMAGE='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CDDBF3"/><stop offset="1" stop-color="#ABC2EC"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M0 520 L260 330 L430 450 L640 260 L900 480 L1200 360 V700 H0Z" fill="#7DA1DE" opacity=".55"/><path d="M0 600 Q300 520 600 590 T1200 580 V700 H0Z" fill="#F7F3EA"/><text x="600" y="315" text-anchor="middle" font-size="58" font-family="sans-serif" fill="#27478C">北海道冬旅</text><text x="600" y="380" text-anchor="middle" font-size="26" font-family="sans-serif" fill="#27478C">圖片暫時無法載入</text></svg>`);
 const OLD_CLOUD_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#E8EEF8"/><text x="400" y="225" text-anchor="middle" font-size="44" font-family="sans-serif" fill="#334986">☁️ 照片在舊雲端</text><text x="400" y="295" text-anchor="middle" font-size="30" font-family="sans-serif" fill="#5B6B8F">舊雲端暫停中，恢復後會自動搬過來</text></svg>');
-function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied)return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';
+function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied||img.classList.contains('leaflet-tile'))return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';
   /* hk73：舊雲端（額度用完暫停）的照片：顯示說明，不是壞掉；照片紀錄都還在 */
   const src=img.getAttribute('src')||'';img.src=/ieiiqpscadmgyaupnbsn\.supabase\.co/.test(src)?OLD_CLOUD_IMG:FALLBACK_IMAGE;}
 /* hk88：卡片名稱直接拿去搜尋會找錯或找不到的，換成店名＋分店／城市。只換導航用的搜尋詞，卡片文字不變 */
@@ -1835,7 +1836,7 @@ function renderDayChips(){
   dayScroll.innerHTML = `<button class="today-chip" onclick="goToToday()">今日</button>`
     +`<div class="day-chip special-chip ${activeDay==='eat'?'active':''}" onclick="setActiveDay('eat')"><div class="d"><img class="chip-ic" src="images/nav-food.webp" alt=""></div><div class="m">吃·北海道</div></div>`
     +`<div class="day-chip special-chip ${activeDay==='shop'?'active':''}" onclick="setActiveDay('shop')"><div class="d"><img class="chip-ic" src="images/nav-shopping.webp" alt=""></div><div class="m">逛·北海道</div></div>`
-    +`<div class="day-chip special-chip map-chip ${activeDay==='map'?'active':''}" onclick="setActiveDay('map')"><div class="d"><img class="chip-ic" src="images/nav-route.webp" alt=""></div><div class="m">札幌地圖</div></div>`
+    +`<div class="day-chip special-chip map-chip ${activeDay==='map'?'active':''}" onclick="setActiveDay('map')"><div class="d"><img class="chip-ic" src="images/nav-route.webp" alt=""></div><div class="m">逛吃地圖</div></div>`
     +days.map((d,i)=>`
     <div class="day-chip ${i===activeDay?'active':''} ${i===today?'is-today':''}${daySnowy(i)?' snowy':''}" data-i="${i}"${daySnowy(i)?' title="預報大雪或強風"':''} onclick="setActiveDay(${i})">
       <div class="d">${d.date}</div>
@@ -2169,7 +2170,7 @@ function renderDayContent(){
   if(window._detailKey)setTimeout(()=>{if(document.getElementById('spotDetailSheet'))renderSpotDetail(false);},0);
   const keepY=window.scrollY,backY=()=>{if(Math.abs(window.scrollY-keepY)>2)window.scrollTo({top:keepY,behavior:'auto'});};
   if(activeDay==='map'){renderPlaceMapView();renderDayTools();syncToolView();backY();return;}
-  if(typeof mapUI!=='undefined'&&mapUI.map)destroyPlaceMap();
+  pmSync();
   if(typeof activeDay==='string'){renderEatShopView(activeDay);renderDayTools();syncToolView();backY();return;}
   renderDayTools();
   rememberOpenSpotCards();
@@ -3659,7 +3660,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk89-2026-12-29';
+const APP_VERSION='hk90-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4805,7 +4806,7 @@ function renderEatShopView(kind){
   const orphan=custom.filter(c=>!used.has(c.id));
   const orphanHTML=orphan.length?`<section class="eatshop-group"><h3><span>我的收藏（未分區）</span></h3><div class="gall-grid">${orphan.map(c=>gallCardHTML({...esCardData(c),kind,area:c.area,editId:c.id})).join('')}</div></section>`:'';
   const chips=allEatAreas().map((a,gi)=>({a,gi})).filter(({a})=>items.some(it=>it.area===a)||custom.some(c=>c.area===a)).map(({a,gi})=>`<button type="button" onclick="document.getElementById('eatshop-g${gi}')?.scrollIntoView({behavior:'smooth',block:'start'})">${escHtml(a)}</button>`).join('');
-  dayContent.innerHTML=`<button type="button" class="eatshop-mapbtn" onclick="setActiveDay('map')"><img src="images/nav-route.webp" alt=""><span><b>打開札幌吃逛地圖</b><small>看位置、距離，哪些可以走地下不用踩雪</small></span><em>›</em></button><div class="eatshop-hero"><img class="eh-ic" src="${isEat?NAV_IC.food:NAV_IC.shopping}" alt=""><h2>${word}·北海道</h2></div>
+  dayContent.innerHTML=`<button type="button" class="eatshop-mapbtn" onclick="setActiveDay('map')"><img src="images/nav-route.webp" alt=""><span><b>打開逛吃地圖</b><small>看位置、距離，哪些可以走地下不用踩雪</small></span><em>›</em></button><div class="eatshop-hero"><img class="eh-ic" src="${isEat?NAV_IC.food:NAV_IC.shopping}" alt=""><h2>${word}·北海道</h2></div>
     ${chips?`<div class="eatshop-chips">${chips}</div>`:''}
     ${sections||emptyArtHTML('目前沒有候選項目。')}${orphanHTML}
     ${removedEatShopHTML(kind)}
@@ -6897,419 +6898,7 @@ function printMemories(){
   Promise.race([Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))),new Promise(r=>setTimeout(r,6000))]).then(()=>window.print());
 }
 
-/* =====================================================================
-   hk29：札幌吃逛地圖（移植京丹雅行 v75／v76／v82）＋地下街判斷
-   ===================================================================== */
-/* hk29：札幌吃逛地圖獨立成一個晶片 */
-function isSapporoArea(a){return !!a&&!['小樽','千歲・支笏湖'].includes(a);}
-function renderPlaceMapView(){
-  destroyPlaceMap();
-  dayContent.innerHTML=placeMapHTML();
-  initPlaceMap();
-}
-function openPlaceOnMap(key,pick){
-  mapUI.sel=key;mapUI.area='';mapUI.focusSel=true;
-  const o=placeByKey(key);
-  if(o&&mapUI.show!=='all'&&mapUI.show!==o.kind)mapUI.show='all';
-  if(typeof closeSpotDetail==='function')closeSpotDetail();
-  activeDay='map';renderDayChips();renderDayContent();
-  if(pick)setTimeout(()=>placePickFor(key),200);
-  setTimeout(()=>document.querySelector('.pm-card')?.scrollIntoView({behavior:'smooth',block:'start'}),60);
-}
-/* 約略位置（依地址估算，請在編輯模式拖曳校正；你校正過就以你的為準）。不確定的店不放，請在地圖上點一下標位置 */
-const PLACE_SEED={
-  'スープカレーGARAKU sitatte sapporo店':[43.06364,141.35184], // 北2西3 sitatte sapporo
-  '寿司と炉端焼 四季花まる 北口店':[43.06999,141.35379], // 北7西1 NCO札幌B1
-  'シハチ鮮魚店 狸COMICHI店':[43.05785,141.35666], // 南2西1 狸COMICHI
-  // 以下依店家地址對照 OpenStreetMap 街區標示定位（約略），可在編輯模式拖曳校正
-  '極上だしスープカレー おだし食堂 札幌大通狸小路 本店':[43.05821,141.35666], // 南2西1
-  'Soul Store Sapporo Odori':[43.05629,141.34820], // 南3西7，面狸小路7丁目
-  'ラマイ 札幌中央店':[43.05476,141.34354], // 南4西10
-  'スープカレー奥芝商店 駅前創成寺':[43.06688,141.35376], // 北4西1 ホクレンビルB1
-  '海膽專門店 世壱屋 札幌南二條店':[43.05839,141.35838], // 南2東1
-  'とんかつ檍':[43.0566,141.3551], // 南3西2（すすきの店，依街區推算）
-  'Trattoria KUJIRA sapporo':[43.05464,141.33971], // 南3西12
-  '雨は、やさしく NO,2':[43.07092,141.35886], // 東區北7東3
-  '春楡珈琲':[43.05427,141.34463], // 南4西9
-  'GELATERIA La Giostra':[43.05625,141.34788], // 南3西7 たぬきスクエア（狸小路7丁目）
-  'Milk & Parfait White Cosy':[43.06795,141.35163], // 北5西2 Stellar Place B1
-  'パフェ、珈琲、酒、佐々木':[43.05801,141.35661], // 南2西1 アスカビルB1
-  'MÓNT・JÉLI. CAKE SHOP':[43.04840,141.35383] // 南9西4（中島公園站旁）
-};
-const AREA_POINTS={'札幌站周邊':[43.06750,141.35150],'大通・狸小路':[43.05900,141.35350],'札幌其他':[43.06200,141.35400]};
-var placePosStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_place_pos'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
-function persistPlacePos(){safeSetItem('hokkaido_place_pos',placePosStore);}
-/* 家＝JRタワーホテル 日航札幌（札幌站東側、直通地下街）。位置是約略的，編輯模式可拖曳校正，校正結果同步給家人 */
-const HOMES=[
-  {key:'home:nikko',name:'JRタワーホテル 日航札幌',short:'日航札幌（家）',area:'札幌站周邊',pos:[43.06810,141.35240]}
-];
-function homeItems(){
-  return HOMES.map(h=>{const u=placePosStore[h.key];const ok=u&&isFinite(u.lat)&&isFinite(u.lng);
-    return {key:h.key,name:h.name,short:h.short,kind:'home',home:true,area:h.area,nav:h.name,hours:'',pos:ok?{lat:u.lat,lng:u.lng}:{lat:h.pos[0],lng:h.pos[1]},approx:!ok};});
-}
-var mapUI={map:null,show:'all',sel:null,pick:null,view:null,unlocked:null,big:false,area:'',layer:null,fitNext:true};
-
-function loadLeaflet(){
-  if(window.L&&window.L.map)return Promise.resolve(window.L);
-  if(window._leafletP)return window._leafletP;
-  window._leafletP=new Promise((res,rej)=>{
-    if(!document.getElementById('leafletCss')){const l=document.createElement('link');l.id='leafletCss';l.rel='stylesheet';l.href='leaflet.css?v=hk29';document.head.appendChild(l);}
-    const sc=document.createElement('script');sc.src='leaflet.js?v=hk29';sc.onload=()=>res(window.L);sc.onerror=()=>{window._leafletP=null;rej(new Error('leaflet'));};document.head.appendChild(sc);
-  });
-  return window._leafletP;
-}
-/* ---- 座標解析：貼「35.01,135.76」或 Google 地圖網址（@緯度,經度／!3d..!4d..／q=／ll=）都可以 ---- */
-function parseLatLng(text){
-  const t=decodeURIComponent(String(text||'')).trim();if(!t)return null;
-  const ok=(a,b)=>{a=Number(a);b=Number(b);return isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?{lat:a,lng:b}:null;};
-  let m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(m)return ok(m[1],m[2]);
-  m=t.match(/@(-?\d+\.\d+),\s*(-?\d+\.\d+)/);if(m)return ok(m[1],m[2]);
-  m=t.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/);if(m)return ok(m[1],m[2]);
-  m=t.match(/^\s*(-?\d{1,2}\.\d+)\s*[,，\s]\s*(-?\d{1,3}\.\d+)\s*$/);if(m)return ok(m[1],m[2]);
-  return null;
-}
-function distM(a,b){
-  const R=6371000,rad=x=>x*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);
-  const h=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
-  return 2*R*Math.asin(Math.sqrt(h));
-}
-function fmtDist(m){return m<1000?`${Math.round(m/10)*10} 公尺`:`${(m/1000).toFixed(1)} 公里`;}
-function walkMin(m){return Math.max(1,Math.round(m*1.3/80));}   /* 直線距離 ×1.3 ≈ 實際步行路徑，80 公尺／分 */
-
-function placePos(key,name){
-  const u=placePosStore[key];
-  if(u&&isFinite(u.lat)&&isFinite(u.lng))return {pos:u,approx:false};
-  const sd=PLACE_SEED[name];
-  if(sd)return {pos:{lat:sd[0],lng:sd[1]},approx:true};
-  return {pos:null,approx:false};
-}
-function placeItems(kind){
-  const base=collectEatShop(kind).filter(o=>isSapporoArea(o.area)).map(o=>({key:o.key,name:o.name,kind,area:o.area,hours:o.hours,desc:o.desc,nav:o.nav,custom:false}));
-  const cus=eatShopStore.filter(c=>c.kind===kind&&isSapporoArea(c.area)).map(c=>({...esCardData(c),kind,area:c.area||'',hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',custom:true,editId:c.id}));
-  return [...base,...cus].map(o=>{const p=placePos(o.key,o.name);return {...o,pos:p.pos,approx:p.approx};});
-}
-function placeAll(){return [...placeItems('eat'),...placeItems('shop')];}
-function placeByKey(key){return placeAll().find(o=>o.key===key)||homeItems().find(o=>o.key===key)||null;}
-function setPlacePos(key,lat,lng){placePosStore[key]={lat:Math.round(lat*1e6)/1e6,lng:Math.round(lng*1e6)/1e6};persistPlacePos();}
-function clearPlacePos(key){delete placePosStore[key];persistPlacePos();}
-
-function destroyPlaceMap(){
-  if(mapUI.map){try{const c=mapUI.map.getCenter();mapUI.view={lat:c.lat,lng:c.lng,z:mapUI.map.getZoom()};mapUI.map.remove();}catch(e){}}
-  mapUI.map=null;mapUI.layer=null;
-}
-function kindsShown(){return mapUI.show==='eat'?['eat']:mapUI.show==='shop'?['shop']:['eat','shop'];}
-function placeMapHTML(){
-  const areas=['全部',...allEatAreas().filter(isSapporoArea)];
-  if(mapUI.unlocked==null)mapUI.unlocked=true; /* v82：手機也預設可以直接用手指拖曳、兩指縮放 */
-  const shows=[['all','美食＋逛街'],['eat','只看美食'],['shop','只看逛街']];
-  return `<section class="pm-card"><div class="pm-head"><b>札幌吃逛地圖</b><small>點圖釘看距離與能不能走地下；「家」是日航札幌</small></div>
-  <div class="pm-seg" role="tablist">${shows.map(([k,l])=>`<button type="button" data-show="${k}" class="${mapUI.show===k?'on':''}" onclick="placeMapShow('${k}')">${l}</button>`).join('')}</div>
-  <div class="pm-areas">${areas.map(a=>`<button type="button" data-area="${escAttr(a)}" class="${(mapUI.area||'全部')===a?'on':''}" onclick="placeMapArea('${jsQuote(a)}')">${escHtml(a)}</button>`).join('')}</div>
-  <div class="pm-wrap${mapUI.big?' big':''}"><div id="placeMap"></div><button type="button" class="pm-reset" onclick="placeMapReset()">↺ 回到初始畫面</button><button type="button" class="pm-locked" id="pmLocked" onclick="placeMapAct('lock')"${mapUI.unlocked?' hidden':''}>🔒 地圖已鎖定<br><small>點這裡就可以移動地圖</small></button><div class="pm-peek" id="pmPeek" hidden></div><div class="pm-pickbar" id="placePickBar" hidden></div><div class="pm-loading" id="placeMapLoading">地圖載入中…</div></div>
-  <div class="pm-opts"><button type="button" data-act="lock" class="${mapUI.unlocked?'on':''}" onclick="placeMapAct('lock')">${lockLabel()}</button><button type="button" data-act="ugonly" class="${mapUI.ugOnly?'on':''}" onclick="placeMapUgOnly()">${mapUI.ugOnly?'❄ 顯示全部':'❄ 只看不用走雪地'}</button><button type="button" data-act="big" onclick="placeMapAct('big')">${mapUI.big?'縮小地圖':'放大地圖'}</button><button type="button" class="edit-only" onclick="placeMapAct('new')">＋ 在地圖上新增地點</button></div>
-  <div class="pm-legend"><span><i class="lg eat"></i>美食</span><span><i class="lg shop"></i>逛街</span><span><i class="lg home"></i>家（住的飯店）</span><span><i class="lg approx"></i>約略位置</span><span><i class="lg ug"></i>地下街</span><span><i class="lg roof"></i>有屋頂商店街</span></div>
-  <a class="pm-extlink" href="https://uu-nippon.jp/gnomemap/sapporo_chika/index_zh.html#15/43.0618/141.3541" target="_blank" rel="noopener">🗺 札幌地下街詳細地圖 ↗<small>出口編號、連通的大樓都查得到；本頁地下街線條也是依這張圖描的</small></a>
-  <div id="placeInfo" class="pm-info"></div><div id="placeUnpinned" class="pm-unpinned edit-only"></div></section>`;
-}
-function lockLabel(){return mapUI.unlocked?'🔒 鎖定地圖（只想捲動頁面時）':'🔓 解除鎖定，可以移動地圖';}
-function pinIcon(o,sel){
-  const img=o.kind==='shop'?NAV_IC.shopping:NAV_IC.food;
-  return L.divIcon({className:'pm-pin-wrap',iconSize:[40,40],iconAnchor:[20,20],html:`<div class="pin pin-${o.kind}${o.approx?' approx':''}${sel?' sel':''}"><img src="${img}" alt=""><i class="ug-dot ${ugOf(o).level}"></i></div>`});
-}
-function homeIcon(h,sel){
-  return L.divIcon({className:'pm-pin-wrap',iconSize:[44,44],iconAnchor:[22,22],html:`<div class="pin pin-home${sel?' sel':''}"><span>家</span></div>`});
-}
-async function initPlaceMap(){
-  let L_;try{L_=await loadLeaflet();}catch(e){const el=document.getElementById('placeMapLoading');if(el)el.textContent='地圖元件載入失敗，請重新整理再試。';return;}
-  const host=document.getElementById('placeMap');if(!host)return;
-  if(mapUI.map){try{mapUI.map.remove();}catch(e){}mapUI.map=null;}
-  const map=L.map(host,{zoomControl:true,attributionControl:true,dragging:!!mapUI.unlocked,touchZoom:!!mapUI.unlocked,scrollWheelZoom:false,doubleClickZoom:!!mapUI.unlocked,boxZoom:false,tap:true,zoomSnap:0.5});
-  mapUI.map=map;
-  try{L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,crossOrigin:true,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);}catch(e){}
-  mapUI.layer=L.layerGroup().addTo(map);
-  const fit=mapUI.fitNext||!mapUI.view;mapUI.fitNext=false;
-  if(!fit)map.setView([mapUI.view.lat,mapUI.view.lng],mapUI.view.z);
-  drawPlaceMap(fit);
-  if(mapUI.focusSel&&mapUI.sel){mapUI.focusSel=false;const o=placeByKey(mapUI.sel);if(o&&o.pos)map.setView([o.pos.lat,o.pos.lng],16);}
-  map.on('click',e=>{
-    if(!mapUI.pick){if(mapUI.sel){placeMapDeselect();}return;}
-    const p=mapUI.pick;mapUI.pick=null;
-    if(p.type==='set'){setPlacePos(p.key,e.latlng.lat,e.latlng.lng);mapUI.sel=p.key;toast_('已標好位置');placeMapRefresh();}
-    else if(p.type==='new'){addEatShopAt(p.kind||null,e.latlng.lat,e.latlng.lng);}
-    updatePickBar();
-  });
-  const ld=document.getElementById('placeMapLoading');if(ld)ld.hidden=true;
-  setTimeout(()=>{try{map.invalidateSize();}catch(e){}},120);
-  updatePickBar();renderPlaceInfo();renderUnpinned();renderPlacePeek();
-}
-function toast_(msg){try{showToast(msg);}catch(e){}}
-function drawPlaceMap(fit){
-  const map=mapUI.map;if(!map||!window.L||!mapUI.layer)return;
-  mapUI.layer.clearLayers();
-  drawUnderground(mapUI.layer);
-  const edit=document.body.classList.contains('mode-edit');
-  const pts=[],allPts=[];
-  const inArea=o=>!mapUI.area||o.area===mapUI.area;
-  homeItems().forEach(h=>{
-    const sel=mapUI.sel===h.key;
-    const mk=L.marker([h.pos.lat,h.pos.lng],{icon:homeIcon(h,sel),draggable:edit,zIndexOffset:sel?1100:600,keyboard:false}).addTo(mapUI.layer);
-    mk.bindTooltip(mapUI.sel?h.name:h.short,{direction:'bottom',offset:[0,18],className:'pm-tip pm-tip-home',permanent:!mapUI.sel});
-    mk.on('click',()=>selectPlace(h.key,true));
-    mk.on('dragend',()=>{const ll=mk.getLatLng();setPlacePos(h.key,ll.lat,ll.lng);mapUI.sel=h.key;placeMapRefresh();});
-    allPts.push([h.pos.lat,h.pos.lng]);
-    if(mapUI.area&&inArea(h))pts.push([h.pos.lat,h.pos.lng]);
-  });
-  kindsShown().flatMap(k=>placeItems(k)).forEach(o=>{
-    if(!o.pos)return;
-    if(mapUI.ugOnly&&['surface','unknown'].includes(ugOf(o).level))return;
-    const sel=mapUI.sel===o.key;
-    const mk=L.marker([o.pos.lat,o.pos.lng],{icon:pinIcon(o,sel),draggable:edit,zIndexOffset:sel?1000:200,riseOnHover:true}).addTo(mapUI.layer);
-    mk.on('click',()=>selectPlace(o.key,true));
-    mk.on('dragend',()=>{const ll=mk.getLatLng();setPlacePos(o.key,ll.lat,ll.lng);placeMapRefresh();});
-    mk.bindTooltip(o.name,{direction:'top',offset:[0,-16],className:'pm-tip'});
-    allPts.push([o.pos.lat,o.pos.lng]);
-    if(mapUI.area&&inArea(o))pts.push([o.pos.lat,o.pos.lng]);
-  });
-  const sel=mapUI.sel?placeByKey(mapUI.sel):null;
-  if(sel&&sel.pos){
-    nearbyFor(sel).lines.forEach(n=>{
-      L.polyline([[sel.pos.lat,sel.pos.lng],[n.o.pos.lat,n.o.pos.lng]],{color:n.o.kind==='shop'?'#D8602F':n.o.kind==='home'?'#27478C':'#2f8a52',weight:3,dashArray:'6 6',opacity:.85}).addTo(mapUI.layer);
-    });
-  }
-  if(fit){
-    const use=mapUI.area?pts:allPts;
-    if(mapUI.area&&!use.length&&AREA_POINTS[mapUI.area])map.setView(AREA_POINTS[mapUI.area],16);
-    else if(use.length>1)map.fitBounds(use,{padding:[34,34],maxZoom:17});
-    else if(use.length===1)map.setView(use[0],16);
-    else map.setView(AREA_POINTS['札幌站周邊'],15);
-  }
-}
-/* 離選取點最近的地點；選「家」時列出飯店附近的美食與逛街 */
-function nearbyFor(o){
-  const dist=x=>x.pos&&o.pos?{o:x,m:distM(o.pos,x.pos)}:null;
-  const near=list=>list.filter(x=>x.key!==o.key).map(dist).filter(Boolean).sort((a,b)=>a.m-b.m);
-  const homes=o.home?[]:near(homeItems());
-  if(o.home){
-    const groups=kindsShown().map(k=>({title:k==='eat'?'飯店附近的美食':'飯店附近的逛街',list:near(placeItems(k)).slice(0,5)}));
-    const lines=groups.flatMap(g=>g.list.slice(0,2)).sort((a,b)=>a.m-b.m).slice(0,4);
-    return {groups,homes,lines};
-  }
-  const opp=o.kind==='eat'?'shop':'eat';
-  const opps=near(placeItems(opp)),oppNear=opps.filter(x=>x.m<=1500).slice(0,5),oppList=oppNear.length?oppNear:opps.slice(0,3);
-  const groups=[{title:o.kind==='eat'?'吃完可以逛（離這裡最近）':'逛完可以吃（離這裡最近）',list:oppList,empty:`還沒有其他${o.kind==='eat'?'逛街':'美食'}點標上位置。`},{title:`附近也有${o.kind==='eat'?'美食':'逛街'}`,list:near(placeItems(o.kind)).slice(0,3)}];
-  return {groups,homes,lines:oppList.slice(0,3)};
-}
-function selectPlace(key,fromMap){
-  if(!mapUI.sel)mapUI.backY=window.scrollY;
-  mapUI.sel=key;
-  const o=placeByKey(key);
-  drawPlaceMap(false);renderPlaceInfo();renderPlacePeek();
-  if(o&&o.pos&&mapUI.map){try{
-    /* 把選到的點移到「小卡上方的可見區」中間，不被小卡蓋住 */
-    const map=mapUI.map,host=document.getElementById('placeMap'),card=document.getElementById('pmPeek');
-    let shift=0;
-    if(host&&card&&!card.hidden){const hr=host.getBoundingClientRect(),cr=card.getBoundingClientRect();const scale=host.clientHeight/(hr.height||1);shift=Math.max(0,(hr.bottom-cr.top))*scale/2;}
-    const pt=map.project([o.pos.lat,o.pos.lng],map.getZoom()).add([0,shift]);
-    map.panTo(map.unproject(pt,map.getZoom()),{animate:true});
-  }catch(e){}}
-  if(!fromMap){const w=document.querySelector('.pm-card');if(w)w.scrollIntoView({behavior:'smooth',block:'start'});}
-}
-/* 不想看這個點了：回到一開始的全覽畫面 */
-function placeMapReset(){
-  mapUI.sel=null;mapUI.area='';mapUI.pick=null;
-  placeMapSyncControls();updatePickBar();drawPlaceMap(true);renderPlaceInfo();renderPlacePeek();placeMapBack();
-}
-/* hk88：關閉後清單變短，畫面會掉到頁尾；回到點開之前的位置 */
-function placeMapBack(){
-  const card=document.querySelector('.pm-card');let y=mapUI.backY;mapUI.backY=null;
-  if(y==null)y=card?window.scrollY+card.getBoundingClientRect().top-90:0;
-  window.scrollTo({top:Math.max(0,y),behavior:'auto'});
-}
-function placeMapDeselect(){mapUI.sel=null;drawPlaceMap(false);renderPlaceInfo();renderPlacePeek();placeMapBack();}
-/* v82：點圖釘後，直接在地圖下緣跳出小卡（名稱、最近兩個點與步行時間、導航），不用往下捲才看得到 */
-function renderPlacePeek(){
-  const box=document.getElementById('pmPeek');if(!box)return;
-  const o=mapUI.sel?placeByKey(mapUI.sel):null;
-  if(!o){box.hidden=true;box.innerHTML='';return;}
-  const nb=o.pos?nearbyFor(o):null;
-  const near=nb?nb.groups.flatMap(g=>g.list).sort((a,b)=>a.m-b.m).slice(0,2):[];
-  const q=jsQuote(o.key);
-  box.innerHTML=`<div class="pk-top"><b>${o.home?'<i class="pm-home-tag">家</i>':''}${escHtml(o.name)}</b><button type="button" class="pk-x" onclick="placeMapDeselect()" aria-label="關閉">✕</button></div>
-    ${o.home?'':`<div class="pk-ug ${ugOf(o).level}">${escHtml(ugOf(o).short)}</div>`}
-    ${near.length?`<div class="pk-near">${near.map(n=>`<button type="button" onclick="selectPlace('${jsQuote(n.o.key)}',true)"><span>${escHtml(n.o.name)}</span><em>步行 ${walkMin(n.m)} 分</em></button>`).join('')}</div>`:''}
-    <div class="pk-btns"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${o.home?'':`<button type="button" onclick="openSpotDetail('${q}')">詳情</button>`}<button type="button" onclick="document.getElementById('placeInfo')?.scrollIntoView({behavior:'smooth',block:'start'})">更多距離 ↓</button></div>`;
-  box.hidden=false;
-}
-function placeMapSyncControls(){
-  document.querySelectorAll('.pm-areas button').forEach(b=>b.classList.toggle('on',b.dataset.area===(mapUI.area||'全部')));
-  document.querySelectorAll('.pm-seg button').forEach(b=>b.classList.toggle('on',b.dataset.show===mapUI.show));
-  const lk=document.querySelector('.pm-opts [data-act="lock"]');if(lk){lk.classList.toggle('on',!!mapUI.unlocked);lk.textContent=lockLabel();}
-  const uo=document.querySelector('.pm-opts [data-act="ugonly"]');if(uo){uo.classList.toggle('on',!!mapUI.ugOnly);uo.textContent=mapUI.ugOnly?'❄ 顯示全部':'❄ 只看不用走雪地';}
-  const bg=document.querySelector('.pm-opts [data-act="big"]');if(bg)bg.textContent=mapUI.big?'縮小地圖':'放大地圖';
-  document.querySelector('.pm-wrap')?.classList.toggle('big',!!mapUI.big);
-}
-function renderPlaceInfo(){
-  const box=document.getElementById('placeInfo');if(!box)return;
-  const o=mapUI.sel?placeByKey(mapUI.sel):null;
-  if(!o){box.innerHTML=`<p class="pm-hint">點地圖上的圖釘，會列出離它最近的地點、直線距離與步行時間。也可以先從飯店看附近：</p><div class="pm-homebtns">${homeItems().map(h=>`<button type="button" onclick="selectPlace('${jsQuote(h.key)}')"><i>家</i>${escHtml(h.name)}</button>`).join('')}</div>`;return;}
-  const q=jsQuote(o.key);
-  const nb=o.pos?nearbyFor(o):null;
-  const row=n=>`<button type="button" class="pm-row ${n.o.kind}" onclick="selectPlace('${jsQuote(n.o.key)}',true)"><span class="rn">${escHtml(n.o.name)}${n.o.approx&&!n.o.home?'<em>約略</em>':''}</span><span class="rd">${fmtDist(n.m)}・步行約 ${walkMin(n.m)} 分</span></button>`;
-  const homeLine=nb&&nb.homes.length?`<div class="pm-sel-homes">${nb.homes.map(n=>`<span><i>家</i>${escHtml(n.o.short||n.o.name)}：${fmtDist(n.m)}・步行約 ${walkMin(n.m)} 分</span>`).join('')}</div>`:'';
-  const posBtns=`<button type="button" class="edit-only" onclick="placePickFor('${q}')">${o.pos&&!o.approx?'重新點選位置':'在地圖上標位置'}</button><button type="button" class="edit-only" onclick="placeEditPos('${q}')">輸入座標</button>${placePosStore[o.key]?`<button type="button" class="edit-only del" onclick="placeClearPos('${q}')">${o.home?'還原預設位置':'清除位置'}</button>`:''}`;
-  box.innerHTML=`<div class="pm-sel"><div class="pm-sel-top"><b>${o.home?'<i class="pm-home-tag">家</i>':''}${escHtml(o.name)}</b><button type="button" class="pm-close" onclick="placeMapReset()" aria-label="關閉，回到初始畫面">✕ 關閉</button></div>
-    <div class="pm-sel-sub">${escHtml(o.area||'未分區')}</div>
-    ${o.hours?`<div class="pm-sel-line"><b>營業</b>${escHtml(o.hours)}</div>`:''}
-    ${o.approx?`<div class="pm-sel-line warn">這是約略位置；編輯模式可拖曳圖釘校正${o.home?'（校正後家人也會看到）':''}。</div>`:''}
-    ${!o.pos?'<div class="pm-sel-line warn">還沒有位置。</div>':''}
-    ${o.home?'':ugLineHTML(o)}
-    ${homeLine}
-    <div class="pm-sel-btns"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${o.home?'':`<button type="button" onclick="openSpotDetail('${q}')">詳情</button>`}${posBtns}</div>
-    ${nb?nb.groups.map(g=>g.list.length?`<h5>${escHtml(g.title)}</h5>${g.list.map(row).join('')}`:(g.empty?`<h5>${escHtml(g.title)}</h5><p class="pm-hint">${escHtml(g.empty)}</p>`:'')).join(''):''}</div>`;
-}
-function renderUnpinned(){
-  const box=document.getElementById('placeUnpinned');if(!box)return;
-  const miss=kindsShown().flatMap(k=>placeItems(k)).filter(o=>!o.pos);
-  box.innerHTML=miss.length?`<h5>還沒標位置（${miss.length}）</h5><div class="pm-miss">${miss.map(o=>`<button type="button" onclick="placePickFor('${jsQuote(o.key)}')">${escHtml(o.name)}<small>標位置</small></button>`).join('')}</div>`:'';
-}
-function placeMapRefresh(){drawPlaceMap(false);renderPlaceInfo();renderUnpinned();renderPlacePeek();}
-function updatePickBar(){
-  const bar=document.getElementById('placePickBar');if(!bar)return;
-  const wrap=bar.parentElement;
-  if(mapUI.pick){
-    const label=mapUI.pick.type==='new'?'點一下地圖，選擇新地點的位置':`點一下地圖，標出「${mapUI.pick.name||''}」的位置`;
-    bar.hidden=false;bar.innerHTML=`<span>${escHtml(label)}</span><button type="button" onclick="placePickCancel()">取消</button>`;wrap.classList.add('picking');
-    if(!mapUI.unlocked&&mapUI.map){/* 選位置時一律允許拖曳，才找得到地方 */try{mapUI.map.dragging.enable();mapUI.map.touchZoom.enable();}catch(e){}}
-  }else{bar.hidden=true;wrap.classList.remove('picking');if(!mapUI.unlocked&&mapUI.map){try{mapUI.map.dragging.disable();mapUI.map.touchZoom.disable();}catch(e){}}}
-}
-function placePickFor(key){const o=placeByKey(key);mapUI.pick={type:'set',key,name:o?o.name:''};updatePickBar();const w=document.querySelector('.pm-card');if(w)w.scrollIntoView({behavior:'smooth',block:'start'});}
-function placePickCancel(){mapUI.pick=null;updatePickBar();}
-function placeClearPos(key){clearPlacePos(key);placeMapRefresh();}
-function placeEditPos(key){
-  const o=placeByKey(key);if(!o)return;
-  const cur=placePosStore[key];
-  openFormModal({title:'輸入位置：'+o.name,fields:[{id:'ll',label:'貼上經緯度（例 43.0607,141.3546）或 Google 地圖「完整網址」（網址裡要有座標；短網址 maps.app.goo.gl 看不出座標，請改用地圖上點選）',type:'textarea',rows:3,value:cur?`${cur.lat},${cur.lng}`:''}],saveText:'儲存',
-    onSave:v=>{const p=parseLatLng(v.ll);if(!p){alert('看不出座標。請貼「緯度,經度」，或含座標的 Google 地圖完整網址。');return false;}setPlacePos(key,p.lat,p.lng);mapUI.sel=key;renderDayContent();}});
-}
-function placeMapArea(a){mapUI.area=a==='全部'?'':a;placeMapSyncControls();drawPlaceMap(true);}
-function placeMapShow(k){mapUI.show=k;const o=mapUI.sel?placeByKey(mapUI.sel):null;if(o&&!o.home&&!kindsShown().includes(o.kind))mapUI.sel=null;placeMapSyncControls();drawPlaceMap(true);renderPlaceInfo();renderUnpinned();renderPlacePeek();}
-function placeMapAct(act){
-  const map=mapUI.map;
-  if(act==='lock'){
-    mapUI.unlocked=!mapUI.unlocked;
-    if(map)['dragging','touchZoom','doubleClickZoom'].forEach(h=>{try{mapUI.unlocked?map[h].enable():map[h].disable();}catch(e){}});
-    placeMapSyncControls();const ov=document.getElementById('pmLocked');if(ov)ov.hidden=!!mapUI.unlocked;
-  }else if(act==='big'){
-    mapUI.big=!mapUI.big;placeMapSyncControls();
-    setTimeout(()=>{try{map&&map.invalidateSize();}catch(e){}},260);
-  }else if(act==='new'){mapUI.pick={type:'new',kind:mapUI.show==='all'?null:mapUI.show};updatePickBar();}
-}
-/* 新增地點時順便標位置 */
-function addEatShopAt(kind,lat,lng){
-  const c={id:newItemId('es'),kind:kind||'eat',name:'',area:'',note:'',mapQuery:''};
-  const fields=eatShopFields(c,stayGroups());
-  if(!kind)fields.unshift({id:'kind',label:'類型',type:'select',value:'eat',options:[{value:'eat',label:'美食（吃·北海道）'},{value:'shop',label:'逛街（逛·北海道）'}]});
-  openFormModal({title:'＋ 新增地點',fields,saveText:'新增',
-    onSave:v=>{if(!v.name){alert('請輸入名稱');return false;}Object.assign(c,{kind:v.kind||c.kind,name:v.name,area:v.area,note:v.note,mapQuery:v.mapQuery});delete c.pos;eatShopStore.push(c);persistEatShop();setPlacePos('es:'+c.id,lat,lng);mapUI.sel='es:'+c.id;renderDayContent();}});
-}
-
-/* ---------- 地下街／屋頂商店街：下雪天不用走雪地 ----------
-   線條是依地圖估的約略位置（不是官方圖資），只用來判斷「離地下街出口多遠」；
-   實際出口以現場指標為準。哪個點判斷錯了，編輯模式可以手動改。 */
-/* 地下街中心線與相連的車站／百貨室內範圍：依「Gnome MAP 札幌地下道」（uu-nippon.jp）的地理對位圖描出，僅供家庭旅行參考 */
-const UG_RAW={
-  '札幌站地下街（アピア）・車站與百貨地下':[[[43.0677,141.35172],[43.06772,141.35172]],[[43.0677,141.35172],[43.0677,141.35172]],[[43.06913,141.35013],[43.06941,141.34997]],[[43.06792,141.35024],[43.06773,141.35026],[43.06766,141.35037]],[[43.06718,141.35204],[43.06715,141.35174]],[[43.06926,141.3512],[43.06926,141.35121]],[[43.06926,141.3512],[43.06921,141.35111],[43.06913,141.35069],[43.06913,141.35014]],[[43.06712,141.34975],[43.06712,141.34928]],[[43.06681,141.34918],[43.06711,141.34921]],[[43.06708,141.35221],[43.06717,141.35206]],[[43.0671,141.34976],[43.06712,141.34976]],[[43.06708,141.35044],[43.06707,141.35044]],[[43.06709,141.34977],[43.06709,141.34976]],[[43.06927,141.35131],[43.06926,141.35121]],[[43.07005,141.34992],[43.06993,141.34986]],[[43.06712,141.34925],[43.06712,141.34922]],[[43.06793,141.3505],[43.06798,141.35077]],[[43.07059,141.35144],[43.07052,141.35121]],[[43.06804,141.35109],[43.06798,141.35088]],[[43.07008,141.35088],[43.07028,141.35079]],[[43.07008,141.35088],[43.07007,141.35089]],[[43.07007,141.35089],[43.07011,141.35125]],[[43.06678,141.34923],[43.06684,141.34969]],[[43.06729,141.3504],[43.06737,141.35045]],[[43.06708,141.35042],[43.06728,141.3504]],[[43.07053,141.35103],[43.07054,141.35101]],[[43.07053,141.35103],[43.07052,141.3512]],[[43.06733,141.35104],[43.06746,141.35196]],[[43.06941,141.34975],[43.06941,141.34996]],[[43.0677,141.35173],[43.06764,141.35191],[43.06747,141.35197]],[[43.06774,141.35127],[43.0677,141.35095]],[[43.06992,141.34965],[43.06992,141.34966]],[[43.06992,141.34965],[43.06992,141.34966]],[[43.06678,141.34922],[43.0668,141.34918]],[[43.06942,141.34997],[43.06992,141.34986]],[[43.06755,141.35045],[43.06763,141.35056],[43.06768,141.35093]],[[43.07033,141.3512],[43.07021,141.35127],[43.07012,141.35126]],[[43.06703,141.3511],[43.06698,141.35046]],[[43.06793,141.35025],[43.06794,141.35044]],[[43.07006,141.34993],[43.07013,141.34993]],[[43.07006,141.34993],[43.07005,141.34993]],[[43.06699,141.3504],[43.06693,141.3503],[43.06684,141.3497]],[[43.06675,141.34885],[43.0668,141.34917]],[[43.06746,141.35197],[43.06719,141.35205]],[[43.06794,141.35024],[43.06892,141.34997]],[[43.0707,141.35095],[43.07054,141.35101]],[[43.07033,141.35119],[43.07028,141.35079]],[[43.06798,141.35087],[43.06798,141.35078]],[[43.06675,141.34884],[43.0667,141.34842]],[[43.06811,141.3516],[43.06926,141.35132]],[[43.06811,141.3516],[43.0681,141.3516]],[[43.06734,141.351],[43.06768,141.35094]],[[43.07011,141.35126],[43.06979,141.35137]],[[43.06913,141.35013],[43.06894,141.34997]],[[43.06803,141.35121],[43.06804,141.35111]],[[43.0671,141.35163],[43.06704,141.35111]],[[43.06711,141.34921],[43.06712,141.34922]],[[43.06737,141.35046],[43.06754,141.35045]],[[43.06765,141.35039],[43.06755,141.35044]],[[43.06707,141.35044],[43.067,141.35041]],[[43.06705,141.3511],[43.06732,141.35103]],[[43.06792,141.35049],[43.06776,141.35051],[43.06766,141.35039]],[[43.07028,141.35079],[43.0702,141.35005],[43.07014,141.34994]],[[43.06793,141.35047],[43.06794,141.35045]],[[43.06979,141.35137],[43.06978,141.35137]],[[43.06728,141.35039],[43.06723,141.35033],[43.06712,141.34976]],[[43.06797,141.35088],[43.0677,141.35094]],[[43.06927,141.35132],[43.06933,141.35144],[43.06978,141.35137]],[[43.06992,141.34985],[43.06992,141.34966]],[[43.06794,141.35045],[43.06794,141.35044]],[[43.06821,141.35071],[43.06799,141.35077]],[[43.06775,141.35128],[43.06802,141.35122]],[[43.06774,141.3513],[43.06773,141.3517]],[[43.06733,141.351],[43.06729,141.35062],[43.06737,141.35047]],[[43.06684,141.3497],[43.06684,141.34969]],[[43.06715,141.35172],[43.0671,141.35165]],[[43.07051,141.35121],[43.07034,141.3512]],[[43.0681,141.35159],[43.06803,141.35124]],[[43.06773,141.35172],[43.06773,141.3517]],[[43.07028,141.34981],[43.07028,141.34981]],[[43.07028,141.34981],[43.07021,141.34982],[43.07014,141.34993]]],
-  '東豐線 さっぽろ站通道（ホクレンビル方向）':[[[43.06545,141.35436],[43.06546,141.35435]],[[43.06545,141.35436],[43.06528,141.3544]],[[43.06589,141.35403],[43.06599,141.3541]],[[43.06707,141.35372],[43.06755,141.35356]],[[43.06589,141.35402],[43.06597,141.35384]],[[43.06546,141.35435],[43.06548,141.35419],[43.06588,141.35403]],[[43.06599,141.35384],[43.06612,141.35394]],[[43.06755,141.35356],[43.06756,141.35356]],[[43.06644,141.35388],[43.06645,141.35388]],[[43.06644,141.35388],[43.06613,141.35395]],[[43.06697,141.35347],[43.06697,141.35346]],[[43.06697,141.35347],[43.06706,141.35371]],[[43.06697,141.35347],[43.06697,141.35346]],[[43.06593,141.35343],[43.06573,141.35346],[43.0657,141.35352]],[[43.06706,141.35372],[43.06653,141.35388]],[[43.06963,141.35328],[43.06963,141.35309]],[[43.06963,141.35328],[43.06963,141.35328]],[[43.06653,141.35388],[43.06657,141.35411]],[[43.06653,141.35388],[43.06645,141.35388]],[[43.06612,141.35397],[43.06599,141.3541]],[[43.066,141.35437],[43.06599,141.3541]],[[43.06903,141.3532],[43.06962,141.35308]],[[43.06901,141.3532],[43.06756,141.35356]],[[43.06962,141.35308],[43.06963,141.35309]],[[43.06594,141.35343],[43.06598,141.35383]]],
-  'オーロラタウン（大通～電視塔）':[[[43.05995,141.35557],[43.05994,141.35558]],[[43.06141,141.35518],[43.06149,141.35521]],[[43.06168,141.35534],[43.06168,141.35536]],[[43.06101,141.35538],[43.06101,141.35538]],[[43.06066,141.35362],[43.06058,141.35311]],[[43.06272,141.35478],[43.06235,141.35489],[43.06206,141.3549]],[[43.06056,141.35533],[43.06058,141.35523]],[[43.06064,141.35578],[43.06072,141.35616]],[[43.06064,141.35578],[43.06064,141.35576]],[[43.06141,141.35517],[43.06142,141.355],[43.06134,141.35487],[43.06131,141.35468]],[[43.0614,141.35518],[43.06101,141.35537]],[[43.05996,141.35554],[43.06026,141.35549],[43.06034,141.35539]],[[43.05996,141.35554],[43.05995,141.35554]],[[43.06059,141.35309],[43.06101,141.35298]],[[43.06151,141.35521],[43.0616,141.35533],[43.06167,141.35534]],[[43.06064,141.35576],[43.06056,141.35536]],[[43.06205,141.35491],[43.0616,141.35507],[43.06151,141.3552]],[[43.06041,141.35436],[43.06043,141.35457]],[[43.06041,141.35436],[43.06041,141.35435]],[[43.06091,141.3552],[43.0609,141.35518]],[[43.06091,141.3552],[43.06099,141.35537]],[[43.06071,141.35366],[43.06067,141.35363]],[[43.06096,141.35605],[43.06115,141.35605]],[[43.06096,141.35605],[43.06093,141.35554],[43.06099,141.35538]],[[43.06096,141.35605],[43.06073,141.35616]],[[43.06028,141.35317],[43.06056,141.35309]],[[43.06034,141.35373],[43.06041,141.35435]],[[43.06205,141.3549],[43.06206,141.3549]],[[43.06026,141.35333],[43.06027,141.35318]],[[43.06026,141.35333],[43.06026,141.35334]],[[43.06034,141.35538],[43.06034,141.35538]],[[43.06058,141.35522],[43.06043,141.35458]],[[43.06055,141.35534],[43.06034,141.35538]],[[43.06147,141.35574],[43.06143,141.3557],[43.06141,141.35546],[43.06149,141.35522]],[[43.06101,141.35298],[43.06101,141.35298]],[[43.06086,141.35517],[43.06079,141.35478],[43.06079,141.35442],[43.06068,141.35398],[43.06071,141.35367]],[[43.06085,141.35518],[43.06059,141.35522]],[[43.06072,141.35366],[43.06079,141.3536],[43.06114,141.35352]],[[43.06027,141.35317],[43.06022,141.35295]],[[43.0609,141.35518],[43.06087,141.35518]],[[43.06033,141.35372],[43.0603,141.35367]],[[43.06072,141.35617],[43.06071,141.35637]],[[43.0603,141.35367],[43.0603,141.35366]],[[43.06043,141.35458],[43.06043,141.35457]],[[43.06131,141.35468],[43.06131,141.35467]],[[43.06131,141.35468],[43.06131,141.35467]],[[43.06114,141.35352],[43.06114,141.35352]],[[43.0603,141.35366],[43.06026,141.35334]],[[43.06065,141.35363],[43.06034,141.35372]]],
-  '大通站':[[[43.05957,141.35216],[43.05968,141.35229]],[[43.05957,141.35216],[43.05956,141.35216]],[[43.06129,141.35195],[43.06129,141.35192]],[[43.06129,141.35195],[43.06128,141.35196]],[[43.061,141.35202],[43.06095,141.35207]],[[43.06167,141.35175],[43.06173,141.35153]],[[43.0609,141.35207],[43.06076,141.35191],[43.06066,141.3519],[43.06057,141.35194],[43.06044,141.35212]],[[43.05968,141.35231],[43.05959,141.35244],[43.05942,141.35254],[43.05932,141.35249]],[[43.06015,141.35217],[43.05984,141.35228]],[[43.06036,141.3522],[43.06046,141.35234],[43.06056,141.35309]],[[43.061,141.35201],[43.06092,141.35189],[43.06091,141.35173]],[[43.06004,141.35157],[43.06015,141.35216]],[[43.06161,141.35176],[43.06162,141.35176]],[[43.06161,141.35176],[43.06129,141.35192]],[[43.05983,141.35229],[43.05969,141.35231]],[[43.06036,141.35218],[43.06044,141.35212]],[[43.06094,141.35207],[43.06091,141.35208]],[[43.06128,141.35196],[43.06101,141.35202]],[[43.06022,141.35292],[43.06018,141.35248],[43.06024,141.35236],[43.06024,141.3522]],[[43.06195,141.35169],[43.06194,141.35169]],[[43.06166,141.35176],[43.06162,141.35176]],[[43.0609,141.35208],[43.06085,141.35215]],[[43.06085,141.35216],[43.06084,141.35237]],[[43.05956,141.35216],[43.05937,141.35221]],[[43.06107,141.3524],[43.06103,141.3522],[43.06095,141.35208]],[[43.05937,141.35221],[43.05936,141.35222]],[[43.05992,141.35253],[43.05984,141.35229]],[[43.06129,141.35192],[43.06122,141.35175],[43.06126,141.35164]],[[43.06035,141.35218],[43.06025,141.35218]],[[43.06004,141.35154],[43.05993,141.35069]],[[43.06168,141.35176],[43.06172,141.35176]],[[43.06023,141.35218],[43.06016,141.35217]],[[43.06194,141.35169],[43.06174,141.35178]],[[43.06091,141.35173],[43.06091,141.35173]],[[43.06085,141.35215],[43.06055,141.35221],[43.06044,141.35212]],[[43.06173,141.35178],[43.06174,141.35178]]],
-  '東豐線 豊水すすきの站通道':[[[43.05367,141.35715],[43.05375,141.35687]],[[43.05508,141.35669],[43.0551,141.35677]],[[43.05508,141.35669],[43.05508,141.35667]],[[43.05541,141.35675],[43.0558,141.35662],[43.0559,141.35654],[43.05633,141.35643]],[[43.05634,141.35643],[43.05653,141.35643]],[[43.05634,141.35643],[43.05633,141.35643]],[[43.05357,141.3572],[43.05366,141.35717]],[[43.05357,141.3572],[43.05357,141.3572]],[[43.0551,141.35677],[43.0551,141.35678]],[[43.0534,141.35719],[43.05341,141.35719]],[[43.0534,141.35719],[43.05341,141.35719]],[[43.05368,141.35717],[43.05486,141.35685]],[[43.05487,141.35683],[43.05491,141.3567],[43.05508,141.35667]],[[43.05357,141.3572],[43.05341,141.35719]],[[43.0551,141.35678],[43.05488,141.35685]]],
-  'チ・カ・ホ（札幌站前通地下步行空間）':[[[43.06586,141.35073],[43.06597,141.35069],[43.06608,141.35047]],[[43.06649,141.35044],[43.0665,141.35044]],[[43.06649,141.35044],[43.0664,141.35056]],[[43.06454,141.35101],[43.06458,141.35103]],[[43.06454,141.35101],[43.06453,141.35101]],[[43.06293,141.35143],[43.06292,141.35144]],[[43.06697,141.35045],[43.06672,141.35049]],[[43.06292,141.35144],[43.06248,141.35154]],[[43.06293,141.35142],[43.06294,141.35141]],[[43.06542,141.35055],[43.06546,141.35076]],[[43.06671,141.35049],[43.06653,141.35044]],[[43.06458,141.35103],[43.06459,141.35103]],[[43.06294,141.35141],[43.06297,141.3514]],[[43.06196,141.35037],[43.06196,141.35039]],[[43.06543,141.35087],[43.06523,141.3509]],[[43.06246,141.35154],[43.06235,141.35156]],[[43.06563,141.35106],[43.06578,141.3509],[43.06585,141.35074]],[[43.06415,141.35117],[43.06414,141.35117]],[[43.06229,141.35164],[43.06228,141.35164]],[[43.06544,141.35085],[43.06546,141.35077]],[[43.06213,141.35163],[43.06198,141.35076],[43.06196,141.35039]],[[43.06335,141.35136],[43.06414,141.35117]],[[43.06335,141.35136],[43.06334,141.35136]],[[43.06335,141.35136],[43.06334,141.35136]],[[43.06195,141.35169],[43.06213,141.35164]],[[43.06415,141.35116],[43.06431,141.35104],[43.06453,141.35101]],[[43.06547,141.35076],[43.0656,141.35069],[43.06585,141.35072]],[[43.06653,141.34919],[43.06653,141.34921]],[[43.06622,141.35042],[43.06639,141.35056]],[[43.06298,141.3514],[43.06334,141.35136]],[[43.06298,141.3514],[43.06297,141.3514]],[[43.06214,141.35164],[43.06228,141.35164]],[[43.06678,141.34923],[43.06653,141.34921]],[[43.06521,141.35089],[43.06459,141.35103]],[[43.06235,141.35156],[43.06234,141.35157]],[[43.06229,141.35163],[43.06234,141.35157]],[[43.06671,141.3505],[43.06663,141.35066],[43.06647,141.35076],[43.06639,141.35057]],[[43.06544,141.35087],[43.06562,141.35106]]],
-  '大通站西側地下通道':[[[43.05976,141.34955],[43.05986,141.35045],[43.05993,141.35061]],[[43.06166,141.34965],[43.06166,141.34965]],[[43.06161,141.34877],[43.06153,141.34866],[43.06148,141.34836]],[[43.05993,141.35061],[43.06007,141.35051]],[[43.05993,141.35061],[43.05993,141.35068]],[[43.06007,141.35051],[43.06007,141.35051]],[[43.05993,141.35069],[43.05993,141.35068]]],
-  '大通東側往南的地下通道（往狸小路 1～2 丁目方向）':[[[43.05994,141.35558],[43.05962,141.35571]],[[43.05934,141.35573],[43.05939,141.35581],[43.05938,141.35597]],[[43.05942,141.35568],[43.05934,141.35571]],[[43.05962,141.35571],[43.05961,141.35571]],[[43.05915,141.35573],[43.05916,141.35573]],[[43.05915,141.35573],[43.05908,141.35564]],[[43.05943,141.35568],[43.05961,141.35571]],[[43.05934,141.35573],[43.05916,141.35573]],[[43.05908,141.35564],[43.05908,141.35564]]],
-  'ポールタウン（大通～薄野）':[[[43.0588,141.35249],[43.05929,141.35239]],[[43.05678,141.35299],[43.05641,141.35312]],[[43.05641,141.35313],[43.0559,141.35323]],[[43.05587,141.35329],[43.05588,141.35329]],[[43.05587,141.35329],[43.05538,141.35331]],[[43.05725,141.3529],[43.05698,141.35297]],[[43.05536,141.35323],[43.05537,141.3533]],[[43.05536,141.35323],[43.05516,141.35323]],[[43.05641,141.35312],[43.05641,141.35312]],[[43.05667,141.3526],[43.05678,141.35297]],[[43.05667,141.3526],[43.05666,141.3526]],[[43.05537,141.35322],[43.05537,141.3532]],[[43.05537,141.35333],[43.05539,141.35367]],[[43.05516,141.35323],[43.05516,141.35323]],[[43.05878,141.35252],[43.05879,141.3525]],[[43.05878,141.35252],[43.05852,141.35256]],[[43.05588,141.35328],[43.05589,141.35324]],[[43.05814,141.35265],[43.05766,141.35279]],[[43.0551,141.35327],[43.0551,141.35325]],[[43.05537,141.3532],[43.05538,141.3529]],[[43.05851,141.35256],[43.05852,141.35256]],[[43.05851,141.35256],[43.05816,141.35265]],[[43.0569,141.35322],[43.05697,141.35307],[43.05696,141.35298]],[[43.05879,141.35249],[43.05884,141.35224]],[[43.05577,141.35293],[43.05589,141.35323]],[[43.0593,141.35238],[43.05936,141.35222]],[[43.05652,141.3526],[43.05666,141.3526]],[[43.05652,141.3526],[43.05651,141.3526]],[[43.05652,141.3526],[43.05651,141.3526]],[[43.05931,141.35248],[43.0593,141.3524]],[[43.05931,141.35248],[43.05932,141.35249]],[[43.05698,141.35297],[43.05697,141.35297]],[[43.05637,141.35335],[43.05643,141.35322],[43.05641,141.35313]],[[43.05516,141.35323],[43.05511,141.35327]],[[43.05766,141.35279],[43.05765,141.3528]],[[43.05726,141.35291],[43.0573,141.35304]],[[43.05679,141.35298],[43.05696,141.35298]],[[43.0573,141.35304],[43.0573,141.35304]],[[43.05765,141.35281],[43.05764,141.35282]],[[43.05726,141.3529],[43.05764,141.35282]],[[43.0554,141.35368],[43.05539,141.35368]]],
-  '大通～バスセンター前 地下通道':[[[43.06111,141.35918],[43.06121,141.3595]],[[43.06151,141.3618],[43.06151,141.36182]],[[43.06087,141.35751],[43.06077,141.35651]],[[43.06093,141.35808],[43.06095,141.35816]],[[43.06192,141.36473],[43.06176,141.36342],[43.0617,141.36332]],[[43.06192,141.36473],[43.06193,141.36474]],[[43.06206,141.36474],[43.06206,141.36474]],[[43.06206,141.36474],[43.06193,141.36474]],[[43.06169,141.36331],[43.06162,141.36303],[43.06157,141.36243]],[[43.06169,141.36331],[43.06169,141.36332]],[[43.06086,141.35752],[43.06068,141.3576]],[[43.06114,141.35785],[43.06115,141.3581]],[[43.06121,141.35952],[43.06121,141.3595]],[[43.06121,141.35952],[43.06122,141.35964],[43.06116,141.35981]],[[43.06158,141.36242],[43.06176,141.36238]],[[43.06129,141.3604],[43.06124,141.3603],[43.06116,141.35984]],[[43.06102,141.35868],[43.0611,141.35917]],[[43.06102,141.35868],[43.06102,141.35867]],[[43.06151,141.36207],[43.06157,141.36242]],[[43.0611,141.35918],[43.0611,141.35917]],[[43.06115,141.3581],[43.06114,141.35811]],[[43.06152,141.36206],[43.06152,141.36205]],[[43.06071,141.35638],[43.06077,141.3565]],[[43.06071,141.35638],[43.06071,141.35637]],[[43.06095,141.35816],[43.06114,141.35811]],[[43.06095,141.35816],[43.06101,141.35832],[43.06102,141.35867]],[[43.06144,141.36188],[43.0615,141.36206]],[[43.06144,141.36188],[43.06144,141.36187]],[[43.06093,141.35805],[43.06094,141.35792],[43.06088,141.35752]],[[43.06148,141.36179],[43.06144,141.36187]],[[43.06131,141.3604],[43.06147,141.3603],[43.06162,141.3603]],[[43.06148,141.36178],[43.06145,141.3615],[43.06135,141.36126],[43.06131,141.36097]],[[43.06077,141.35651],[43.06077,141.3565]],[[43.06131,141.36097],[43.06131,141.36096]],[[43.0613,141.36041],[43.06127,141.36059],[43.06131,141.36096]]],
-  '北側地下連通（創世スクエア／北3條方向）':[[[43.06272,141.35478],[43.06273,141.35478]],[[43.06708,141.35221],[43.06707,141.35222]],[[43.06707,141.35222],[43.06695,141.35224],[43.06693,141.35238]],[[43.06563,141.35108],[43.06594,141.35341]],[[43.06693,141.35239],[43.06696,141.35277]],[[43.06693,141.35239],[43.06693,141.35238]],[[43.06273,141.35478],[43.06278,141.35505]],[[43.06278,141.35505],[43.06278,141.35505]]],
-  '北1條地下通道（往西）':[[[43.06166,141.34965],[43.06179,141.34961]],[[43.0618,141.34961],[43.06185,141.34967],[43.06187,141.35001],[43.06196,141.35037]],[[43.06161,141.34879],[43.06162,141.34879]],[[43.06653,141.34919],[43.0664,141.34886]],[[43.06163,141.34879],[43.06169,141.3487],[43.06171,141.34836]],[[43.06163,141.34879],[43.06173,141.34886],[43.06176,141.34897],[43.06179,141.3496]],[[43.0664,141.34885],[43.06674,141.34885]],[[43.06171,141.34836],[43.06171,141.34836]],[[43.06636,141.34882],[43.06639,141.34885]],[[43.06636,141.34882],[43.06636,141.34882]]]
-};
-const UG_LINES=Object.entries(UG_RAW).flatMap(([name,segs])=>segs.map(pts=>({name,pts})));
-const UG_AREAS=[[[43.06918,141.3506],[43.06933,141.35034],[43.06933,141.35018],[43.06921,141.35012],[43.07012,141.34995],[43.07027,141.3511],[43.0694,141.35135],[43.06936,141.35109],[43.06925,141.35108],[43.06918,141.3506]],[[43.07003,141.35085],[43.0702,141.3508],[43.07006,141.35074],[43.07003,141.35085]],[[43.06963,141.3507],[43.06978,141.35074],[43.06979,141.35055],[43.06965,141.35053],[43.06963,141.3507]],[[43.06703,141.3518],[43.0671,141.35176],[43.06711,141.3521],[43.06718,141.35215],[43.06766,141.35203],[43.06789,141.35176],[43.0679,141.35222],[43.068,141.35228],[43.06804,141.35172],[43.06915,141.35144],[43.06924,141.35212],[43.06917,141.35302],[43.06744,141.35347],[43.06738,141.35338],[43.06727,141.35351],[43.06703,141.3518]],[[43.06703,141.35067],[43.06714,141.35052],[43.06738,141.35045],[43.06723,141.35061],[43.06729,141.35077],[43.0674,141.35064],[43.06765,141.35063],[43.06768,141.35036],[43.06773,141.35047],[43.06787,141.35031],[43.06793,141.35054],[43.06802,141.35027],[43.06898,141.35006],[43.06915,141.35127],[43.06884,141.35135],[43.06879,141.35127],[43.06871,141.35139],[43.06789,141.3516],[43.06779,141.35152],[43.06785,141.3514],[43.06774,141.3514],[43.06765,141.35156],[43.06758,141.35148],[43.0676,141.35176],[43.06753,141.35189],[43.06721,141.35197],[43.0671,141.35115],[43.0675,141.35099],[43.0673,141.35084],[43.06719,141.35104],[43.06709,141.35104],[43.06703,141.35067]],[[43.06663,141.3488],[43.06731,141.34856],[43.0674,141.3489],[43.06789,141.34878],[43.06809,141.34999],[43.06797,141.34874],[43.0685,141.3486],[43.06895,141.34982],[43.06764,141.35022],[43.06758,141.35009],[43.06754,141.35025],[43.06741,141.35028],[43.06712,141.35032],[43.067,141.35016],[43.06685,141.35036],[43.06675,141.34971],[43.06686,141.34978],[43.06696,141.34966],[43.06682,141.34951],[43.06674,141.34959],[43.0667,141.3493],[43.06681,141.34931],[43.0669,141.34908],[43.06667,141.34908],[43.06663,141.3488]],[[43.06831,141.35118],[43.06859,141.35117],[43.06855,141.35032],[43.06831,141.35037],[43.06831,141.35118]],[[43.0681,141.35101],[43.06819,141.35111],[43.06827,141.35099],[43.0681,141.35101]],[[43.06762,141.35096],[43.06779,141.35109],[43.06778,141.35096],[43.06792,141.3509],[43.06799,141.35125],[43.06808,141.35114],[43.06796,141.3508],[43.06782,141.35086],[43.06777,141.35075],[43.06762,141.35096]],[[43.06769,141.35127],[43.06773,141.35138],[43.06784,141.35128],[43.06769,141.35127]],[[43.06741,141.34964],[43.06761,141.34964],[43.06757,141.34901],[43.06741,141.34907],[43.06741,141.34964]],[[43.06746,141.35134],[43.0676,141.35136],[43.06759,141.35114],[43.06747,141.35116],[43.06746,141.35134]],[[43.06732,141.35277],[43.06746,141.35279],[43.06745,141.35256],[43.06733,141.35258],[43.06732,141.35277]],[[43.06705,141.34921],[43.06711,141.34931],[43.06718,141.34918],[43.06705,141.34921]]].map(ring=>({name:'車站／百貨室內（與地下街相連）',ring}));
-/* 地圖線條看不出來、但店家公告直結地下道的店 */
-const UG_SEED={'寿司と炉端焼 四季花まる 北口店':{level:'direct',note:'店家公告：札幌站北口地下道 16 號出口直結（NCO札幌 B1），從車站可走地下過去。'}};
-const ROOF_LINES=[{name:'狸小路商店街 1～7丁目（有屋頂；8丁目以西沒有）',pts:[[43.05788,141.35757],[43.05643,141.34671]]}];
-var placeUgStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_place_ug'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
-function persistPlaceUg(){safeSetItem('hokkaido_place_ug',placeUgStore);}
-/* 點到折線的最近距離（公尺）與最近的那條線 */
-function distToLines(p,lines){
-  let best={m:Infinity,name:''};
-  const kx=111320*Math.cos(p.lat*Math.PI/180),ky=110540;
-  lines.forEach(l=>{for(let i=0;i<l.pts.length-1;i++){
-    const ax=(l.pts[i][1]-p.lng)*kx,ay=(l.pts[i][0]-p.lat)*ky,bx=(l.pts[i+1][1]-p.lng)*kx,by=(l.pts[i+1][0]-p.lat)*ky;
-    const dx=bx-ax,dy=by-ay,len=dx*dx+dy*dy;let t=len?-(ax*dx+ay*dy)/len:0;t=Math.max(0,Math.min(1,t));
-    const m=Math.hypot(ax+t*dx,ay+t*dy);if(m<best.m)best={m,name:l.name};
-  }});
-  return best;
-}
-/* 在室內範圍裡算 0 公尺，外面就量到邊界 */
-function distToAreas(p,areas){
-  let best={m:Infinity,name:''};
-  areas.forEach(a=>{
-    const r=a.ring;let inside=false;
-    for(let i=0,j=r.length-1;i<r.length;j=i++){
-      if(((r[i][0]>p.lat)!==(r[j][0]>p.lat))&&(p.lng<(r[j][1]-r[i][1])*(p.lat-r[i][0])/(r[j][0]-r[i][0])+r[i][1]))inside=!inside;
-    }
-    const d=inside?{m:0,name:a.name}:distToLines(p,[{name:a.name,pts:r.concat([r[0]])}]);
-    if(d.m<best.m)best=d;
-  });
-  return best;
-}
-const UG_TEXT={
-  direct:{short:'🟢 地下直通，不用走雪地',tip:'地下直通'},
-  mostly:{short:'🟡 大部分走地下',tip:'大部分地下'},
-  roof:{short:'☂️ 狸小路有屋頂，少走雪地',tip:'有屋頂'},
-  surface:{short:'🔴 要走雪地',tip:'要走雪地'},
-  unknown:{short:'⚪ 還沒標位置，無法判斷',tip:''}
-};
-function ugOf(o){
-  if(!o||o.home)return {level:'home',short:'',long:''};
-  const ov=placeUgStore[o.key];
-  if(!o.pos&&!(ov&&ov.level))return {level:'unknown',short:UG_TEXT.unknown.short,long:'標好位置後會自動判斷能不能走地下。'};
-  let level,long='';
-  let ug=o.pos?distToLines(o.pos,UG_LINES):{m:Infinity,name:''};
-  const ar=o.pos?distToAreas(o.pos,UG_AREAS):{m:Infinity};if(ar.m<ug.m)ug=ar;
-  const rf=o.pos?distToLines(o.pos,ROOF_LINES):{m:Infinity};
-  const out=Math.max(0,ug.m-40);  /* 出口到地面後實際要走的距離（扣掉建築物本身約 40 公尺） */
-  if(ug.m<=80){level='direct';long=`在${ug.name}旁邊。從日航札幌可以一路走地下（札幌站地下街 → チ・カ・ホ／ポールタウン／オーロラタウン），出口出來就到。`;}
-  else if(ug.m<=280){level='mostly';long=`從日航札幌走地下到${ug.name}最近的出口，再走地上約 ${walkMin(out)} 分（約 ${fmtDist(out)}）。`;}
-  else if(rf.m<=70){level='roof';long=`走地下到大通／薄野出口後，進狸小路就在屋頂下走；露天的部分約 ${walkMin(Math.max(0,ug.m-40))} 分。`;}
-  else{level='surface';long=`離地下街出口約 ${fmtDist(ug.m)}，要走地上約 ${walkMin(ug.m)} 分。下大雪時建議搭計程車或地下鐵。`;}
-  if(ov&&ov.level&&UG_TEXT[ov.level]){level=ov.level;long=(ov.note?ov.note+'　':'')+'（家人手動設定）';}
-  else if(UG_SEED[o.name]){level=UG_SEED[o.name].level;long=UG_SEED[o.name].note;}
-  let short=UG_TEXT[level].short;
-  if(level==='surface'&&isFinite(ug.m))short+=` 約 ${walkMin(ug.m)} 分`;
-  return {level,short,long};
-}
-function ugLineHTML(o){
-  const u=ugOf(o);if(!u.short)return '';
-  return `<div class="pm-ug ${u.level}"><b>${escHtml(u.short)}</b><span>${escHtml(u.long)}</span><button type="button" class="edit-only" onclick="editPlaceUg('${jsQuote(o.key)}')">修改地下判斷</button></div>`;
-}
-function editPlaceUg(key){
-  const o=placeByKey(key);if(!o)return;const cur=placeUgStore[key]||{};
-  openFormModal({title:'能不能走地下：'+o.name,fields:[
-    {id:'level',label:'判斷',type:'select',value:cur.level||'',options:[{value:'',label:'自動判斷（依位置）'},{value:'direct',label:'🟢 地下直通，不用走雪地'},{value:'mostly',label:'🟡 大部分走地下'},{value:'roof',label:'☂️ 有屋頂可走'},{value:'surface',label:'🔴 要走雪地'}]},
-    {id:'note',label:'說明（選填，例：從 4 號出口出來右轉 1 分鐘）',type:'textarea',rows:2,value:cur.note||''}],saveText:'儲存',
-    onSave:v=>{if(!v.level&&!v.note)delete placeUgStore[key];else placeUgStore[key]={level:v.level,note:v.note};persistPlaceUg();placeMapRefresh();}});
-}
-function drawUnderground(layer){
-  if(!window.L)return;
-  UG_AREAS.forEach(a=>{L.polygon(a.ring,{color:'#3F6CC4',weight:1,opacity:.5,fillColor:'#3F6CC4',fillOpacity:.12}).bindTooltip(a.name,{sticky:true,className:'pm-tip'}).addTo(layer);});
-  UG_LINES.forEach(l=>{L.polyline(l.pts,{color:'#ffffff',weight:8,opacity:.85,interactive:false,lineCap:'round',lineJoin:'round'}).addTo(layer);});
-  UG_LINES.forEach(l=>{L.polyline(l.pts,{color:'#3F6CC4',weight:5,opacity:.9,lineCap:'round',lineJoin:'round'}).bindTooltip(l.name+'（地下）',{sticky:true,className:'pm-tip'}).addTo(layer);});
-  ROOF_LINES.forEach(l=>{L.polyline(l.pts,{color:'#D9A93B',weight:7,opacity:.85,dashArray:'2 8',lineCap:'round'}).bindTooltip(l.name,{sticky:true,className:'pm-tip'}).addTo(layer);});
-}
-/* 「只看不用走雪地」 */
-function placeMapUgOnly(){mapUI.ugOnly=!mapUI.ugOnly;placeMapSyncControls();placeMapRefresh();}
-
-
+/* 逛吃地圖在 placemap.js */
 /* ---- 初次渲染 ---- */
 renderDayChips();
 renderDayContent();
