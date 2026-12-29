@@ -935,10 +935,10 @@ function S(name, cat, desc, opts={}){
 /* ============ 北海道冬旅：每日行程（hk2，依正式行程） ============
    營業時間、交通班次與車程為規劃參考，出發前請再確認。 */
 const SCENE={
-  airport:'images/scene-airport-v2.webp', ice:'images/scene-ice-v2.webp', doucho:'images/scene-doucho-v2.webp',
-  fireworks:'images/scene-fireworks-v2.webp', gondola:'images/scene-gondola-v2.webp', moerenuma:'images/scene-moere-v2.webp',
-  crab:'images/scene-crab-v2.webp', cheesecake:'images/scene-otaru-cheesecake-v2.webp', market:'images/scene-otaru-market-v2.webp',
-  shrine:'images/scene-shrine-moiwa-v2.webp', koibito:'images/scene-koibito-v2.webp'
+  airport:'images/scene-airport.webp', ice:'images/scene-ice.webp', doucho:'images/scene-doucho.webp',
+  fireworks:'images/scene-fireworks.webp', gondola:'images/scene-gondola.webp', moerenuma:'images/scene-moere-v2.webp',
+  crab:'images/scene-crab.webp', cheesecake:'images/scene-otaru-cheesecake.webp', market:'images/scene-otaru-market.webp',
+  shrine:'images/scene-shrine-moiwa.webp', koibito:'images/scene-koibito-v2.webp'
 };
 const H_MIZU='支笏湖 水之謌 MIZU NO UTA', H_NIKKO='JRタワーホテル 日航札幌', H_TOYA='洞爺湖 ザ・レイクスイート 湖の栖', H_SHUN='錢函 山鄉春 Villa -SHUN', H_OMO='OMO5小樽（星野リゾート）';
 const hotel=(name,desc,img,opts={})=>S(name,'hotel',desc,Object.assign({img},opts));
@@ -1682,14 +1682,128 @@ function legacyTransportExtrasHTML(dayIdx){
 const dayScroll = document.getElementById('dayScroll');
 const dayContent = document.getElementById('dayContent');
 let activeDay = 0;
+/* =====================================================================
+   hk88：網址會記住日期／分頁／捲動位置。#/2-5、#/2-5/weather、#/eat、#/map、#/tab/route…
+   重新整理、上一頁、從 Google Maps 回來都停在原本的地方；網址也可以直接分享。
+   ===================================================================== */
+let _routing=false,_routePend=0,_routeRep=true;
+const ROUTE_SUB={weather:'weather',transport:'transport',routemap:'routemap',eat:'eat',more:'life'};
+function routeNow(){
+  const v=(document.querySelector('.view.active')||{}).id||'view-itinerary',tab=v.replace('view-','');
+  if(tab!=='itinerary')return '#/tab/'+tab;
+  if(typeof activeDay==='string')return '#/'+activeDay;
+  const sub=ROUTE_SUB[activeSubTabStore[activeDay]];
+  return '#/'+days[activeDay].date.replace('/','-')+(sub?'/'+sub:'');
+}
+function routeSaveY(y){
+  const h=location.hash;if(!/^#\//.test(h))return;
+  try{history.replaceState({y:Math.round(y)},'',h);localStorage.setItem('hokkaido_last_place',JSON.stringify({h,y:Math.round(y),at:Date.now()}));}catch(e){}
+}
+/* 換頁前先記下目前捲到哪裡；同一次操作裡的多個動作合併成一筆瀏覽紀錄 */
+function routeTouch(replace){
+  if(_routing||!window._routeReady)return;
+  if(!_routePend){routeSaveY(window.scrollY);_routePend=1;_routeRep=true;Promise.resolve().then(()=>{
+    _routePend=0;const h=routeNow();if(h===location.hash)return;
+    try{history[_routeRep?'replaceState':'pushState']({y:0},'',h);}catch(e){}
+  });}
+  if(!replace)_routeRep=false;
+}
+function routeApply(hash){
+  const m=String(hash||'').match(/^#\/(tab\/)?([a-z0-9-]+)(?:\/([a-z]+))?$/);if(!m)return false;
+  _routing=true;
+  try{
+    if(m[1]){if(!document.getElementById('view-'+m[2]))return false;setTab(m[2]);return true;}
+    if(['eat','shop','map'].includes(m[2])){setTab('itinerary');setActiveDay(m[2]);return true;}
+    const i=days.findIndex(d=>d.date.replace('/','-')===m[2]);if(i<0)return false;
+    const sub=(Object.entries(ROUTE_SUB).find(([,v])=>v===m[3])||['main'])[0];
+    setTab('itinerary');setActiveDay(i);switchSubTab(i,sub);return true;
+  }finally{_routing=false;}
+}
+/* 內容（照片、雲端資料）還在長高時先等一下再捲；使用者自己動了就停手 */
+let _restoreId=0;
+function routeRestoreY(y){
+  const id=++_restoreId,t0=Date.now();y=Number(y)||0;
+  const stop=()=>{if(id===_restoreId)_restoreId++;};
+  ['wheel','touchstart','keydown','pointerdown'].forEach(n=>window.addEventListener(n,stop,{once:true,passive:true}));
+  (function go(){
+    if(id!==_restoreId)return;
+    window.scrollTo({top:y,behavior:'auto'});
+    if(Date.now()-t0<(Math.abs(window.scrollY-y)>2?6000:1200))setTimeout(go,120);else stop();
+  })();
+}
+function routeInit(){
+  try{history.scrollRestoration='manual';}catch(e){}
+  let h=location.hash,y=(history.state&&history.state.y)||0,ok=false;
+  /* 手機把 App 關掉又重開（例如去看 Google Maps 太久）：30 分鐘內回到剛才的地方 */
+  try{const l=JSON.parse(localStorage.getItem('hokkaido_last_place')),nav=(performance.getEntriesByType('navigation')[0]||{}).type;
+    if(l&&Date.now()-l.at<30*60000&&(!h||(h===l.h&&nav!=='navigate'))){h=l.h;y=l.y;}}catch(e){}
+  if(/^#\//.test(h))ok=routeApply(h);
+  if(!location.hash||/^#\//.test(location.hash)){try{history.replaceState({y:ok?y:0},'',routeNow());}catch(e){}}
+  window._routeReady=true;
+  if(ok&&y)routeRestoreY(y);
+  let t=0;window.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(!document.body.classList.contains('family-locked'))routeSaveY(window.scrollY);},400);},{passive:true});
+  window.addEventListener('pagehide',()=>routeSaveY(window.scrollY));
+  window.addEventListener('popstate',e=>{
+    /* 正在看詳情、大圖或小視窗：上一頁先把它關掉 */
+    const att=document.getElementById('attachModal'),open=(att&&att.classList.contains('active')&&closeAttachModal)||(document.getElementById('spotDetailSheet')&&closeSpotDetail)||(document.getElementById('formModal')&&(()=>closeFormModal()));
+    if(open&&_routeAt){open();try{history.pushState({y:Math.round(window.scrollY)},'',_routeAt);}catch(_){}return;}
+    if(!/^#\//.test(location.hash))return;
+    if(routeApply(location.hash))routeRestoreY((e.state&&e.state.y)||0);
+  });
+}
+let _routeAt='';
+setInterval(()=>{if(window._routeReady&&!_routePend)_routeAt=routeNow();},500);
+/* 底部「行程」：不管在看天氣、交通或吃逛，都切回那天的行程內容 */
+function navItinerary(){
+  const on=document.getElementById('view-itinerary').classList.contains('active');
+  const plain=typeof activeDay==='number'&&!ROUTE_SUB[activeSubTabStore[activeDay]];
+  setTab('itinerary',{keepScroll:true});
+  if(typeof activeDay!=='number'){activeDay=lastNumericDay;renderDayChips();activeSubTabStore[activeDay]='main';renderDayContent();centerDayChip();}
+  else if(!plain&&activeSubTabStore[activeDay]!=='more')switchSubTab(activeDay,'main');
+  window.scrollTo({top:0,behavior:on&&plain?'smooth':'auto'});
+}
+/* 上方在看當日天氣／交通／路線圖／逛吃時，底部「行程」改成外框，表示在它底下的分頁 */
+function syncNavState(){
+  const sub=typeof activeDay!=='number'||['weather','transport','routemap','eat'].includes(activeSubTabStore[activeDay]);
+  document.querySelector('.nav-btn[data-nav-tab="itinerary"]')?.classList.toggle('in-sub',sub);
+}
+function centerDayChip(){
+  const go=()=>{const c=dayScroll.querySelector('.day-chip.active');if(c&&dayScroll.clientWidth)dayScroll.scrollLeft+=c.getBoundingClientRect().left+c.offsetWidth/2-dayScroll.getBoundingClientRect().left-dayScroll.clientWidth/2;};
+  go();requestAnimationFrame(go);
+}
+async function shareDay(i){
+  const d=days[i],url=location.origin+location.pathname+'#/'+d.date.replace('/','-');
+  if(navigator.share){try{await navigator.share({title:`北海道 ${d.date}（${d.weekday}）${d.title}`,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(url);showToast(`已複製 ${d.date} 的連結，可以貼給家人`);}catch(e){prompt('複製這個連結',url);}
+}
 
 const FALLBACK_IMAGE='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CDDBF3"/><stop offset="1" stop-color="#ABC2EC"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M0 520 L260 330 L430 450 L640 260 L900 480 L1200 360 V700 H0Z" fill="#7DA1DE" opacity=".55"/><path d="M0 600 Q300 520 600 590 T1200 580 V700 H0Z" fill="#F7F3EA"/><text x="600" y="315" text-anchor="middle" font-size="58" font-family="sans-serif" fill="#27478C">北海道冬旅</text><text x="600" y="380" text-anchor="middle" font-size="26" font-family="sans-serif" fill="#27478C">圖片暫時無法載入</text></svg>`);
 const OLD_CLOUD_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#E8EEF8"/><text x="400" y="225" text-anchor="middle" font-size="44" font-family="sans-serif" fill="#334986">☁️ 照片在舊雲端</text><text x="400" y="295" text-anchor="middle" font-size="30" font-family="sans-serif" fill="#5B6B8F">舊雲端暫停中，恢復後會自動搬過來</text></svg>');
 function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied)return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';
   /* hk73：舊雲端（額度用完暫停）的照片：顯示說明，不是壞掉；照片紀錄都還在 */
   const src=img.getAttribute('src')||'';img.src=/ieiiqpscadmgyaupnbsn\.supabase\.co/.test(src)?OLD_CLOUD_IMG:FALLBACK_IMAGE;}
-function mapsLink(value){
+/* hk88：卡片名稱直接拿去搜尋會找錯或找不到的，換成店名＋分店／城市。只換導航用的搜尋詞，卡片文字不變 */
+const NAV_FIX=[
+  [/(TPE|桃園).*(→|->|－|~).*(CTS|新千歲)|(CTS|新千歲).*(→|->|－|~).*(TPE|桃園)/,'新千歳空港'],
+  [/水[之の][謌歌].*(晚餐|夕食)/,'しこつ湖鶴雅リゾートスパ 水の謌 支笏湖温泉'],
+  [/檍/,'とんかつ檍 札幌すすきの店'],
+  [/支笏湖.*散[策步]/,'支笏湖温泉 千歳市'],
+  [/(薄野|すすきの).*(冰雕|會場|会場|アイスワールド)/,'すすきのアイスワールド 札幌'],
+  [/洞爺湖.*花火/,'洞爺湖温泉 洞爺湖町'],
+  [/山[鄉郷].*(Villa|SHUN)/i,'山郷 SANGO 小樽市春香町2-13'],
+  [/^(圓山|円山)公園$/,'円山公園 札幌'],
+  [/^中島公園$/,'中島公園 札幌'],
+  [/baristart/i,'BARISTART COFFEE 札幌市中央区南1条西4丁目'],
+  [/white\s*cosy/i,'ミルク&パフェ よつ葉ホワイトコージ 札幌駅'],
+  [/M[ÓO]NT.*J[ÉE]LI/i,'モン・ジェリ 中島店 札幌市中央区南9条西4丁目']
+];
+function navFix(value){
   const v=String(value||'').trim();
+  if(/^https?:/i.test(v)||/^[-+]?\d{1,3}\.\d+\s*[,，]/.test(v))return v;
+  const hit=NAV_FIX.find(([r])=>r.test(v));return hit?hit[1]:v;
+}
+function mapsLink(value){
+  const v=navFix(value);
   if(/^https?:\/\//i.test(v))return v;
   if(/^[-+]?\d{1,3}(?:\.\d+)?\s*[,，]\s*[-+]?\d{1,3}(?:\.\d+)?$/.test(v))return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.replace('，',','));
   return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v+' Japan');
@@ -1716,6 +1830,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 function renderDayChips(){
+  const keepLeft=dayScroll.scrollLeft;
   const today=tripTodayIndex();
   dayScroll.innerHTML = `<button class="today-chip" onclick="goToToday()">今日</button>`
     +`<div class="day-chip special-chip ${activeDay==='eat'?'active':''}" onclick="setActiveDay('eat')"><div class="d"><img class="chip-ic" src="images/nav-food.webp" alt=""></div><div class="m">吃·北海道</div></div>`
@@ -1726,6 +1841,7 @@ function renderDayChips(){
       <div class="d">${d.date}</div>
       <div class="m">週${d.weekday}</div>
     </div>`).join('');
+  dayScroll.scrollLeft=keepLeft;
   if(typeof renderMarksBar==='function'&&typeof marksStore!=='undefined')renderMarksBar();
   if(typeof renderDayTools==='function')renderDayTools();
 }
@@ -1741,6 +1857,7 @@ function transportPlanHTML(dayIdx){
 }
 
 function setActiveDay(i) {
+  routeTouch();
   if(typeof closeSpotDetail==='function')closeSpotDetail();
   clearSearch();
   /* hk80：看某一種工具時換日期，新的一天也停在同一種；從別頁回來則先看行程 */
@@ -1748,6 +1865,7 @@ function setActiveDay(i) {
     if(isTool(cur)){activeSubTabStore[i]=cur;}else if(isTool(activeSubTabStore[i]))activeSubTabStore[i]='main';}
   activeDay = i;
   renderDayChips();
+  centerDayChip();
   renderDayContent();
   if(typeof i==='number'&&activeSubTabStore[i]==='weather')switchSubTab(i,'weather');
   scrollToDayTools();
@@ -1807,7 +1925,7 @@ function jumpToSearchResult(dayIdx,key,listType){
   }
   setTab('itinerary');
   activeDay=dayIdx;activeSubTabStore[dayIdx]=listType;
-  renderDayChips();renderDayContent();
+  renderDayChips();renderDayContent();centerDayChip();
   document.querySelectorAll('#globalSearchDesktop,#globalSearchMobile').forEach(input=>input.value='');
   document.querySelectorAll('.global-search-results').forEach(el=>{el.classList.remove('open');el.innerHTML='';});
   setTimeout(()=>{
@@ -2049,9 +2167,10 @@ function fuelPricePanel(day){
 
 function renderDayContent(){
   if(window._detailKey)setTimeout(()=>{if(document.getElementById('spotDetailSheet'))renderSpotDetail(false);},0);
-  if(activeDay==='map'){renderPlaceMapView();renderDayTools();syncToolView();return;}
+  const keepY=window.scrollY,backY=()=>{if(Math.abs(window.scrollY-keepY)>2)window.scrollTo({top:keepY,behavior:'auto'});};
+  if(activeDay==='map'){renderPlaceMapView();renderDayTools();syncToolView();backY();return;}
   if(typeof mapUI!=='undefined'&&mapUI.map)destroyPlaceMap();
-  if(typeof activeDay==='string'){renderEatShopView(activeDay);renderDayTools();syncToolView();return;}
+  if(typeof activeDay==='string'){renderEatShopView(activeDay);renderDayTools();syncToolView();backY();return;}
   renderDayTools();
   rememberOpenSpotCards();
   const previousScrollY = window.scrollY;
@@ -2099,7 +2218,7 @@ function renderDayContent(){
 
   dayContent.innerHTML = `${todayRemindHTML()}
     <div class="day-card-head">
-      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span></div>
+      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-share" onclick="shareDay(${activeDay})" aria-label="分享 ${d.date} 的連結">🔗 分享</button></div>
       <div class="region">${d.title}</div>
       ${d.gas ? `<div class="gas-info">${d.gas}</div>` : ''}
       ${d.dayDesc ? `<h2>${d.dayDesc}</h2>` : ''}
@@ -2991,12 +3110,15 @@ document.addEventListener('error',e=>{if(e.target?.tagName==='IMG')imageErrorFal
 /* ============ TABS ============ */
 function clearSearch(){const m=document.getElementById('globalSearchMobile'),d=document.getElementById('globalSearchDesktop');if((m&&m.value)||(d&&d.value)||document.querySelector('.global-search-results.open'))runGlobalSearch('');}
 function setTab(tab,opt={}) {
+  routeTouch();
   clearSearch();
   document.querySelectorAll('.tab-btn, .nav-btn').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll(`[onclick="setTab('${tab}')"]`).forEach(b => b.classList.add('active'));
+  document.querySelectorAll(`[onclick="setTab('${tab}')"],[data-nav-tab="${tab}"]`).forEach(b => b.classList.add('active'));
   document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
   document.getElementById('view-'+tab).classList.add('active');
-  if(!opt.keepScroll)window.scrollTo({top:0, behavior:'smooth'});
+  if(!opt.keepScroll&&!_routing)window.scrollTo({top:0, behavior:'smooth'});
+  if(tab==='itinerary')centerDayChip();
+  syncNavState();
   if(tab === 'weather'){ renderSnowPanel(); prefetchSnow(false); }
 }
 
@@ -3537,7 +3659,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk87-2026-12-29';
+const APP_VERSION='hk88-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3820,7 +3942,6 @@ function bookingTodos(){return (todoData||[]).filter(x=>x&&/預約|預訂|訂位
 function openMarksPanel(filter){
   const bk=bookingTodos();
   filter=filter||'fav';
-  if(filter==='fav'&&!marksCounts().fav&&bk.some(x=>!x.done))filter='todo';   /* 還沒收藏任何東西時，直接看待訂 */
   const names={fav:'★ 收藏',todo:'🔖 待訂',booked:'✅ 已訂',remind:'⏰ 提醒'};
   const t=markTargets(),c=marksCounts();
   const dueList=todoData.filter(x=>x&&!x.done&&x.due);
@@ -3889,10 +4010,12 @@ function applySpotsView(container,view){
   equalizeSoon();
 }
 function setSpotsView(dayIdx,view){
+  routeTouch(true);
   activeSubTabStore[dayIdx]=view==='life'?'more':'main';
   const c=document.getElementById(`day-card-${dayIdx}`);if(c)applySpotsView(c,view);
 }
 function switchSubTab(dayIdx,tabType){
+  routeTouch();
   const isTool=['weather','transport','routemap','eat'].includes(tabType);
   activeSubTabStore[dayIdx]=isTool?tabType:(tabType==='more'?'more':'main');
   if(activeDay===dayIdx)renderDayTools();
@@ -4122,7 +4245,7 @@ function renderDayTools(){
   if(typeof activeDay==='number')lastNumericDay=activeDay;
   const numeric=typeof activeDay==='number';
   const cur=numeric?(activeSubTabStore[activeDay]||'main'):'';
-  const tools=[['itinerary','行程'],['weather','天氣'],['transport','交通'],['routemap','路線圖'],['eat','逛吃']];
+  const tools=[['itinerary','行程'],['weather','當日天氣'],['transport','交通'],['routemap','路線圖'],['eat','逛吃']];
   const isOn=t=>t==='itinerary'?(numeric&&(cur==='main'||cur==='more')):cur===t;
   el.innerHTML=tools.map(([t,l])=>`<button type="button" class="day-tool t-${t}${isOn(t)?' active':''}" data-type="${t}" aria-pressed="${isOn(t)}" onclick="goDayTool('${t}')">${l}</button>`).join('');
 }
@@ -4134,7 +4257,7 @@ function goDayTool(t){
   scrollToDayTools();
 }
 /* hk80：點「天氣／交通／路線圖／逛吃」整頁換成那個內容，並捲到最上面，不再接在行程下方 */
-function scrollToDayTools(){requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('dayTools')?.scrollIntoView({behavior:'smooth',block:'start'})));}
+function scrollToDayTools(){if(_routing)return;requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('dayTools')?.scrollIntoView({behavior:'smooth',block:'start'})));}
 const DAY_TOOL_NAMES={weather:'天氣與穿搭',transport:'交通',routemap:'路線圖',eat:'逛吃'};
 /* hk86：同一頁的景點卡一樣高（以內容最多的那張為準，文字不截斷）；展開的卡片不算 */
 function equalizeCards(){
@@ -4149,6 +4272,7 @@ window.addEventListener('resize',equalizeSoon);
 window.addEventListener('load',()=>{equalizeSoon();if(document.fonts)document.fonts.addEventListener('loadingdone',equalizeSoon);
   const b=document.body;new MutationObserver(equalizeSoon).observe(b,{attributes:true,attributeFilter:['class']});});
 function syncToolView(){
+  syncNavState();
   equalizeSoon();
   const box=document.getElementById('dayContent');if(!box)return;
   const tool=typeof activeDay==='number'?DAY_TOOL_NAMES[activeSubTabStore[activeDay]]:'';
@@ -4290,7 +4414,7 @@ function dayRouteStops(i){
 function dayRouteHTML(i){
   const stops=dayRouteStops(i);
   if(!stops.length)return '<div class="empty">這天的時間表還沒有可以放上地圖的地點。</div>';
-  const q=x=>encodeURIComponent(/^https?:/i.test(x.nav)?x.name.replace(/^今晚住：/,''):x.nav);
+  const q=x=>encodeURIComponent(navFix(/^https?:/i.test(x.nav)?x.name.replace(/^今晚住：/,''):x.nav));
   const uniq=stops.filter((s,k)=>stops.findIndex(z=>z.nav===s.nav)===k).slice(0,10);
   const all=uniq.length>1?`https://www.google.com/maps/dir/?api=1&origin=${q(uniq[0])}&destination=${q(uniq[uniq.length-1])}${uniq.length>2?`&waypoints=${uniq.slice(1,-1).map(q).join('%7C')}`:''}&travelmode=driving`:mapsLink(uniq[0].nav);
   return `<h3 style="margin:0 0 4px;">🗺️ 今天會去的地方</h3><p class="rs-sub">依今日時間表排列，時間表改了這裡也會跟著改。</p><ol class="rs-list">${stops.map((s,k)=>`<li><i>${k+1}</i><div>${s.t?`<small>${escHtml(s.t)}</small>`:''}<b>${escHtml(s.name)}</b></div><a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a></li>`).join('')}</ol><a class="rs-all" href="${escAttr(all)}" target="_blank" rel="noopener">在 Google 地圖看整天路線</a>`;
@@ -5450,7 +5574,7 @@ function tpTravelMode(mode){
   return 'transit';
 }
 function tpDirLink(nav,travelmode){
-  const v=String(nav||'').trim();
+  const v=navFix(nav);
   if(/^https?:\/\//i.test(v))return v;
   return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(/^[-+]?\d/.test(v)?v:v+' Japan')}&travelmode=${travelmode}`;
 }
@@ -6803,7 +6927,7 @@ const PLACE_SEED={
   'ラマイ 札幌中央店':[43.05476,141.34354], // 南4西10
   'スープカレー奥芝商店 駅前創成寺':[43.06688,141.35376], // 北4西1 ホクレンビルB1
   '海膽專門店 世壱屋 札幌南二條店':[43.05839,141.35838], // 南2東1
-  'とんかつ檍':[43.05895,141.35026], // 南1西5（大通店）
+  'とんかつ檍':[43.0566,141.3551], // 南3西2（すすきの店，依街區推算）
   'Trattoria KUJIRA sapporo':[43.05464,141.33971], // 南3西12
   '雨は、やさしく NO,2':[43.07092,141.35886], // 東區北7東3
   '春楡珈琲':[43.05427,141.34463], // 南4西9
@@ -6976,6 +7100,7 @@ function nearbyFor(o){
   return {groups,homes,lines:oppList.slice(0,3)};
 }
 function selectPlace(key,fromMap){
+  if(!mapUI.sel)mapUI.backY=window.scrollY;
   mapUI.sel=key;
   const o=placeByKey(key);
   drawPlaceMap(false);renderPlaceInfo();renderPlacePeek();
@@ -6992,9 +7117,15 @@ function selectPlace(key,fromMap){
 /* 不想看這個點了：回到一開始的全覽畫面 */
 function placeMapReset(){
   mapUI.sel=null;mapUI.area='';mapUI.pick=null;
-  placeMapSyncControls();updatePickBar();drawPlaceMap(true);renderPlaceInfo();renderPlacePeek();
+  placeMapSyncControls();updatePickBar();drawPlaceMap(true);renderPlaceInfo();renderPlacePeek();placeMapBack();
 }
-function placeMapDeselect(){mapUI.sel=null;drawPlaceMap(false);renderPlaceInfo();renderPlacePeek();}
+/* hk88：關閉後清單變短，畫面會掉到頁尾；回到點開之前的位置 */
+function placeMapBack(){
+  const card=document.querySelector('.pm-card');let y=mapUI.backY;mapUI.backY=null;
+  if(y==null)y=card?window.scrollY+card.getBoundingClientRect().top-90:0;
+  window.scrollTo({top:Math.max(0,y),behavior:'auto'});
+}
+function placeMapDeselect(){mapUI.sel=null;drawPlaceMap(false);renderPlaceInfo();renderPlacePeek();placeMapBack();}
 /* v82：點圖釘後，直接在地圖下緣跳出小卡（名稱、最近兩個點與步行時間、導航），不用往下捲才看得到 */
 function renderPlacePeek(){
   const box=document.getElementById('pmPeek');if(!box)return;
@@ -7222,7 +7353,7 @@ function renderRouteTimeline(){
   el.innerHTML=days.map((d,i)=>{
     const hotel=(d.moreSpots||[]).find(s=>s.cat==='hotel');
     const hotelName=hotel?(currentFieldValue(moreKey(i,(d.moreSpots||[]).indexOf(hotel)),'name',hotel.name)||hotel.name):'返家';
-    return `<button type="button" class="rt-day" onclick="setTab('itinerary');setActiveDay(${i});window.scrollTo({top:0,behavior:'smooth'})">
+    return `<button type="button" class="rt-day" onclick="setTab('itinerary');setActiveDay(${i})">
       <img class="rt-ic" src="${DAY_ICON_IMG[i]}" alt="" loading="lazy">
       <span class="rt-body"><span class="rt-date">DAY ${String(d.dayNum).padStart(2,'0')} · ${d.date}（${d.weekday}）</span>
       <strong class="rt-title">${escHtml(d.title)}</strong>
@@ -7387,3 +7518,4 @@ const LOCKED_ACTIONS=['addPackItem','addShopItem','addRuleItem','delPack','delSh
   const st=document.createElement('style');st.id='lockStyle';st.textContent=hide.join(',')+'{display:none!important}';document.head.appendChild(st);
   safeRenderDayContent();
 })();
+try{routeInit();}catch(e){console.warn(e);window._routeReady=true;}
