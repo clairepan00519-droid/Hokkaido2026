@@ -108,7 +108,6 @@ const UG_G=(()=>{
 /* ---------- 店家與景點清單 ---------- */
 var placePosStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_place_pos'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistPlacePos(){safeSetItem('hokkaido_place_pos',placePosStore);}
-function isSapporoArea(a){return !!a&&!['小樽','千歲・支笏湖'].includes(a);}
 function parseLatLng(text){
   const t=decodeURIComponent(String(text||'')).trim();if(!t)return null;
   const ok=(a,b)=>{a=Number(a);b=Number(b);return isFinite(a)&&isFinite(b)&&Math.abs(a)<=90&&Math.abs(b)<=180?{lat:a,lng:b}:null;};
@@ -138,7 +137,7 @@ function placeItems(kind){
   const push=o=>{if(seen.has(o.key))return;seen.add(o.key);const p=placePos(o.key,o.name);out.push({...o,kind,pos:p.pos,approx:p.approx});};
   if(kind==='eat'||kind==='shop'){
     collectEatShop(kind).forEach(o=>push({key:o.key,name:o.name,area:o.area,hours:o.hours,nav:o.nav}));
-    eatShopStore.filter(c=>c.kind===kind).forEach(c=>push({...esCardData(c),area:c.area||'',hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',custom:true}));
+    eatShopStore.filter(c=>c.kind===kind).forEach(c=>push({...esCardData(c),area:customArea(c),hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',custom:true}));
   }
   const cats={eat:['food'],shop:['shopping'],spot:['attraction','activity'],stay:['hotel']}[kind]||[];
   const names=new Set(out.map(o=>o.name));
@@ -170,7 +169,8 @@ function jstNow(){return new Date(Date.now()+9*3600e3);}
 function openState(text,when){
   const s=String(text||'').replace(/：(?=\d\d)/g,':');if(!s.trim())return {s:'?'};
   const t=when||jstNow(),wd=t.getUTCDay(),now=t.getUTCHours()*60+t.getUTCMinutes();
-  const hol=t.getUTCMonth()===1&&[11,23].includes(t.getUTCDate());
+  const hol=/假日/.test(s)&&t.getUTCMonth()===1&&[11,23].includes(t.getUTCDate());
+  if(/全線停駛/.test(s))return {s:'closed',t:'停駛'};
   if(/24 ?小時/.test(s))return {s:'open',t:'24 小時'};
   const W='日一二三四五六',me=W[wd],other=/喫茶|咖啡廳|食堂/;
   const segs=s.split(/[；;｜|]/).filter(g=>!/限定券/.test(g));
@@ -433,7 +433,7 @@ function pmCardHTML(o){
   return `<div class="px-card"><div class="px-ct"><i class="px-dot ${o.kind}">${PM_SVG(o.kind==='stay'?PM_IC.star:PM_IC[o.kind],16)}</i><div><b>${escHtml(o.name)}</b><small>${PM_KIND[o.kind].name}${o.area?'・'+escHtml(o.area):''}${v?'・去過':''}${o.approx?'・位置是約略的':''}</small></div><button type="button" class="pm-close" onclick="placeMapDeselect()" aria-label="關閉">✕</button></div>
   ${o.pos?`<div class="px-mins"><span><small>從目前位置</small><b>${me!=null?minText(me):'<button type="button" onclick="pmLocate()">開啟定位</button>'}</b></span><span><small>從飯店（日航札幌）</small><b>${o.key===h.key?'就是這裡':minText(hm)}</b></span></div>`:'<p class="px-warn">還沒有位置，進入編輯模式可以標上去。</p>'}
   <div class="pk-btns"><a href="${escAttr(mapsLink(o.nav||o.name))}" target="_blank" rel="noopener">導航</a>${o.kind==='stay'?'':`<button type="button" class="${v?'on':''}" aria-pressed="${v}" onclick="toggleVisited('${q}')">${PM_SVG(PM_IC.check,16)}${v?'去過了':'標記去過'}</button>`}<button type="button" class="px-fav ${marksFor(o.key).fav?'on':''}" aria-pressed="${!!marksFor(o.key).fav}" onclick="toggleFav(event,'${q}');pmRefresh()">${marksFor(o.key).fav?'已收藏':'收藏'}</button>${real?`<button type="button" onclick="openSpotDetail('${q}')">詳情</button>`:''}</div>
-  <dl>${o.hours?`<dt>營業</dt><dd>${openChip(o)}${escHtml(o.hours)}</dd>`:o.kind==='stay'?'':'<dt>營業</dt><dd>沒有填時間</dd>'}
+  <dl>${o.hours?`<dt>營業</dt><dd>${openChip(o)}${escHtml(o.hours)}${o.kind==='eat'||o.kind==='shop'?'<small class="px-hn">雪祭期間可能臨時改，出發前一週再確認</small>':''}</dd>`:o.kind==='stay'?'':'<dt>營業</dt><dd>沒有填時間</dd>'}
   <dt>行程</dt><dd>${ds.length?'排在 '+ds.join('、'):'還沒排進行程'}</dd>
   ${u&&u.min<=25?`<dt>地下</dt><dd><b class="px-ugb">${u.direct?'地下街直達':`地面走 ${u.min} 分`}</b>最近出口：${escHtml(exitName(u.exit))}${u.exit.n?`（${escHtml(u.exit.w)}）`:''}${u.exit.ev?'・有電梯':''}${u.roof?'・狸小路有屋頂':''}${u.note?`<br>${escHtml(u.note)}`:''}</dd>`:''}</dl>
   ${pmRouteHTML(o)}
