@@ -663,6 +663,7 @@ function fixUserTexts(){
 }
 /* hk82：以前按儲存會把沒改的網站舊文字也存進去；一字不差的才清掉，家人自己改過的不動 */
 const OLD_BUILTIN_TEXTS=new Set([
+ "札幌中央批發市場旁的市場街，海鮮丼與帝王蟹。",
  "纜車停駛時的備案：在山腳看 1943 年才隆起的昭和新山，旁邊就是熊牧場。",
  "昭和新山是私有地，不能爬，在山腳的停車場就看得很清楚。有珠山纜車的山麓站也在這裡；纜車停駛時，附近的伴手禮店可能也沒開。主要在戶外，風雪大就不要去。",
  "在洞爺湖北邊的高處，一眼看到整個湖、中島和遠方的山，有伴手禮店。",
@@ -982,8 +983,8 @@ const days = [
   ],moreSpots:[
     hotel(H_NIKKO,"回到札幌站的飯店。")
   ]},
-{dayNum:"7",date:"2/10",weekday:"三",region:"場外市場 → 錢函",enRegion:"場外市場 → 錢函",drive:"🚆 JR 往錢函站，再搭住宿接駁車",title:"吃飽，住進山鄉",dayDesc:"場外市場尋鮮，錢函小住",wear:"市場早晨冷，海邊風大",weatherIco:"🦀",spots:[
-    S("札幌場外市場","attraction","札幌中央批發市場旁的市場街，海鮮丼與帝王蟹。",{hours:"多數店家約 6:00–14:00（出發前確認）",tags:["早餐"],dur:"約1–1.5小時",fullDesc:"一早來吃海鮮丼最划算，許多店家下午就收攤。螃蟹可以請店家現場處理。",img:SCENE.crab}),
+{dayNum:"7",date:"2/10",weekday:"三",region:"札幌 → 錢函",enRegion:"札幌 → 錢函",drive:"🚆 JR 往錢函站，再搭住宿接駁車",title:"吃飽，住進山鄉",dayDesc:"大丸逛逛，錢函小住",wear:"早晨冷，海邊風大",weatherIco:"🦀",spots:[
+    S("札幌場外市場","attraction","時間夠再去：海鮮丼與帝王蟹的市場街。",{hours:"多數店家約 6:00–14:00（出發前確認）",tags:["早餐"],dur:"約1–1.5小時",fullDesc:"一早來吃海鮮丼最划算，許多店家下午就收攤。螃蟹可以請店家現場處理。",img:SCENE.crab}),
     S("マルサン三上商店","attraction","可現場挑活蟹請店家處理的鮮魚店，附設食堂。",{tags:["活蟹"],dur:"約1小時",hours:"打烊約 15:00（出發前確認）",fullDesc:"可以在水槽挑選活螃蟹，請店家幫忙剪殼方便食用。附設的まるさん亭可以吃市場定食，評論常推薦加價升級半隻蟹的味噌湯。下午 3 點左右打烊，早點去選擇較多。",mapQuery:"マルサン三上商店",img:SCENE.crab})
   ],moreSpots:[
     hotel(H_SHUN,"錢函海邊的獨棟別墅。",SCENE.crab)
@@ -1145,7 +1146,7 @@ const transportPlans = [
     {from:'湖の栖',to:'サイロ展望台',mode:'🚕 計程車（帶行李）',time:'約 10–15 分',note:'退房後先逛溫泉街，回飯店拿行李再叫車；大行李放後車廂，叫車時說有大行李'},
     {from:'サイロ展望台',to:'札幌站前（北 2 西 3）',mode:'🚌 道南巴士 札幌洞爺湖線',time:'13:01 → 15:30',note:'同一班車 12:40 從東町（湖の栖旁）出發；大行李放車底，經中山峠，也停すすきの（15:20）。其他班次：東町 9:40、17:00'},
     {from:'札幌站前',to:'日航札幌',mode:'🚕 計程車（或 🚶 走路約 8 分）',time:'約 5 分',note:'帶大行李建議計程車；也可以走札幌站地下通道'}]},
-  {summary:'上午場外市場，下午 JR 到錢函，再搭住宿接駁車。', alert:'接駁車時間需與住宿確認；有行李時可先把行李寄在札幌站飯店或用置物櫃。', routes:[
+  {summary:'上午時間夠再去場外市場，中午逛大丸，下午 JR 到錢函，再搭住宿接駁車。', alert:'接駁車時間需與住宿確認；有行李時可先把行李寄在札幌站飯店或用置物櫃。', routes:[
     {from:'札幌站',to:'場外市場',mode:'🚇 地下鐵東西線',time:'約 15 分＋步行 7 分',note:'二十四軒站；也可搭計程車'},
     {from:'JR 札幌站',to:'JR 錢函站',mode:'🚆 JR 函館本線',time:'約 25–30 分',note:'往小樽方向'},
     {from:'錢函站',to:'山鄉春 Villa -SHUN',mode:'🚐 住宿接駁',time:'待確認',note:'先跟住宿約好時間'}]},
@@ -1554,8 +1555,9 @@ function applyOrder(dayIdx, listType, list){
   let order = orderStore[okey];
   if(!order || !order.length) return list;
   order = order.filter(k=>naturalKeys.includes(k));
-  naturalKeys.forEach(k=>{ if(!order.includes(k)) order.push(k); });
   const byKey = {}; list.forEach(o=>byKey[o.key]=o);
+  const missing = naturalKeys.filter(k=>!order.includes(k)), isTop = k=>listType==='main'&&highlightRank(dayIdx,k,byKey[k].spot)>=0;
+  order = missing.filter(isTop).concat(order, missing.filter(k=>!isTop(k)));
   return order.map(k=>byKey[k]).filter(Boolean);
 }
 
@@ -1563,12 +1565,7 @@ function moveSpot(dayIdx, listType, key, dir){
   const natural = getNaturalList(dayIdx, listType);
   const naturalKeys = natural.map(o=>o.key);
   const okey = getOrderKey(dayIdx, listType);
-  let order = orderStore[okey];
-  if(!order || !order.length) order = naturalKeys.slice();
-  else {
-    order = order.filter(k=>naturalKeys.includes(k));
-    naturalKeys.forEach(k=>{ if(!order.includes(k)) order.push(k); });
-  }
+  const order = applyOrder(dayIdx, listType, natural).map(o=>o.key);
   const i = order.indexOf(key);
   const j = i + dir;
   if(i < 0 || j < 0 || j >= order.length) return;
@@ -1765,7 +1762,7 @@ function allSearchableSpots(){
       const desc=currentFieldValue(key,'desc',spot.desc)||spot.desc||'';
       const full=currentFieldValue(key,'fullDesc',spot.fullDesc)||spot.fullDesc||'';
       const info=currentBuiltInInfo(key,spot.customInfo||'')||'';
-      const listType=MAIN_CATS.includes(spot.cat)?'main':'more';
+      const listType=(MAIN_CATS.includes(spot.cat)||highlightRank(dayIdx,key,spot)>=0)?'main':'more';
       out.push({dayIdx,key,listType,name,desc,cat:spot.cat,text:[name,desc,full,info,(spot.tags||[]).join(' '),day.region,day.title].join(' ').toLocaleLowerCase('zh-Hant'),own:[name,desc,full,info,(spot.tags||[]).join(' ')].join(' ').toLocaleLowerCase('zh-Hant')});
     };
     (day.spots||[]).forEach((spot,i)=>{if(!spot.removed)add(spot,`d${dayIdx}-m${i}`);});
@@ -1801,7 +1798,7 @@ function runGlobalSearch(raw){
 function jumpToSearchResult(dayIdx,key,listType){
   if(typeof isMasterKey==='function'&&isMasterKey(key)){
     const p=planOf(key);
-    if(p!=null){dayIdx=p;listType='more';}
+    if(p!=null){dayIdx=p;listType=highlightRank(p,key,spotByKey(key))>=0?'main':'more';}
     else{const sp=spotByKey(key);setTab('itinerary');setActiveDay(sp&&sp.cat==='shopping'?'shop':'eat');setTimeout(()=>openSpotDetail(key),80);return;}
   }
   setTab('itinerary');
@@ -3524,7 +3521,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk82-2026-12-29';
+const APP_VERSION='hk83-2026-12-29';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4575,6 +4572,13 @@ function plannedEntriesFor(dayIdx){
   eatShopStore.forEach(c=>{if(planOf('es:'+c.id)===dayIdx)out.push({spot:eatCustomSpot(c),key:'es:'+c.id,fixedMeta:{dayIdx,planned:true}});});
   return out;
 }
+/* hk83：這幾天指定的購物／住宿也放進「今日亮點」，並排在最前面 */
+const DAY_HIGHLIGHTS={6:[/大丸/,/山鄉/]};
+function highlightRank(dayIdx,key,spot){
+  const list=DAY_HIGHLIGHTS[dayIdx];if(!list||!spot)return -1;
+  const n=(currentFieldValue(key,'name',spot.name)||'')+' '+(spot.name||'');
+  return ['shopping','hotel'].includes(spot.cat)?list.findIndex(r=>r.test(n)):-1;
+}
 function getNaturalList(dayIdx, listType){
   const cats = listType === 'main' ? MAIN_CATS : LIFE_CATS;
   const hidden = new Set(hiddenFixedSpotsStore[dayIdx] || []);
@@ -4583,11 +4587,15 @@ function getNaturalList(dayIdx, listType){
   const shown = spotsShownOnDay(dayIdx);
   const allFixed = shown.fixed.filter(o=>!hidden.has(o.key)&&!(o.rawKey&&hidden.has(o.rawKey)));
   const allCustom = shown.custom;
-  const belongs=(o)=> listType==='life' ? (o.spot.life || cats.includes(o.spot.cat)) : (!o.spot.life && cats.includes(o.spot.cat));
+  const hl=o=>highlightRank(dayIdx,o.key,o.spot);
+  const belongs=(o)=> hl(o)>=0 ? listType==='main' : listType==='life' ? (o.spot.life || cats.includes(o.spot.cat)) : (!o.spot.life && cats.includes(o.spot.cat));
   let result=allFixed.filter(belongs).concat(allCustom.filter(belongs)).filter(o=>!master.has(o.key));
   if(listType==='life'){
-    result=result.concat(plannedEntriesFor(dayIdx));
+    result=result.concat(plannedEntriesFor(dayIdx).filter(o=>hl(o)<0));
     result.sort((a,b)=>(a.spot.cat==='hotel')-(b.spot.cat==='hotel'));
+  }else if(DAY_HIGHLIGHTS[dayIdx]){
+    result=result.concat(plannedEntriesFor(dayIdx).filter(o=>hl(o)>=0));
+    const r=o=>hl(o)<0?99:hl(o);result.sort((a,b)=>r(a)-r(b));
   }
   return result;
 }
@@ -5857,9 +5865,10 @@ const DAY_TIMELINE=[
 '',
 '',
 `08:00 早餐
-09:30 札幌場外市場｜海鮮丼早午餐
-10:30 マルサン三上商店｜挑活蟹（約 15:00 打烊）
-12:00 回日航札幌拿行李、退房
+09:30 札幌場外市場（可選）｜時間夠再去：海鮮丼、三上商店挑活蟹；不去就在飯店慢慢來
+12:00 日航札幌退房｜行李先寄櫃台
+12:15 大丸札幌店｜地下 1 樓買甜點、便當，帶去 Villa 當晚餐
+13:10 回日航札幌拿行李
 13:30 JR 往錢函站｜再搭住宿接駁車
 15:00 入住 山鄉春 Villa -SHUN
 18:00 晚餐，享受山鄉的夜`,
@@ -6354,7 +6363,7 @@ const MEET_SUGGEST={
   3:'湖の栖 飯店大廳',
   4:'有珠山纜車 山麓站 售票處（纜車停駛時：昭和新山 熊牧場 入口）',
   5:'湖の栖 飯店大廳（上午）／札幌站 西口 JR 綜合服務中心前（下午）',
-  6:'札幌場外市場 正門大招牌下',
+  6:'日航札幌 飯店大廳（去場外市場時：市場正門大招牌下）',
   7:'小樽運河 淺草橋（運河觀光案內所前）',
   8:'南樽市場 入口',
   9:'北海道神宮 本殿前的手水舍',
@@ -6438,7 +6447,7 @@ const BACK_PRESET={
   1:{place:'冰濤祭會場（旅泊者限定券 白天重遊）',target:'10:00',travel:10,wait:0,checkout:0,tip:'從水之謌走過去很近；憑 2/4 晚上同一張票入場，10:00–12:00'},
   3:{place:'カナモトホール前（湖の栖接駁車，大通西 1 丁目）',target:'12:45',travel:15,wait:10,checkout:15,tip:'12:45 集合、13:00 出發（以飯店確認為準）；從日航搭計程車約 10 分，已多留 10 分提早到'},
   5:{place:'湖の栖 早餐',target:'08:00',travel:0,wait:0,checkout:0,bf:0,tip:'這天在飯店待到退房時間，不用早起；退房後逛溫泉街，13:01 在サイロ展望台搭巴士'},
-  6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'地下鐵＋走路約 25 分；計程車約 15 分'},
+  6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'場外市場是可選的，不去就不用早起。地下鐵＋走路約 25 分；計程車約 15 分'},
   7:{place:'錢函站（搭 JR 往小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'元祖雷除志ん古（早餐在南樽市場吃）',target:'08:45',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分；南樽市場 9:00 才開'},
   9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'OMO5 走到小樽站約 15 分，下雪路滑'},
