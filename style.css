@@ -3491,7 +3491,7 @@ html body .pk-btns a.tabelog{background:#fff;border-color:#CBD3E2;color:#26304A!
 /* hk110：逛吃卡片的營業時間與出口 */
 .gall-hours,.gall-exit{display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.5;color:#253561;}
 .gall-ic{flex:none;margin-top:2px;color:#4A63A8;}.gall-hours>div,.gall-exit>div{min-width:0;flex:1;}
-.gall-hours :is(span,em,u){display:block;font-style:normal;text-decoration:none;}.gall-hours i{font-style:normal;white-space:nowrap;}
+.gall-hours :is(b,em,u){display:block;font-style:normal;text-decoration:none;}
 .gall-hours em{color:#5A6B92;}.gall-hours u{color:#A8480F;}
 .gall-hours summary{color:#27478C;font-weight:700;cursor:pointer;min-height:32px;line-height:32px;}
 .gall-exit{color:#4B32A0;}.gall-exit .gall-ic{color:#5B3FB0;}
@@ -3499,3 +3499,11 @@ body.large-text .gall-exit{font-size:16px;}
 .px .leaflet-bottom{top:auto;bottom:154px;}body.large-text .px .leaflet-bottom{bottom:176px;}
 #pmFull:has(.px-sheet.half) .leaflet-bottom{bottom:calc(min(48%,560px) + 4px);}
 @media (min-width:800px){#pmFull .leaflet-bottom{bottom:0!important;left:424px;}}
+/* hk111 */
+.wb{word-break:keep-all;overflow-wrap:anywhere;line-break:strict;}
+.gall-hours>div>b,.gall-hours details b{font-weight:400;background:none;padding:0;border-radius:0;color:inherit;font-size:inherit!important;}
+.gall-hours .wb,.gall-exit .wb{font-size:inherit!important;}
+.gall-body strong{text-wrap:wrap!important;}.gall-body .nm{display:inline-block;max-width:100%;overflow-wrap:anywhere;}
+.gall-hours,.gall-exit{gap:5px;}
+.rt-hotel{display:flex;align-items:flex-start;gap:6px;}.rt-hotel>:not(.rt-hn){flex:none;}.rt-hn{min-width:0;flex:1;}.rt-hn .nm{display:inline-block;max-width:100%;}
+.rt-hotel span,.rt-route .wb{font-size:inherit!important;}
