@@ -30,7 +30,8 @@ const PLACE_SEED={
   'ラマイ 札幌中央店':[43.05476,141.34354,1],
   'スープカレー奥芝商店 駅前創成寺':[43.06685,141.35431],
   '海膽專門店 世壱屋 札幌南二條店':[43.05839,141.35838,1],
-  'とんかつ檍':[43.05684,141.35487],
+  '海膽專門店 世壱屋 小樽店':[43.19485,141.00603],
+  'とんかつ檍 札幌すすきの店':[43.05684,141.35487],
   'Trattoria KUJIRA sapporo':[43.05497,141.33950],
   '雨は、やさしく NO,2':[43.07145,141.35943],
   '春楡珈琲':[43.05476,141.34390],
@@ -173,7 +174,7 @@ function toggleVisited(key){
 /* ---------- 營業中判斷（日本時間；只讀得懂「11:00–20:00」這類寫法，看不懂就寫不確定） ---------- */
 function jstNow(){return new Date(Date.now()+9*3600e3);}
 function openState(text,when){
-  const s=String(text||'').replace(/：(?=\d\d)/g,':');if(!s.trim())return {s:'?'};
+  const s=String(text||'').replace(/：(?=\d\d)/g,':').replace(/週末/g,'週六、週日').replace(/週([日一二三四五六])(?=[日一二三四五六](?![般樣定律些]))/g,'週$1、週');if(!s.trim())return {s:'?'};
   const t=when||jstNow(),wd=t.getUTCDay(),now=t.getUTCHours()*60+t.getUTCMinutes();
   const hol=/假日/.test(s)&&t.getUTCMonth()===1&&[11,23].includes(t.getUTCDate());
   if(/全線停駛/.test(s))return {s:'closed',t:'停駛'};
@@ -221,6 +222,13 @@ function ugInfo(o){
 function ugOf(o){const u=ugInfo(o);if(!u)return {level:'unknown',short:'',long:''};
   const level=u.direct?'direct':u.min<=5?'mostly':'surface';
   return {level,short:u.direct?'地下街直達':`地面走 ${u.min} 分`,long:`最近的地下出口：${exitName(u.exit)}`};}
+/* hk100：清單、小卡、篩選的「出口」和「地面幾分」都照實際建議路線，和小卡裡的走法是同一個出口、同一個數字 */
+function ugView(o,org){
+  const u=ugInfo(o);if(!u||!org)return u;const r=_routeCalc(org,o,!!mapUI.ev);
+  if(!r.exit)return u;if(r.useSurface)return {...u,walk:r.direct};
+  return {...u,exit:r.exit,min:r.outS};
+}
+function ugTag(u){return u.direct?'地下街直達':u.walk?`直接走地面 ${u.walk} 分`:u.min<=25?`${u.exit.n?u.exit.st+' '+u.exit.n+' 號出口':u.exit.w}・地面 ${u.min} 分`:'離地下街較遠';}
 function editPlaceUg(key){
   const o=placeByKey(key);if(!o)return;const cur=placeUgStore[key]||{};
   openFormModal({title:'能不能走地下：'+o.name,fields:[
@@ -261,14 +269,23 @@ function pmOrigin(){return mapUI.from==='me'&&pmMeUsable()?{me:true,pos:myLoc,la
 /* 看某一家店時：從那一帶住的飯店出發 */
 function pmOriginFor(o){const g=pmOrigin();return g.me||!o.pos?g:pmHomeOrg(pmHotelNear(o.pos));}
 function minFrom(pos,o){return o&&o.pos&&pos?walkMin(distM(pos,o.pos)):null;}
-function minText(n){return n==null?'—':n>90?'很遠，要搭車':n>30?`${n} 分（建議搭車）`:`${n} 分`;}
+/* 走路超過 30 分的地方改寫開車時間：直線 ×1.35 當路程，市區每小時 25 公里、郊外 45、長途 60，再加 3 分上下車 */
+const PM_WALK_MAX=30;
+function driveMin(a,b){
+  const km=distM(a,b)*1.35/1000,city=km<15&&['sapporo','otaru'].includes(pmRegionAt(b)),t=km/(city?25:km>60?60:45)*60+3;
+  return Math.max(5,Math.round(t/5)*5);
+}
+function driveText(n){return n>=60?`開車約 ${Math.floor(n/60)} 小時${n%60?` ${n%60} 分`:''}`:`開車約 ${n} 分`;}
+function goText(org,o){const m=goMin(org,o);return m==null?'—':m>PM_WALK_MAX?driveText(driveMin(org.pos,o.pos)):`${m} 分`;}
+/* 排序：走得到的照步行時間在前，走不到的照開車時間在後 */
+function goRank(org,o){const m=goMin(org,o);return m>PM_WALK_MAX?1000+driveMin(org.pos,o.pos):m;}
 const _goC=new Map();
 /* 實際建議走法要幾分鐘（地下優先），清單、小卡、篩選都用同一個數字 */
 function goMin(org,o){
   if(!o||!o.pos)return null;const d=distM(org.pos,o.pos);if(d>4000)return walkMin(d);
-  const k=[org.me?1:0,org.pos.lat.toFixed(4),org.pos.lng.toFixed(4),o.pos.lat.toFixed(5),o.pos.lng.toFixed(5),placeUgStore[o.key]?.level||''].join();
+  const k=[org.me?1:0,org.pos.lat.toFixed(4),org.pos.lng.toFixed(4),o.pos.lat.toFixed(5),o.pos.lng.toFixed(5),placeUgStore[o.key]?.level||'',mapUI.ev?1:0].join();
   if(_goC.has(k))return _goC.get(k);if(_goC.size>600)_goC.clear();
-  const r=_routeCalc(org,o,false);const v=!r?0:r.exit&&!r.useSurface?r.total:r.direct;_goC.set(k,v);return v;
+  const r=_routeCalc(org,o,!!mapUI.ev);const v=!r?0:r.exit&&!r.useSurface?r.total:r.direct;_goC.set(k,v);return v;
 }
 function hotelMin(o){return o.pos?goMin(pmHomeOrg(pmHotelNear(o.pos)),o):null;}
 
@@ -301,7 +318,7 @@ function pmPass(o){
   if(o.kind==='stay')return true;
   if(f.open&&openState(o.hours).s!=='open')return false;
   if(f.near&&!(goMin(pmOriginFor(o),o)<=10))return false;
-  if(f.ug||f.ug5){const u=ugInfo(o);if(!u||(f.ug&&!u.direct)||(f.ug5&&u.min>5))return false;}
+  if(f.ug||f.ug5){const u=ugView(o,pmOriginFor(o));if(!u||(f.ug&&!u.direct)||(f.ug5&&u.min>5))return false;}
   if(f.fav&&!marksFor(o.key).fav)return false;
   if(f.new&&isVisited(o.key))return false;
   return true;
@@ -356,31 +373,43 @@ function openPlaceOnMap(key,pick){
 }
 function destroyPlaceMap(){
   if(mapUI.map){try{const c=mapUI.map.getCenter();mapUI.view={lat:c.lat,lng:c.lng,z:mapUI.map.getZoom()};mapUI.map.remove();}catch(e){}}
-  mapUI.map=null;mapUI.layer=mapUI.ug=mapUI.routeL=mapUI.meL=mapUI.tile=mapUI.baseL=null;
+  mapUI.map=null;mapUI.layer=mapUI.ug=mapUI.ugL=mapUI.routeL=mapUI.meL=mapUI.tile=mapUI.baseL=null;
 }
 /* ---- 抽屜 ---- */
-function pmSheet(s){mapUI.sheet=s;const el=document.getElementById('pxSheet');if(!el)return;el.classList.remove('min','half','full');el.classList.add(s);el.style.height='';}
+function pmSheet(s){mapUI.sheet=s;const el=document.getElementById('pxSheet');if(!el)return;el.classList.remove('min','half','full');el.classList.add(s);el.style.height='';clearTimeout(mapUI.lbT);mapUI.lbT=setTimeout(pmUgLabels,260);}
 function pmBindGrab(){
   const g=document.getElementById('pxGrab'),el=document.getElementById('pxSheet');let y0=null,h0=0,mv=false;
   g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=el.offsetHeight;mv=false;try{g.setPointerCapture(e.pointerId);}catch(x){}});
-  g.addEventListener('pointermove',e=>{if(y0==null)return;const d=y0-e.clientY;if(Math.abs(d)>6)mv=true;if(mv){el.classList.add('drag');el.style.height=Math.max(120,Math.min(innerHeight-70,h0+d))+'px';}});
+  g.addEventListener('pointermove',e=>{if(y0==null)return;const d=y0-e.clientY;if(Math.abs(d)>6)mv=true;if(mv){el.classList.add('drag');el.style.height=Math.max(120,Math.min(el.parentNode.offsetHeight-70,h0+d))+'px';}});
   const up=e=>{if(y0==null)return;const d=y0-e.clientY;y0=null;el.classList.remove('drag');const L=['min','half','full'],i=L.indexOf(mapUI.sheet);
     if(!mv){pmSheet(mapUI.sheet==='min'?'half':mapUI.sheet==='half'?'full':'min');}
     else pmSheet(Math.abs(d)<30?mapUI.sheet:d>0?(d>260?'full':L[Math.min(2,i+1)]):(d<-260?'min':L[Math.max(0,i-1)]));};
   g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
   g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pmSheet(mapUI.sheet==='min'?'half':'min');}});
 }
+/* hk100：全部排在畫面內，不用橫滑。第一排日期＋篩選，第二排分類；點「篩選」展開第三排 */
 function renderPmChips(){
-  const el=document.getElementById('pxChips');if(!el)return;const x=el.scrollLeft,all=Object.values(mapUI.kinds).every(Boolean);
-  if(mapUI.play){el.innerHTML=`<button type="button" class="day on" aria-pressed="true">寶可夢機台</button>`+Object.entries(PM_PLAY_G).map(([k,t])=>`<button type="button" onclick="pmPlayGo('${k}')">${t}</button>`).join('')+'<button type="button" onclick="pmPlayOff()">看全部店家</button>';return;}
-  const di=pmDay(),dOn=pmDayOn();
-  el.innerHTML=`<button type="button" class="day${dOn?' on':''}" aria-pressed="${dOn}" onclick="pmToggleDay()">${tripTodayIndex()===di?'今日行程':days[di].date+' 行程'}</button>`
-   +Object.entries(PM_KIND).map(([k,v])=>`<button type="button" class="k ${!all&&mapUI.kinds[k]?'on':''}" aria-pressed="${!all&&!!mapUI.kinds[k]}" style="--c:${v.color}" onclick="pmToggleKind('${k}')"><i class="${k}"></i>${v.name}</button>`).join('')
-   +PM_FILTERS.map(([k,l])=>`<button type="button" class="${mapUI.f[k]?'on':''}" aria-pressed="${!!mapUI.f[k]}" data-f="${k}" onclick="pmToggleF('${k}')">${l}</button>`).join('');
-  el.scrollLeft=x;
+  const el=document.getElementById('pxChips');if(!el)return;const all=Object.values(mapUI.kinds).every(Boolean);
+  if(mapUI.play)el.innerHTML=`<div class="px-r1"><button type="button" class="day on" aria-pressed="true">寶可夢機台</button><button type="button" onclick="pmPlayOff()">看全部店家</button></div><div class="px-r2 three">${Object.entries(PM_PLAY_G).map(([k,t])=>`<button type="button" onclick="pmPlayGo('${k}')">${t.replace('小樽 Wing Bay','小樽')}</button>`).join('')}</div>`;
+  else{
+    const di=pmDay(),dOn=pmDayOn(),nf=PM_FILTERS.filter(([k])=>mapUI.f[k]).length;
+    el.innerHTML=`<div class="px-r1"><button type="button" class="day${dOn?' on':''}" aria-pressed="${dOn}" onclick="pmToggleDay()">${tripTodayIndex()===di?'今日行程':days[di].date+' 行程'}</button><button type="button" class="px-fbtn${nf?' on':''}" aria-expanded="${!!mapUI.fOpen}" onclick="pmToggleFilters()">篩選${nf?` ${nf}`:''}<i>${mapUI.fOpen?'▲':'▼'}</i></button></div>
+    <div class="px-r2">${Object.entries(PM_KIND).map(([k,v])=>`<button type="button" class="k ${!all&&mapUI.kinds[k]?'on':''}" aria-pressed="${!all&&!!mapUI.kinds[k]}" style="--c:${v.color}" onclick="pmToggleKind('${k}')"><i class="${k}"></i>${v.name}</button>`).join('')}</div>
+    ${mapUI.fOpen?`<div class="px-r3">${PM_FILTERS.map(([k,l])=>`<button type="button" class="${mapUI.f[k]?'on':''}" aria-pressed="${!!mapUI.f[k]}" data-f="${k}" onclick="pmToggleF('${k}')">${l}</button>`).join('')}</div>`:''}`;
+  }
+  pmLayout();
 }
+function pmToggleFilters(){mapUI.fOpen=!mapUI.fOpen;renderPmChips();pmUgLabels();}
+/* 地圖畫到底部導覽列上緣為止，抽屜就不會被蓋住；側邊按鈕跟著上方兩排的高度往下 */
+function pmLayout(){
+  const w=document.getElementById('pmFull');if(!w)return;const nav=document.querySelector('.bottom-nav'),r=nav&&nav.getBoundingClientRect();
+  const b=r&&r.height&&r.bottom>innerHeight-40?Math.max(0,Math.round(innerHeight-r.top)):0,old=w.style.getPropertyValue('--pm-b');
+  w.style.setProperty('--pm-b',b+'px');const t=w.querySelector('.px-top');w.style.setProperty('--px-h',(t?t.offsetHeight:0)+'px');
+  if(old!==b+'px'&&mapUI.map)mapUI.map.invalidateSize({pan:false});
+}
+window.addEventListener('resize',()=>{if(document.getElementById('pmFull')){pmLayout();pmUgLabels();}});
 function pmToggleDay(){mapUI.dayOn=!pmDayOn();if(mapUI.dayOn)pmDayRegion();pmRefresh();if(mapUI.dayOn)pmFitDay();}
-function pmSetDay(i){mapUI.day=i;mapUI.dayOn=true;mapUI.panel=null;mapUI.sel=null;pmDayRegion();pmSheet('min');pmRefresh();pmFitDay();}
+function pmSetDay(i){mapUI.day=i;setLastDay(i);mapUI.dayOn=true;mapUI.panel=null;mapUI.sel=null;pmDayRegion();pmSheet('min');pmRefresh();pmFitDay();}
 /* 這一天主要在哪一區：看時間表的點，一樣多就看當晚住哪裡 */
 function pmDayRegion(i=pmDay()){
   const n={};dayStopsOf(i).forEach(x=>{const k=pmRegionAt(x.pos);if(k)n[k]=(n[k]||0)+1;});
@@ -393,11 +422,12 @@ function pmFollow(){
   if(k&&k!==mapUI.region){mapUI.region=k;if(!mapUI.sel){renderPmSheet();}}
 }
 function pmFitDay(){const s=dayStopsOf(pmDay());if(mapUI.map&&s.length)pmFit(s.map(x=>x.pos));else if(!s.length)showToast('這天的時間表沒有可以放上地圖的地點');}
+function pmTopH(){const t=document.querySelector('#pmFull .px-top');return t?t.offsetTop+t.offsetHeight:100;}
 function pmFit(pts,max=16.5){
   const map=mapUI.map;if(!map)return;const sh=document.getElementById('pxSheet'),b=sh?sh.offsetHeight:0;
   const cover=Math.min(b,innerHeight*.6);
   if(pts.length===1)map.setView(pts[0],Math.min(max,16.5));
-  else map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[30,100],paddingBottomRight:[96,cover+26],maxZoom:max});
+  else map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[30,pmTopH()+14],paddingBottomRight:[96,cover+26],maxZoom:max});
 }
 /* ---- 抽屜內容：清單／小卡／圖層／家人 ---- */
 function renderPmSheet(){
@@ -406,22 +436,22 @@ function renderPmSheet(){
   b.scrollTop=b.dataset.k===key?y:0;b.dataset.k=key;
 }
 function pmRow(o,org,day){
-  const m=goMin(org,o),u=ugInfo(o),v=isVisited(o.key),q=jsQuote(o.key);
+  const m=goMin(org,o),u=ugView(o,org),v=isVisited(o.key),q=jsQuote(o.key);
   const near=org.me&&m!=null&&m<=10&&!v&&!day.has(o.key)&&o.kind!=='stay',along=!near&&!v&&day.pts.length&&!day.has(o.key)&&o.kind!=='stay'&&day.pts.some(p=>distM(p,o.pos)<=400);
-  return `<button type="button" class="px-row${v?' seen':''}" onclick="selectPlace('${q}')"><i class="px-dot ${o.kind}">${PM_SVG(o.kind==='stay'?PM_IC.star:PM_IC[o.kind],15)}</i><span><b>${escHtml(o.name)}</b><em>${near?'<i class="px-tag go">順便可去</i>':along?'<i class="px-tag go">順路</i>':''}${day.has(o.key)?'<i class="px-tag day">這天會去</i>':''}${v?'<i class="px-tag">去過</i>':''}${openChip(o)}${u?`<i class="px-tag ug">${u.direct?'地下街直達':u.min<=15?`${escHtml(u.exit.n?u.exit.st+' '+u.exit.n+' 號出口':u.exit.w)}・地面 ${u.min} 分`:'離地下街較遠'}</i>`:''}</em></span><strong>${m==null?'':m>90?'搭車':m+' 分'}</strong></button>`;
+  return `<button type="button" class="px-row${v?' seen':''}" onclick="selectPlace('${q}')"><i class="px-dot ${o.kind}">${PM_SVG(o.kind==='stay'?PM_IC.star:PM_IC[o.kind],15)}</i><span><b>${escHtml(o.name)}</b><em>${near?'<i class="px-tag go">順便可去</i>':along?'<i class="px-tag go">順路</i>':''}${day.has(o.key)?'<i class="px-tag day">這天會去</i>':''}${v?'<i class="px-tag">去過</i>':''}${openChip(o)}${u?`<i class="px-tag ug">${escHtml(ugTag(u))}</i>`:''}</em></span><strong>${m==null?'':m>PM_WALK_MAX?`<small>開車約</small>${driveText(driveMin(org.pos,o.pos)).replace('開車約 ','')}`:`<small>走路</small>${m} 分`}</strong></button>`;
 }
 function pmDaySet(){const s=pmDayOn()?dayStopsOf(pmDay()):[],k=new Set(s.map(x=>x.key).filter(Boolean));k.pts=s.map(x=>x.pos);return k;}
 function pmListHTML(){
   const org=pmOrigin(),day=pmDaySet(),reg=mapUI.region,c=PM_REGION[reg][1],inReg=o=>distM(o.pos,{lat:c[0],lng:c[1]})<(reg==='sapporo'?15000:9000);
   const all=placeAll().filter(o=>o.pos&&pmPass(o)&&o.kind!=='stay'&&(org.me||inReg(o))),miss=placeAll().filter(o=>!o.pos&&o.kind!=='stay');
   const base=org.pos,O=org;
-  {const mm=new Map(all.map(o=>[o,goMin(O,o)]));all.sort((a,b)=>mm.get(a)-mm.get(b)||distM(base,a.pos)-distM(base,b.pos));}
+  {const mm=new Map(all.map(o=>[o,goRank(O,o)]));all.sort((a,b)=>mm.get(a)-mm.get(b)||distM(base,a.pos)-distM(base,b.pos));}
   const nf=Object.values(mapUI.f).filter(Boolean).length+(Object.values(mapUI.kinds).every(Boolean)?0:1);
   return `<div class="px-head"><b>${org.me?'附近可以順便去':'離 '+escHtml(O.label)+' 最近'}</b><small>${all.length} 個地點・從${escHtml(O.label)}走${myLoc&&!pmMeUsable()?'（你現在離行程很遠，先用飯店當起點）':''}</small></div>
   <div class="px-regs">${Object.entries(PM_REGION).map(([k,v])=>`<button type="button" class="${k===reg&&!org.me?'on':''}" onclick="pmRegion('${k}')">${v[0]}</button>`).join('')}</div>
   ${all.length?all.map(o=>pmRow(o,O,day)).join(''):`<p class="pm-hint">${nf?'沒有符合的地點。':'這附近還沒有加入地點。'}</p>`}
   ${nf?`<button type="button" class="px-wide" onclick="pmClearF()">清除篩選，看全部</button>`:''}
-  <p class="pm-hint">步行時間用直線距離估算，雪地請多留一點時間。</p>
+  <p class="pm-hint">走路 30 分以內照步行時間排；更遠的排在後面，寫開車時間。都是用直線距離估算，雪地請多留一點時間。</p>
   <div class="edit-only"><button type="button" class="px-wide" onclick="placeMapAct('new')">＋ 在地圖上新增地點</button>${miss.length?`<div class="pm-unpinned"><h5>還沒標位置（${miss.length}）</h5><div class="pm-miss">${miss.map(o=>`<button type="button" onclick="placePickFor('${jsQuote(o.key)}')">${escHtml(o.name)}<small>標位置</small></button>`).join('')}</div></div>`:''}</div>${miss.length?`<p class="pm-hint travel-note">還有 ${miss.length} 個地點沒有位置，進入編輯模式可以標上去。</p>`:''}`;
 }
 function pmClearF(){mapUI.f={};Object.keys(mapUI.kinds).forEach(k=>mapUI.kinds[k]=1);pmRefresh();}
@@ -441,7 +471,7 @@ function _routeCalc(org,o,ev){
 function pmRouteHTML(o){
   const r=pmRouteFor(o);if(!r)return '';const ev=mapUI.ev;
   const head=`<div class="px-rt-h"><b>${PM_SVG(PM_IC.route,17)}從${escHtml(r.org.label)}怎麼走</b>${myLoc&&pmMeUsable()?`<button type="button" onclick="pmFrom('${r.org.me?'home':'me'}')">改從${r.org.me?'飯店':'目前位置'}</button>`:''}</div>`;
-  if(r.far)return `<div class="px-rt">${head}<p>步行約 ${r.direct} 分，太遠了，建議搭地下鐵、公車或計程車。</p></div>`;
+  if(r.far)return `<div class="px-rt">${head}<p>走路太遠，${driveText(driveMin(r.org.pos,o.pos))}。建議搭計程車、地下鐵或公車。</p></div>`;
   if(!r.exit||r.useSurface)return `<div class="px-rt">${head}<p class="px-rt-t">直接走地面約 <b>${r.direct} 分</b></p>${r.exit?`<p>走地下約 ${r.total} 分，繞路比較久。</p>`:''}</div>`;
   const step=(c,t,m)=>`<li class="${c}"><span>${t}</span><b>${m} 分</b></li>`;
   return `<div class="px-rt">${head}<p class="px-rt-t">共約 <b>${r.total} 分</b>・地下 ${r.under} 分・地面 <b>${r.surface} 分</b></p><ol>${r.inS?step('s',`地面走到 ${escHtml(exitName(r.enter))}`,r.inS):''}${step('u',`${r.inS||!r.org.me?'':'從 '+escHtml(exitName(r.enter))+' 下去，'}地下走 ${escHtml(r.via.join(' → '))}`,r.under)}<li class="x"><span>從 <b>${escHtml(exitName(r.exit))}</b> 出來${r.exit.n?`（${escHtml(r.exit.w)}）`:''}${r.exit.ev?'・有電梯':r.exit.es?'・有手扶梯':''}</span></li>${r.outS?step('s','地面走到店',r.outS):'<li class="x"><span>出口旁就到</span></li>'}</ol>
@@ -450,16 +480,16 @@ function pmRouteHTML(o){
 }
 function pmFrom(v){mapUI.from=v;pmRefresh();}
 function pmCardHTML(o){
-  const q=jsQuote(o.key),u=ugInfo(o),h=o.pos?pmHotelNear(o.pos):pmHotel(),me=pmMeUsable()?goMin({me:true,pos:myLoc},o):null,hm=hotelMin(o),v=isVisited(o.key);
+  const q=jsQuote(o.key),u=o.pos?ugView(o,pmOriginFor(o)):null,h=o.pos?pmHotelNear(o.pos):pmHotel(),me=pmMeUsable()&&o.pos?goText({me:true,pos:myLoc},o):null,hm=o.pos?goText(pmHomeOrg(h),o):'—',v=isVisited(o.key);
   let p=null;try{p=o.kind==='stay'||o.kind==='spot'?null:planOf(o.key);}catch(e){}
   const ds=o.kind==='stay'||o.kind==='spot'?days.map((d,i)=>getNaturalList(i,'life').concat(getNaturalList(i,'main')).some(x=>x.key===o.key||(x.spot&&(currentFieldValue(x.key,'name',x.spot.name)||x.spot.name)===o.name))?d.date:null).filter(Boolean):p!=null?[days[p].date]:[];
   const real=spotByKey(o.key);
   return `<div class="px-card"><div class="px-ct"><i class="px-dot ${o.kind}">${PM_SVG(o.kind==='stay'?PM_IC.star:PM_IC[o.kind],16)}</i><div><b>${escHtml(o.name)}</b><small>${PM_KIND[o.kind].name}${o.area?'・'+escHtml(o.area):''}${v?'・去過':''}${o.approx?'・位置是約略的':''}</small></div><button type="button" class="pm-close" onclick="placeMapDeselect()" aria-label="關閉">✕</button></div>
-  ${o.pos?`<div class="px-mins"><span><small>從目前位置</small><b>${me!=null?minText(me):'<button type="button" onclick="pmLocate()">開啟定位</button>'}</b></span><span><small>從飯店（${escHtml(hotelShort(h))}）</small><b>${o.key===h.key?'就是這裡':minText(hm)}</b></span></div>`:'<p class="px-warn">還沒有位置，進入編輯模式可以標上去。</p>'}
+  ${o.pos?`<div class="px-mins"><span><small>從目前位置</small><b>${me!=null?me:'<button type="button" onclick="pmLocate()">開啟定位</button>'}</b></span><span><small>從飯店（${escHtml(hotelShort(h))}）</small><b>${o.key===h.key?'就是這裡':hm}</b></span></div>`:'<p class="px-warn">還沒有位置，進入編輯模式可以標上去。</p>'}
   <div class="pk-btns"><a href="${escAttr(mapsLink(o.nav||o.name))}" target="_blank" rel="noopener">導航</a>${o.kind==='stay'?'':`<button type="button" class="${v?'on':''}" aria-pressed="${v}" onclick="toggleVisited('${q}')">${PM_SVG(PM_IC.check,16)}${v?'去過了':'標記去過'}</button>`}<button type="button" class="px-fav ${marksFor(o.key).fav?'on':''}" aria-pressed="${!!marksFor(o.key).fav}" onclick="toggleFav(event,'${q}');pmRefresh()">${marksFor(o.key).fav?'已收藏':'收藏'}</button>${real?`<button type="button" onclick="openSpotDetail('${q}')">詳情</button>`:''}</div>
   <dl>${o.hours?`<dt>營業</dt><dd>${openChip(o)}${escHtml(o.hours)}${o.kind==='eat'||o.kind==='shop'?'<small class="px-hn">雪祭期間可能臨時改，出發前一週再確認</small>':''}</dd>`:o.kind==='stay'?'':'<dt>營業</dt><dd>沒有填時間</dd>'}
   <dt>行程</dt><dd>${ds.length?'排在 '+ds.join('、'):'還沒排進行程'}</dd>
-  ${u&&u.min<=25?`<dt>地下</dt><dd><b class="px-ugb">${u.direct?'地下街直達':`地面走 ${u.min} 分`}</b>最近出口：${escHtml(exitName(u.exit))}${u.exit.n?`（${escHtml(u.exit.w)}）`:''}${u.exit.ev?'・有電梯':''}${u.roof?'・狸小路有屋頂':''}${u.note?`<br>${escHtml(u.note)}`:''}</dd>`:''}</dl>
+  ${u&&u.min<=25?`<dt>地下</dt><dd><b class="px-ugb">${u.direct?'地下街直達':u.walk?`直接走地面 ${u.walk} 分`:`地面走 ${u.min} 分`}</b>${u.walk?'最近的出口：':'從這裡出來：'}${escHtml(exitName(u.exit))}${u.exit.n?`（${escHtml(u.exit.w)}）`:''}${u.exit.ev?'・有電梯':''}${u.roof?'・狸小路有屋頂':''}${u.note?`<br>${escHtml(u.note)}`:''}</dd>`:''}</dl>
   ${pmRouteHTML(o)}
   <div class="pm-sel-btns edit-only"><button type="button" class="edit-only" onclick="placePickFor('${q}')">${o.pos&&!o.approx?'重新點選位置':'在地圖上標位置'}</button><button type="button" class="edit-only" onclick="placeEditPos('${q}')">輸入座標</button>${placePosStore[o.key]?`<button type="button" class="edit-only del" onclick="placeClearPos('${q}')">還原位置</button>`:''}<button type="button" class="edit-only" onclick="editPlaceUg('${q}')">修改地下判斷</button></div></div>`;
 }
@@ -519,13 +549,13 @@ function pmPlayNav(o,min){return 'https://www.google.com/maps/dir/?api=1&destina
 function pmPlayHTML(){
   const me=pmOrigin().me,list=pmPlaySorted();let gs=[...new Set(list.map(o=>o.g))];if(!me){const f=pmPlayGroup();gs=[f,...gs.filter(x=>x!==f)];}
   const row=o=>{const org=pmOriginFor(o),m=pmPlayMin(o),on=mapUI.playSel===o.key,far=m>30;
-    const air=o.g==='cts'&&(!org.me||m>90),t=air&&!org.me?'在機場裡':m>90?'很遠，要搭車':!org.me&&o.nk&&pmIsNikko(org.pos)?`約 ${o.nk} 分`:`${m} 分`;
+    const air=o.g==='cts'&&(!org.me||m>90),t=air&&!org.me?'在機場裡':far?driveText(driveMin(org.pos,o.pos)):!org.me&&o.nk&&pmIsNikko(org.pos)?`約 ${o.nk} 分`:`${m} 分`;
     return `<div class="px-play${on?' on':''}" id="pxp-${o.id}"><button type="button" class="px-play-m" onclick="pmPlayPick('${o.key}')"><b>${escHtml(o.name)}</b><small>${escHtml(o.at)}</small><em>${o.hours?openChip(o)+`<span>${escHtml(o.hours)}</span>`:'<span>時間待確認</span>'}</em><small>${escHtml(o.tip)}</small></button>
-    <div class="px-play-s"><strong>${t}</strong><small>${air&&!org.me?'':`從${escHtml(org.label)}${m<=90?(far?'走路，建議搭車':'走路'):''}`}</small><a href="${escAttr(pmPlayNav(o,m))}" target="_blank" rel="noopener" aria-label="用 Google 地圖導航到${escAttr(o.name)}">導航</a></div>${on&&m<=90?`<div class="px-play-r">${pmRouteHTML(o)}</div>`:''}</div>`;};
+    <div class="px-play-s"><strong>${t}</strong><small>${air&&!org.me?'':`從${escHtml(org.label)}${far?'':'走路'}`}</small><a href="${escAttr(pmPlayNav(o,m))}" target="_blank" rel="noopener" aria-label="用 Google 地圖導航到${escAttr(o.name)}">導航</a></div>${on&&!far?`<div class="px-play-r">${pmRouteHTML(o)}</div>`:''}</div>`;};
   return `<div class="px-head px-play-h"><img src="images/frienda-bird.webp" alt="" width="52" height="52"><span><b>寶可夢機台在哪裡</b><small>ポケモンフレンダ・${list.length} 家・${me?'從你現在的位置走':myLoc?'你離行程很遠，先從飯店算':'還沒定位，先從飯店算'}</small></span></div>
   ${me?'':`<button type="button" class="px-wide" onclick="pmLocate()">用我現在的位置算</button>`}
   ${gs.map(g=>`<h4 class="px-play-g" id="pxg-${g}">${PM_PLAY_G[g]}</h4>${list.filter(o=>o.g===g).map(row).join('')}`).join('')}
-  <p class="pm-hint">分鐘數用距離估算，不含商場裡上下樓和排隊；從日航札幌出發的分鐘數已含館內移動。雪地請多留時間。機台和時間可能會換，出發前再確認一次。</p>`;
+  <p class="pm-hint">走路 30 分以上的寫開車時間。分鐘數用距離估算，不含商場裡上下樓和排隊；從日航札幌出發的分鐘數已含館內移動。雪地請多留時間。機台和時間可能會換，出發前再確認一次。</p>`;
 }
 /* ---- 地圖 ---- */
 async function initPlaceMap(){
@@ -533,16 +563,16 @@ async function initPlaceMap(){
   const host=document.getElementById('placeMap');if(!host||mapUI.map)return;
   const map=L.map(host,{zoomControl:false,attributionControl:true,scrollWheelZoom:true,boxZoom:false,zoomSnap:.5,minZoom:8,maxZoom:19});
   mapUI.map=map;map.attributionControl.setPrefix(false);
-  map.createPane('pmBase').style.zIndex=150;map.createPane('pmUg').style.zIndex=420;map.createPane('pmRoute').style.zIndex=430;
-  mapUI.ug=L.layerGroup().addTo(map);mapUI.routeL=L.layerGroup().addTo(map);mapUI.meL=L.layerGroup().addTo(map);mapUI.layer=L.layerGroup().addTo(map);
+  map.createPane('pmBase').style.zIndex=150;map.createPane('pmUg').style.zIndex=420;map.createPane('pmRoute').style.zIndex=430;map.createPane('pmUgName').style.zIndex=640;map.getPane('pmUgName').style.pointerEvents='none';
+  mapUI.ug=L.layerGroup().addTo(map);mapUI.routeL=L.layerGroup().addTo(map);mapUI.meL=L.layerGroup().addTo(map);mapUI.ugL=L.layerGroup().addTo(map);mapUI.layer=L.layerGroup().addTo(map);
   const s=mapUI.sel&&placeByKey(mapUI.sel);
   if(mapUI.focusSel&&s&&s.pos)map.setView(s.pos,16.5);
   else if(mapUI.view)map.setView([mapUI.view.lat,mapUI.view.lng],mapUI.view.z);
   else map.setView(PM_REGION[mapUI.region][1],PM_REGION[mapUI.region][2]);
   const first=!mapUI.view&&!mapUI.focusSel;mapUI.focusSel=false;
   loadMapBase().then(d=>{if(mapUI.map!==map)return;mapUI.baseTried=true;if(d){mapUI.baseB=d.r.filter(r=>r.id!=='over').map(r=>r.b);pmDrawBase(d,map);}pmTiles();});
-  map.on('moveend',()=>{pmTiles();pmFollow();});
-  map.on('zoomend',()=>{drawPlaceMap();drawUnderground();});
+  map.on('moveend',()=>{pmTiles();pmFollow();pmUgLabels();});
+  map.on('zoomend',()=>{drawPlaceMap();drawUnderground();pmUgLabels();});
   map.on('click',e=>{
     const p=mapUI.pick;
     if(!p){if(mapUI.play){if(mapUI.playSel){mapUI.playSel=null;pmRefresh();}else pmSheet('min');return;}if(mapUI.sel)placeMapDeselect();else if(mapUI.panel)pmPanel(mapUI.panel);else pmSheet('min');return;}
@@ -638,11 +668,41 @@ function drawUnderground(){
   const main=['ck','od','pl','au'],w=z>=16?9:z>=15?7:5;
   UG_NET.forEach(([n,...p])=>L.polyline(p,{pane:'pmUg',color:'#fff',weight:(main.includes(n)?w:w-3)+4,opacity:.9,interactive:false}).addTo(g));
   UG_NET.forEach(([n,...p])=>L.polyline(p,{pane:'pmUg',color:n==='au'?'#8E6AD9':'#5B3FB0',weight:main.includes(n)?w:w-3,opacity:.9,interactive:false,dashArray:main.includes(n)||n==='nk'||n==='st'?null:'1 7'}).addTo(g));
-  const tag=(a,b,t,s='',c='')=>L.marker([a,b],{pane:'pmUg',interactive:false,keyboard:false,icon:L.divIcon({className:'px-ugt '+c,html:`<span>${t}${s?`<small>${s}</small>`:''}</span>`,iconSize:[0,0]})}).addTo(g);
-  if(z>=15){tag(43.0656,141.35067,'チ・カ・ホ',z>=16?'約 520 公尺・5:45–24:30':'5:45–24:30','l');tag(43.0584,141.3525,'ポールタウン','','l');tag(43.06074,141.3541,'オーロラタウン','','u');tag(43.0552,141.3533,'薄野站','','d');if(z>=16)tag(43.0615,141.3618,'往バスセンター前站','','u');}
+  if(z<15)return;
+  /* 出口編號：預設縮放就看得到；太擠時先留路線要用的、有電梯的，放大會全部出現 */
+  const ro=mapUI.sel&&!mapUI.play&&placeByKey(mapUI.sel),rt=ro&&ro.pos?pmRouteFor(ro):null,use=new Set(rt&&rt.exit&&!rt.useSurface?[rt.exit.id,rt.enter&&rt.enter.id]:[]);
+  const rank=e=>use.has(e.id)?0:e.n&&e.ev?1:e.n?2:e.ev?3:4,seen=[],gap=z>=17.5?0:25;
+  UG_EXITS.filter(e=>z>=16||e.n||use.has(e.id)).sort((a,b)=>rank(a)-rank(b)).forEach(e=>{
+    const p=map.project(e.pos,z);if(gap&&seen.some(q=>Math.abs(q.x-p.x)<gap&&Math.abs(q.y-p.y)<gap))return;seen.push(p);
+    L.marker(e.pos,{zIndexOffset:use.has(e.id)?900:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[24,24],iconAnchor:[12,12],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${use.has(e.id)?' use':''}">${e.n||'出'}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
   if(z<16)return;
-  UG_EXITS.forEach(e=>L.marker(e.pos,{zIndexOffset:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[22,22],iconAnchor:[11,11],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}">${e.n||'出'}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g));
   UG_LIFTS.forEach(([a,b,t])=>L.marker([a,b],{zIndexOffset:-400,title:t,alt:t,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[34,20],iconAnchor:[17,10],html:'<div class="px-ex ev lift">電梯</div>'})}).bindPopup(escHtml(t)).addTo(g));
+}
+/* hk100：地下街名稱沿著那條線找「畫面裡看得到、不被按鈕和抽屜擋住」的位置放，移動地圖會跟著換，不會被裁掉 */
+const UG_LABELS=[['ck','チ・カ・ホ','5:45–24:30'],['pl','ポールタウン',''],['au','オーロラタウン',''],['bc','往バスセンター前站','']];
+function pmUgLabels(){
+  const g=mapUI.ugL,map=mapUI.map;if(!g||!map)return;g.clearLayers();const z=map.getZoom();if(!mapUI.ugOn||z<14.5)return;
+  const sz=map.getSize(),sh=document.getElementById('pxSheet'),side=document.querySelector('#pmFull .px-side'),box=map.getContainer().getBoundingClientRect();
+  const sr=sh&&sh.getBoundingClientRect(),wide=sr&&sr.width<sz.x*.8,top=pmTopH()+22,bot=(sh&&!wide?sz.y-sh.offsetHeight:sz.y)-8,sd=side&&side.getBoundingClientRect();
+  const big=document.body.classList.contains('large-text'),taken=[],pts=[];
+  if(sd)taken.push([sd.left-box.left-4,sd.top-box.top-4,sd.right-box.left+20,sd.bottom-box.top+4]);
+  if(wide)taken.push([sr.left-box.left,sr.top-box.top,sr.right-box.left,sr.bottom-box.top]);
+  [mapUI.layer,mapUI.ug].forEach(l=>l&&l.eachLayer(m=>{if(m.getLatLng&&!m.getRadius)pts.push(map.latLngToContainerPoint(m.getLatLng()));}));
+  UG_LABELS.forEach(([n,t,s])=>{
+    if(n==='bc'&&z<16)return;
+    const w=[...t].length*(big?15:13)+18,h=s?38:24,line=[];
+    UG_NET.filter(x=>x[0]===n).forEach(([,...p])=>{for(let i=0;i<p.length-1;i++)for(let k=0;k<4;k++)line.push([p[i][0]+(p[i+1][0]-p[i][0])*k/4,p[i][1]+(p[i+1][1]-p[i][1])*k/4]);line.push(p[p.length-1]);});
+    let best=null;
+    line.forEach((ll,i)=>{const p=map.latLngToContainerPoint(ll);if(p.x<0||p.x>sz.x||p.y<top||p.y>bot)return;
+      [[-w/2-18,0],[w/2+18,0],[0,-h/2-15],[0,h/2+15]].forEach(([dx,dy],d)=>{
+        const cx=p.x+dx,cy=p.y+dy,b=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];
+        if(b[0]<6||b[2]>sz.x-6||b[1]<top||b[3]>bot||taken.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))return;
+        const hit=pts.filter(q=>q.x>b[0]-16&&q.x<b[2]+16&&q.y>b[1]-16&&q.y<b[3]+16).length,vert=n==='ck'||n==='pl';
+        const c=hit*50+Math.abs(i/line.length-.5)*20+((vert?d<2:d>1)?0:25)+(d===1||d===3?2:0);
+        if(!best||c<best.c)best={c,cx,cy,b};});});
+    if(!best||(n==='bc'&&best.c>=50))return;taken.push(best.b);
+    L.marker(map.containerPointToLatLng([best.cx,best.cy]),{pane:'pmUgName',interactive:false,keyboard:false,icon:L.divIcon({className:'px-ugt',html:`<span>${t}${s?`<small>${s}</small>`:''}</span>`,iconSize:[0,0]})}).addTo(g);
+  });
 }
 function drawRoute(){
   const g=mapUI.routeL;if(!g)return;g.clearLayers();const o=mapUI.play?PM_PLAY.find(x=>x.key===mapUI.playSel):mapUI.sel&&placeByKey(mapUI.sel);if(!o||!o.pos)return;
@@ -662,7 +722,7 @@ function selectPlace(key){
 }
 function placeMapDeselect(){mapUI.sel=null;pmSheet('min');pmRefresh();}
 function pmGoHotel(){mapUI.play=false;const h=pmHotel();mapUI.from='home';mapUI.sel=null;mapUI.panel=null;pmSheet('min');if(mapUI.map){mapUI.map.setView(h.pos,16);pmCenter(h.pos);}pmRefresh();}
-function pmRefresh(){if(!document.getElementById('pmFull'))return;renderPmChips();renderPmSheet();if(mapUI.map){drawPlaceMap();drawUnderground();drawRoute();drawMe();}}
+function pmRefresh(){if(!document.getElementById('pmFull'))return;renderPmChips();renderPmSheet();if(mapUI.map){drawPlaceMap();drawUnderground();drawRoute();drawMe();pmUgLabels();}}
 function placeMapRefresh(){_pmAll=null;pmRefresh();}
 /* ---- 編輯：標位置、新增地點 ---- */
 function updatePickBar(){
@@ -754,7 +814,7 @@ function pmFamilyHTML(){
   const list=famActive(),me=devId(),on=shareOn();
   return `<div class="px-head"><b>家人位置</b><button type="button" class="pm-close" onclick="pmPanel('family')" aria-label="關閉">✕</button></div>
   <label class="px-sw"><span><b>分享我的位置</b><small>${on?`分享中，${new Date(shareUntil()).toTimeString().slice(0,5)} 自動停止`:'現在沒有分享，家人看不到你'}</small></span><input type="checkbox" ${on?'checked':''} onchange="shareToggle(this.checked)"></label>
-  ${list.filter(x=>x.id!==me).map(x=>`<div class="px-frow"><i class="px-fam${Date.now()-x.at>10*60e3?' old':''}">${escHtml(String(x.name||'家').slice(0,1))}</i><span><b>${escHtml(x.name||'家人')}</b><small>${agoText(x.at)}更新${x.acc?`・誤差約 ${x.acc} 公尺`:''}${pmMeUsable()?`・離你走路約 ${walkMin(distM(myLoc,x))} 分`:''}</small></span><button type="button" onclick="pmSeeFam('${jsQuote(x.id)}')">看地圖</button><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}" target="_blank" rel="noopener">導航</a></div>`).join('')||'<p class="pm-hint">目前沒有家人在分享位置。請每個人各自在自己的手機打開上面的開關。</p>'}
+  ${list.filter(x=>x.id!==me).map(x=>`<div class="px-frow"><i class="px-fam${Date.now()-x.at>10*60e3?' old':''}">${escHtml(String(x.name||'家').slice(0,1))}</i><span><b>${escHtml(x.name||'家人')}</b><small>${agoText(x.at)}更新${x.acc?`・誤差約 ${x.acc} 公尺`:''}${pmMeUsable()?`・離你${walkMin(distM(myLoc,x))>PM_WALK_MAX?driveText(driveMin(myLoc,x)):`走路約 ${walkMin(distM(myLoc,x))} 分`}`:''}</small></span><button type="button" onclick="pmSeeFam('${jsQuote(x.id)}')">看地圖</button><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lng}" target="_blank" rel="noopener">導航</a></div>`).join('')||'<p class="pm-hint">目前沒有家人在分享位置。請每個人各自在自己的手機打開上面的開關。</p>'}
   <p class="pm-hint">網頁要開著才會更新；在地下街定位常常不準，走散時還是約在出口或集合點最快。</p>`;
 }
 function pmSeeFam(id){const x=locStore[id];if(!x||!mapUI.map)return;mapUI.map.setView([x.lat,x.lng],17);pmCenter(x);}
