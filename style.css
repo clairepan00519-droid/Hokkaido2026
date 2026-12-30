@@ -3424,3 +3424,5 @@ body.large-text .stay-times small{font-size:14px;}body.large-text .stay-times b{
 .px-sheet.full{height:calc(100% - var(--px-t) - var(--px-h,50px) - 8px);}
 .px-regs{display:grid;grid-template-columns:repeat(5,auto);gap:5px;overflow:visible;}.px-regs button{padding:0 2px;white-space:nowrap;min-width:0;}
 @media (min-width:700px){.px-top{right:auto;width:460px;}}
+/* hk102：詳情頁最上面已經有店名，卡片裡的標題列不要再黏住，會往下蓋到照片 */
+body .detail-sheet .sub-spot-card.open>.sub-spot-header,body.tools-pinned .detail-sheet .sub-spot-card.open>.sub-spot-header{position:relative!important;top:auto!important;box-shadow:none;}
