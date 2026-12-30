@@ -121,7 +121,7 @@ const UG_EXITS=[
   ['チ・カ・ホ','7','富士眼鏡（北1西3）',43.06302,141.35161],['チ・カ・ホ','8','札幌グランドホテル（北1西4）',43.06303,141.35130,'ev'],['チ・カ・ホ','9','往時計台（北1西3）',43.06229,141.35178,'ev'],
   ['チ・カ・ホ','10','札幌ノースプラザ（北1西4）',43.06225,141.35150],['チ・カ・ホ','11','井門札幌ビル（大通西3）',43.06181,141.35190],['チ・カ・ホ','12','りそなビル（北1西4）',43.06178,141.35163,'ev'],
   ['チ・カ・ホ','13','大通ビッセ（大通西3）',43.06134,141.35210],['チ・カ・ホ','14','大通西4ビル',43.06124,141.35167],
-  ['大通站','2','大通公園 西5丁目',43.06005,141.35044],['大通站','5','大通公園 西4丁目',43.06072,141.35178],['大通站','6','大通公園 西3丁目（北）',43.06080,141.35231],['大通站','8','大通公園 西3丁目（南）',43.06031,141.35245],
+  ['大通站','1','昭和大樓（大通西5）',43.05966,141.34945],['大通站','2','大通公園 西5丁目',43.06005,141.35044],['大通站','5','大通公園 西4丁目',43.06072,141.35178],['大通站','6','大通公園 西3丁目（北）',43.06080,141.35231],['大通站','8','大通公園 西3丁目（南）',43.06031,141.35245],
   ['大通站','10','大通西4・4丁目',43.05933,141.35215],['大通站','12','札幌三越',43.05951,141.35261],['大通站','13','三越北館',43.05991,141.35250],['大通站','15','南大通 西3丁目',43.06019,141.35332],['大通站','17','西3丁目東側',43.06015,141.35369],['大通站','18','西2丁目',43.06030,141.35419],
   ['大通站','19','丸井今井旁',43.06034,141.35441],['大通站','20','丸井今井 大通館',43.06038,141.35473],['大通站','22','丸井今井 東側',43.06037,141.35519],['大通站','24','大通西1丁目',43.06056,141.35566],['大通站','26','電視塔對面',43.06067,141.35648],['大通站','27','電視塔',43.06095,141.35650],['大通站','31','市役所・カナモトホール側',43.06167,141.35526,'es'],
   ['大通站','32','南1西1（北側）',43.06001,141.35570],['大通站','33','丸井今井 一條館',43.05976,141.35538],['大通站','37','シャンテ',43.05963,141.35577],['大通站','34','ジュンク堂（南1西1）',43.05933,141.35597],['大通站','36','南1西2（往狸小路）',43.05905,141.35556],
@@ -130,10 +130,18 @@ const UG_EXITS=[
   ['札幌站','','南口 アピアドーム',43.06739,141.35052,'ev'],['札幌站','','北口 西側',43.06916,141.35026,'ev'],['札幌站','','北口 東側',43.06926,141.35132,'ev'],['札幌站','18','JRタワー 東側',43.06803,141.35333],['札幌站','','東急百貨店側',43.06700,141.35351],['札幌站','23','ホクレンビル（北4西1）',43.06657,141.35411],['札幌站','16','北口 NCO',43.06962,141.35335],
   ['札幌站','8','札幌國際大樓（北4西4）',43.06593,141.35046],['札幌站','3','北4条西口（北4西4）',43.06622,141.35038],['札幌站','10','往紅磚廳舍（北3西4）',43.06524,141.35074,'ev'],['札幌站','9','THE GATE HOTEL 前（北3西3）',43.06548,141.35119],
   ['バスセンター前站','1','大通東1',43.06073,141.35763]
-].map(([st,n,w,lat,lng,x])=>({st,n,w,pos:{lat,lng},ev:x==='ev',es:x==='es',id:st+(n||w)}));
+].map(ugEx);
+function ugEx([st,n,w,lat,lng,x]){return {st,n,w,pos:{lat,lng},ev:x==='ev',es:x==='es',id:st+(n||w)};}
+/* hk112：不和地下街相連的車站出口，位置依 OpenStreetMap；只用來標在地圖上，不參加地下走法計算 */
+const ST_EXITS=[
+  ['西11丁目站','1','大通公園 西11丁目',43.05873,141.34078,'ev'],['西11丁目站','2','石山通西側',43.05824,141.34092],['西11丁目站','3','石山通東側、南大通',43.05856,141.34147],['西11丁目站','4','大通公園 西10丁目',43.05880,141.34141],
+  ['中島公園站','1','公園入口旁',43.04871,141.35524,'ev'],['中島公園站','2','南9西4',43.04895,141.35469],
+  ['圓山公園站','4','南1西25',43.05547,141.31883],['圓山公園站','5','大通西25',43.05587,141.31942],['圓山公園站','6','Maruyama Class',43.05541,141.31832],['西28丁目站','2','北5西28',43.06166,141.31404]
+].map(ugEx);
+const stExit=id=>ST_EXITS.find(e=>e.id===id);
 /* 單獨的電梯（OpenStreetMap 標示） */
 const UG_LIFTS=[[43.06289,141.35133,'チ・カ・ホ 8 號出口旁電梯'],[43.06079,141.35547,'大通站 西1丁目電梯']];
-function exitName(e){return e.n?`${e.st} ${e.n} 號出口`:e.w.length<=20&&/口$|側/.test(e.w)&&/チ・カ・ホ|ポールタウン/.test(e.st)?`${e.st} ${e.w}`:`${e.st} 出口（${e.w}）`;}
+function exitName(e){return e.n?`${e.st} ${e.n} 號出口`:`${e.st} 地上出口（${e.w.replace(/（(.+?)）/g,' $1 ').trim()}）`;}
 const UG_G=(()=>{
   const nodes=[],adj=[],idx=new Map();
   const node=(la,lo)=>{const k=la.toFixed(5)+','+lo.toFixed(5);if(!idx.has(k)){idx.set(k,nodes.length);nodes.push({lat:la,lng:lo});adj.push([]);}return idx.get(k);};
@@ -249,8 +257,7 @@ function openChip(o){if(o.kind==='stay'||!o.hours)return '';const r=openState(o.
 const UG_SEED={'寿司と炉端焼 四季花まる 北口店':{level:'direct',note:'店家公告：札幌站北口地下道 16 號出口直結（NCO札幌 B1）。'}};
 /* hk104：家人 2026-12-30 查證過的出口，優先於依距離推算的結果。
    ex＝指定出口、s＝出地面後幾分（照查證的寫）；inside＝地下直接進館；ride＝不靠地下街、搭車到最近的站 */
-const W11={lat:43.05872,lng:141.34139,n:'西11丁目站'},NKJ={lat:43.04833,lng:141.35512,n:'中島公園站'};
-const RIDE_W11='西11丁目站／市電 資生館小学校前',NIKKO_W11='地下鐵南北線 さっぽろ → 大通，轉東西線到西11丁目；或走地下到すすきの，搭市電到資生館小学校前。';
+const NIKKO_W11='地下鐵南北線 さっぽろ → 大通，轉東西線到西11丁目；或走地下到すすきの，搭市電到資生館小学校前。';
 const UG_FIX=[
   [/おだし食堂|佐々木/,{ex:'大通站36',s:'3–4'}],
   [/(唐吉訶德|ドン.?キホーテ).*狸小路/i,{ex:'ポールタウン唐吉訶德前（南3西4）',s:'1'}],
@@ -267,12 +274,14 @@ const UG_FIX=[
   [/大丸札幌|大丸 札幌|Stellar Place|ステラプレイス|アピア店/i,{inside:true}],
   [/Soul Store/i,{ex:'ポールタウン南3西3側',s:'6–7',alt:'或走地下到すすきの，搭市電到「資生館小学校前」，下車地面約 3 分。'}],
   [/La Giostra/i,{ex:'ポールタウン南3西3側',s:'7',alt:'或走地下到すすきの，搭市電到「資生館小学校前」，下車地面約 4 分。'}],
-  [/春楡/,{ride:RIDE_W11,s:'6–9',how:NIKKO_W11,at:W11}],
-  [/ラマイ.*中央/,{ride:RIDE_W11,s:'7–9',how:NIKKO_W11,at:W11}],
-  [/KUJIRA|クジラ/i,{ride:'西11丁目站',s:'7',how:'地下鐵南北線 さっぽろ → 大通，轉東西線到西11丁目。',at:W11}],
-  [/中島公園/,{ride:'中島公園站 1 號出口',s:'1–3',how:'地下鐵南北線 さっぽろ → 中島公園（3 站）。',at:NKJ}],
-  [/M[ÓO]NT.?JÉ?E?LI/i,{ride:'中島公園站／幌平橋站',s:'5–8',how:'地下鐵南北線 さっぽろ → 中島公園（3 站）或幌平橋（4 站）。',at:NKJ}]
+  [/春楡/,{rx:'西11丁目站2',s:'6–9',how:NIKKO_W11}],
+  [/ラマイ.*中央/,{rx:'西11丁目站3',s:'7–9',how:NIKKO_W11}],
+  [/KUJIRA|クジラ/i,{rx:'西11丁目站2',s:'7',how:'地下鐵南北線 さっぽろ → 大通，轉東西線到西11丁目。'}],
+  [/中島公園/,{rx:'中島公園站1',s:'1–3',how:'地下鐵南北線 さっぽろ → 中島公園（3 站）。'}],
+  [/M[ÓO]NT.?JÉ?E?LI/i,{rx:'中島公園站2',s:'1–3',how:'地下鐵南北線 さっぽろ → 中島公園（3 站）。'}],
+  [/奥芝商店 実家/,{ex:'大通站1',s:'2'}]
 ];
+UG_FIX.forEach(([,f])=>{if(!f.rx)return;const e=stExit(f.rx);f.exit=e;f.ride=exitName(e);f.at={...e.pos,n:f.ride};});
 /* 家人在編輯模式自己選過地下判斷的，照家人的 */
 function ugFix(o){if(!o||(placeUgStore[o.key]||{}).level)return null;const h=UG_FIX.find(x=>x[0].test(o.name||''));return h?h[1]:null;}
 const ugHi=s=>+String(s).split('–').pop(),SNOW_ADD='雪地需加 2–5 分';
@@ -305,18 +314,27 @@ function ugTag(u){return u.direct?(u.inside?'地下直達':'地下街直達'):u.
 /* hk110：離地下街遠的店，寫最近的車站（出口號有查到才寫） */
 const NEAR_ST=[
   [/シハチ.*北24条/,'北24条站 1 號出口・地面 2 分'],[/うめぇ堂/,'二十四軒站 5 號出口・地面 8 分'],[/場外市場/,'二十四軒站 5 號出口・地面 7–8 分'],
-  [/森彦 本店/,'圓山公園站・地面 4 分'],[/おくしばぁちゃん/,'西28丁目站・地面 11 分'],[/YA! ?CONG/i,'市電 靜修學園前・地面 2 分'],[/AEON.*發寒/i,'宮の沢站 1 號出口・地面 10–15 分']];
+  [/森彦 本店/,'圓山公園站 4 號出口・地面 4 分'],[/おくしばぁちゃん/,'西28丁目站 2 號出口・地面 11 分'],[/YA! ?CONG/i,'市電 靜修學園前・地面 2 分'],[/AEON.*發寒/i,'宮の沢站 1 號出口・地面 10–15 分'],
+  [/白い恋人|白色戀人/,'宮の沢站・地面 7 分'],[/三上商店/,'二十四軒站 5 號出口・地面 約 10 分'],[/^圓山公園/,'圓山公園站 3 號出口・地面 5 分'],[/北海道神宮(?!頓宮)/,'圓山公園站 3 號出口・地面 15 分'],[/藻岩山/,'市電 ロープウェイ入口站，轉接駁車'],[/モエレ|莫埃來/,'附近沒有地下鐵，搭計程車去']];
 function nearSt(o){const h=NEAR_ST.find(x=>x[0].test(o&&o.name||''));return h?h[1]:'';}
-function placeExitText(key,name){
-  const o=placeByKey(key);if(/Seicomart/i.test(name))return '各分店不同，找最近的一家';
-  if(!o||!o.pos)return nearSt({name})||'標好地圖位置後會顯示出口';
-  const r=pmRegionAt(o.pos),en=e=>exitName(e).replace(/ 出口（(.+)）$/,' $1');
-  if(/機場/.test(name))return '機場航廈室內，不用走地面';
-  if(r!=='sapporo')return nearSt(o)||(r==='otaru'?'小樽沒有地下街，走地面':'附近沒有地下街');
-  let u=ugView(o,pmHomeOrg(PM_NIKKO));if(!u)return nearSt(o)||'附近沒有地下街';
-  if(u.inside)return '札幌站・地下直達';if(u.direct)return `${en(u.exit)}・地下直達`;if(u.ride)return ugTag(u);
-  if(u.walk)u=ugInfo(o);
-  return u.min>25?nearSt(o)||'離地下街較遠':`${en(u.exit)}・地面 ${u.s||u.min} 分`;
+/* t＝「站名＋出口號・地面幾分」、sub＝地標和電梯等補充。沒位置又查不到的就不寫 */
+function placeExitText(key,name){return placeExitInfo(key,name).t;}
+function placeExitInfo(key,name,pos){
+  let o=key?placeByKey(key):null;const none={t:''};if(/Seicomart/i.test(name))return {t:'各分店不同，找最近的一家'};
+  const near=t=>({t,sub:/站.*號出口/.test(t)?SNOW_ADD:''});
+  if(!o||!o.pos){const n=nearSt({name});if(n)return near(n);const p=pos||(geoOf(name)||{}).pos;if(!p)return none;o={key:key||'',name,kind:'spot',pos:p};}
+  if(/日航札幌/.test(name))return {t:'札幌站・地下直達',sub:'飯店就在車站正上方'};
+  if(/機場/.test(name))return {t:'機場航廈室內，不用走地面'};
+  const r=pmRegionAt(o.pos),ns=nearSt(o);
+  if(r!=='sapporo')return ns?near(ns):{t:r==='otaru'?'小樽沒有地下街，走地面':'附近沒有地下街'};
+  let u=ugView(o,pmHomeOrg(PM_NIKKO));if(!u)return ns?near(ns):{t:'附近沒有地下街'};
+  if(u.walk)u=ugInfo(o);return exitInfoOf(u,ns);
+}
+function exitInfoOf(u,ns){
+  if(u.inside)return {t:'札幌站・地下直達',sub:'和車站地下相連，直接進館'+(u.note?'。'+u.note:'')};
+  const e=u.ride?u.ride.exit:u.exit,sub=[e.n?`（${e.w.replace(/（(.+?)）/g,' $1 ').trim()}）`:'',e.ev?'有電梯':e.es?'有手扶梯':'',u.roof?'狸小路有屋頂':'',u.direct?'':SNOW_ADD,u.note].filter(Boolean).join('・').replace('）・','）');
+  if(!u.ride&&!u.direct&&u.min>25)return ns?{t:ns,sub:SNOW_ADD}:{t:'離地下街較遠'};
+  return {t:`${exitName(e)}・${u.direct?'地下直達':`地面 ${u.s||u.min} 分`}`,sub};
 }
 function editPlaceUg(key){
   const o=placeByKey(key);if(!o)return;const cur=placeUgStore[key]||{};
@@ -581,11 +599,12 @@ function pmCardHTML(o){
   const ds=o.kind==='stay'||o.kind==='spot'?days.map((d,i)=>getNaturalList(i,'life').concat(getNaturalList(i,'main')).some(x=>x.key===o.key||(x.spot&&(currentFieldValue(x.key,'name',x.spot.name)||x.spot.name)===o.name))?d.date:null).filter(Boolean):p!=null?[days[p].date]:[];
   const real=spotByKey(o.key);
   return `<div class="px-card"><div class="px-ct"><i class="px-dot ${o.kind}">${PM_SVG(o.kind==='stay'?PM_IC.star:PM_IC[o.kind],16)}</i><div><b>${escHtml(o.name)}</b><small>${PM_KIND[o.kind].name}${o.area?'・'+escHtml(o.area):''}${v?'・去過':''}${o.approx?'・位置是約略的':''}</small></div><button type="button" class="pm-close" onclick="placeMapDeselect()" aria-label="關閉">✕</button></div>
+  ${o.kind==='stay'?'':exitFixHTML(o.key,o.name,o.pos&&pmOriginFor(o).me&&u&&pmRegionAt(o.pos)==='sapporo'?exitInfoOf(u.walk?ugInfo(o):u,nearSt(o)):null)}
   ${o.pos?`<div class="px-mins"><span><small>從目前位置</small><b>${me!=null?me:'<button type="button" onclick="pmLocate()">開啟定位</button>'}</b></span><span><small>從飯店（${escHtml(hotelShort(h))}）</small><b>${o.key===h.key?'就是這裡':hm}</b></span></div>`:'<p class="px-warn">還沒有位置，進入編輯模式可以標上去。</p>'}
   <div class="pk-btns"><a href="${escAttr(mapsLink(o.nav||o.name))}" target="_blank" rel="noopener">導航</a>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${o.kind==='stay'?'':`<button type="button" class="${v?'on':''}" aria-pressed="${v}" onclick="toggleVisited('${q}')">${PM_SVG(PM_IC.check,16)}${v?'去過了':'標記去過'}</button>`}<button type="button" class="px-fav ${marksFor(o.key).fav?'on':''}" aria-pressed="${!!marksFor(o.key).fav}" onclick="toggleFav(event,'${q}');pmRefresh()">${marksFor(o.key).fav?'已收藏':'收藏'}</button>${real?`<button type="button" onclick="openSpotDetail('${q}')">詳情</button>`:''}</div>
   <dl>${o.hours?`<dt>營業</dt><dd>${openChip(o)}${escHtml(o.hours)}${o.kind==='eat'||o.kind==='shop'?'<small class="px-hn">雪祭期間可能臨時改，出發前一週再確認</small>':''}</dd>`:o.kind==='stay'?'':'<dt>營業</dt><dd>沒有填時間</dd>'}
   <dt>行程</dt><dd>${ds.length?'排在 '+ds.join('、'):'還沒排進行程'}</dd>
-  ${u&&u.min<=25?`<dt>地下</dt><dd><b class="px-ugb">${u.direct?(u.inside?'地下直達':'地下街直達'):u.walk?`直接走地面 ${u.walk} 分`:`地面走 ${u.s||u.min} 分`}</b>${u.inside?'和札幌站地下相連，直接進館':u.ride?'搭車到：'+escHtml(u.ride.ride):(u.walk?'最近的出口：':'從這裡出來：')+escHtml(exitName(u.exit))}${u.inside||u.ride?'':u.exit.n?`（${escHtml(u.exit.w)}）`:''}${u.exit.ev&&!u.inside&&!u.ride?'・有電梯':''}${u.direct?'':`・${SNOW_ADD}`}${u.roof?'・狸小路有屋頂':''}${u.note?`<br>${escHtml(u.note)}`:''}</dd>`:''}</dl>
+</dl>
   ${pmRouteHTML(o)}
   <div class="pm-sel-btns edit-only"><button type="button" class="edit-only" onclick="placePickFor('${q}')">${o.pos&&!o.approx?'重新點選位置':'在地圖上標位置'}</button><button type="button" class="edit-only" onclick="placeEditPos('${q}')">輸入座標</button>${placePosStore[o.key]?`<button type="button" class="edit-only del" onclick="placeClearPos('${q}')">還原位置</button>`:''}<button type="button" class="edit-only" onclick="editPlaceUg('${q}')">修改地下判斷</button></div></div>`;
 }
@@ -593,7 +612,7 @@ function pmPanel(p){mapUI.panel=mapUI.panel===p?null:p;mapUI.sel=null;pmSheet(ma
 function pmLayersHTML(){
   const sw=(on,fn,t,s)=>`<label class="px-sw"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" ${on?'checked':''} onchange="${fn}"></label>`;
   return `<div class="px-head"><b>圖層</b><button type="button" class="pm-close" onclick="pmPanel('layers')" aria-label="關閉">✕</button></div>
-  ${sw(mapUI.ugOn,'mapUI.ugOn=this.checked;pmRefresh()','札幌地下街','紫線是地下通道，放大會看到出口編號；綠框是有電梯的出口。チ・カ・ホ 通行 5:45–24:30')}
+  ${sw(mapUI.ugOn,'mapUI.ugOn=this.checked;pmRefresh()','札幌地下街','紫線是地下通道，黃色方牌「出 36」是地下出口（綠框有電梯），圓圈裡的數字是那一帶有幾個地點。チ・カ・ホ 通行 5:45–24:30')}
   ${sw(pmDayOn(),'mapUI.dayOn=this.checked;pmRefresh()','一天的行程','要去的點用編號連線，其他店變淡')}
   <div class="px-days">${days.map((d,i)=>`<button type="button" class="${i===pmDay()?'on':''}" onclick="pmSetDay(${i})">${d.date}</button>`).join('')}</div>
   ${sw(mapUI.tiles,'mapUI.tiles=this.checked;pmTiles()','線上詳細地圖','平常用內建地圖，沒網路也看得到；想看街名、店名時再打開（要網路）')}
@@ -758,6 +777,12 @@ function drawPlaceMap(){
     const ln=stops.filter(s=>!s.loose).map(s=>s.pos);if(ln.length>1)L.polyline(ln,{pane:'pmRoute',color:'#C2255C',weight:4,opacity:.8,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(mapUI.layer);
   }
 }
+let _needEx=null,_needAt=0;
+function pmNeedExits(){
+  if(_needEx&&Date.now()-_needAt<3000)return _needEx;_needAt=Date.now();const s=new Set(['圓山公園站4','西28丁目站2']);
+  placeAll().forEach(o=>{if(!o.pos||o.kind==='stay'||pmRegionAt(o.pos)!=='sapporo')return;const u=ugView(o,pmHomeOrg(PM_NIKKO));if(!u||u.inside)return;if(u.ride)s.add(u.ride.exit.id);else if(u.min<=25)s.add(u.exit.id);});
+  return _needEx=s;
+}
 function drawUnderground(){
   const g=mapUI.ug,map=mapUI.map;if(!g||!map)return;g.clearLayers();if(!mapUI.ugOn)return;
   const z=map.getZoom();if(z<13)return;
@@ -767,14 +792,20 @@ function drawUnderground(){
   if(z<15)return;
   /* 出口編號：預設縮放就看得到；太擠時先留路線要用的、有電梯的，放大會全部出現 */
   const ro=mapUI.sel&&!mapUI.play&&placeByKey(mapUI.sel),rt=ro&&ro.pos?pmRouteFor(ro):null,use=new Set(rt&&rt.exit&&!rt.useSurface?[rt.exit.id,rt.enter&&rt.enter.id]:[]);
-  const rank=e=>use.has(e.id)?0:e.n&&e.ev?1:e.n?2:e.ev?3:4,seen=[],gap=z>=17.5?0:z>=16?26:34;
-  /* hk110：被地點圖示蓋住的出口牌先不畫，放大分開後就會出現 */
+  /* hk112：行程會用到的出口一定要看得到；被地點圖示壓住就挪到旁邊，用細線連回真正的位置 */
+  if(ro&&ro.pos){const f=ugFix(ro);if(f&&f.exit)use.add(f.exit.id);}
+  const need=pmNeedExits(),rank=e=>use.has(e.id)?0:need.has(e.id)?1:e.n&&e.ev?2:e.n?3:e.ev?4:5,seen=[],gx=z>=17.5?34:z>=16?42:48,gy=z>=17.5?20:26;
   const pins=[];if(mapUI.layer)mapUI.layer.eachLayer(m=>{if(m.getLatLng&&!m.getRadius)pins.push(map.project(m.getLatLng(),z));});
-  UG_EXITS.filter(e=>z>=16||e.n||use.has(e.id)).sort((a,b)=>rank(a)-rank(b)).forEach(e=>{
-    const p=map.project(e.pos,z);if(!use.has(e.id)&&pins.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<30))return;if(gap&&seen.some(q=>Math.abs(q.x-p.x)<gap&&Math.abs(q.y-p.y)<gap))return;seen.push(p);
-    L.marker(e.pos,{zIndexOffset:use.has(e.id)?900:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[24,24],iconAnchor:[12,12],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${use.has(e.id)?' use':''}">${e.n||'出'}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
+  const OFF=[[0,0],[0,-34],[0,34],[38,0],[-38,0],[34,-28],[-34,-28],[34,28],[-34,28],[0,-52],[0,52],[54,0],[-54,0]];
+  const free=(x,y)=>!pins.some(q=>Math.abs(q.x-x)<34&&Math.abs(q.y-y)<28)&&!seen.some(q=>Math.abs(q.x-x)<gx&&Math.abs(q.y-y)<gy);
+  [...UG_EXITS,...ST_EXITS].filter(e=>z>=16||e.n||use.has(e.id)||need.has(e.id)).sort((a,b)=>rank(a)-rank(b)).forEach(e=>{
+    const p=map.project(e.pos,z),on=use.has(e.id),must=on||need.has(e.id);
+    let d=(must?OFF:OFF.slice(0,1)).find(([x,y])=>free(p.x+x,p.y+y));if(!d){if(!on)return;d=[0,0];}
+    const q=L.point(p.x+d[0],p.y+d[1]),ll=map.unproject(q,z);seen.push(q);
+    if(d[0]||d[1]){L.polyline([e.pos,ll],{pane:'pmUg',color:'#2A1D5C',weight:2,interactive:false}).addTo(g);L.circleMarker(e.pos,{pane:'pmUg',radius:4,color:'#2A1D5C',weight:2,fillColor:'#FFD43B',fillOpacity:1,interactive:false}).addTo(g);}
+    L.marker(ll,{zIndexOffset:on?900:must?100:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[e.n?40:24,22],iconAnchor:[e.n?20:12,11],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${on?' use':''}" data-ex="${escAttr(e.id)}"><small>出</small>${e.n}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
   if(z<16)return;
-  UG_LIFTS.forEach(([a,b,t])=>L.marker([a,b],{zIndexOffset:-400,title:t,alt:t,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[34,20],iconAnchor:[17,10],html:'<div class="px-ex ev lift">電梯</div>'})}).bindPopup(escHtml(t)).addTo(g));
+  UG_LIFTS.filter(([a,b])=>{const p=map.project([a,b],z);return free(p.x,p.y);}).forEach(([a,b,t])=>L.marker([a,b],{zIndexOffset:-400,title:t,alt:t,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[34,20],iconAnchor:[17,10],html:'<div class="px-ex ev lift">電梯</div>'})}).bindPopup(escHtml(t)).addTo(g));
 }
 /* hk100：地下街名稱沿著那條線找「畫面裡看得到、不被按鈕和抽屜擋住」的位置放，移動地圖會跟著換，不會被裁掉 */
 const UG_LABELS=[['ck','チ・カ・ホ','5:45–24:30'],['pl','ポールタウン',''],['au','オーロラタウン',''],['bc','往バスセンター前站','']];
