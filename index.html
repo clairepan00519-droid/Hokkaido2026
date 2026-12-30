@@ -33,7 +33,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&family=Caveat:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="fonts/ChenYuluoyan-Thin-sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=hk110">
+<link rel="stylesheet" href="style.css?v=hk111">
 <link rel="stylesheet" href="splash.css?v=hk21">
 <link rel="stylesheet" href="snowbird/snowbird-widget.css?v=hk17">
 </head>
@@ -261,6 +261,16 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 
 
     <div class="section-card" style="margin-bottom:14px;">
+      <h3>🌧️ 雨雲與天氣圖</h3>
+      <div class="sub">以下是日本氣象廳官方頁面，會另開新分頁。</div>
+      <div class="jma-links">
+        <a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener"><b>雨雲雷達</b><small>接下來 1 小時的雨雪移動</small></a>
+        <a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener"><b>積雪與降雪</b><small>現在積雪和接下來幾小時</small></a>
+        <a href="https://www.jma.go.jp/bosai/map.html#contents=himawari" target="_blank" rel="noopener"><b>衛星雲圖</b><small>向日葵衛星</small></a>
+        <a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener"><b>警報・注意報</b><small>大雪、暴風雪</small></a>
+      </div>
+    </div>
+    <div class="section-card" style="margin-bottom:14px;">
       <h3>❄️ 雪況、祭典與我的地圖</h3>
       <div class="sub">冬季祭典的點燈時間、會場配置每年會調整，出發前請再確認。也可以上傳自己截取的會場地圖或雪況圖，點圖即可放大。</div>
       <div class="foliage-links">
@@ -273,16 +283,6 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
       <div id="foliageMapGallery" class="foliage-map-gallery"></div>
       <button class="foliage-upload-btn" onclick="document.getElementById('foliageMapFile').click()">📷 上傳雪況／祭典地圖</button>
       <input type="file" id="foliageMapFile" accept="image/*" multiple style="display:none" onchange="handleFoliageMapUpload(event)">
-    </div>
-    <div class="section-card" style="margin-bottom:14px;">
-      <h3>🌧️ 雨雲與天氣圖</h3>
-      <div class="sub">以下是日本氣象廳官方頁面，會另開新分頁。</div>
-      <div class="jma-links">
-        <a href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener"><b>雨雲雷達</b><small>接下來 1 小時的雨雪移動</small></a>
-        <a href="https://www.jma.go.jp/bosai/snow/" target="_blank" rel="noopener"><b>積雪與降雪</b><small>現在積雪和接下來幾小時</small></a>
-        <a href="https://www.jma.go.jp/bosai/map.html#contents=himawari" target="_blank" rel="noopener"><b>衛星雲圖</b><small>向日葵衛星</small></a>
-        <a href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener"><b>警報・注意報</b><small>大雪、暴風雪</small></a>
-      </div>
     </div>
   </div>
 
@@ -367,9 +367,9 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <script src="snowbird/snowbird-content.js?v=hk9"></script>
 <script src="snowbird/snowbird-widget.js?v=hk17"></script>
 <script src="storage.js?v=hk74"></script>
-<script src="placemap.js?v=hk110"></script>
-<script src="daymap.js?v=hk110"></script>
-<script src="app.js?v=hk110"></script>
+<script src="placemap.js?v=hk111"></script>
+<script src="daymap.js?v=hk111"></script>
+<script src="app.js?v=hk111"></script>
 
 
 

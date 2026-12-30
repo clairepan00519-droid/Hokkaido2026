@@ -3958,7 +3958,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk110-2026-12-30';
+const APP_VERSION='hk111-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5883,11 +5883,23 @@ function resvButtonsHTML(idx,spot){
 /* hk110：卡片上的營業時間排成一行一段，公休另外標；L.O. 和資料來源說明留在「詳情」看完整的 */
 const GALL_IC=d=>`<svg class="gall-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const GALL_CLOCK=GALL_IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),GALL_EXIT=GALL_IC('<path d="M4 20h5v-5h5v-5h5V5"/><path d="M4 12l6-6M10 10V6H6"/>');
+/* hk111：以「詞」為單位換行（配合 CSS keep-all），不會把 打烊、出口、咖哩 拆成兩行 */
+const _seg=(()=>{try{return new Intl.Segmenter('zh-Hant',{granularity:'word'});}catch(e){return null;}})();
+const WRAP_WORDS=/（[^（）]{1,6}）|南\d+西\d+(?:側|条店)?|佐々木|商店|狸小路|走地面|中島公園站|幌平橋站|札幌站前|站前|宮之森|成吉思汗|迴轉壽司|壽司店|海鮮丼|燒肉店|咖啡店|義式|一定要|人氣店|名店|湯咖哩|打烊|公休|不定休|無休|[^\s，。、；：（）]{0,3}店|北海道|札幌站|小樽站|地下街|地下直達|(?:約 ?)?\d+(?:[–-]\d+)? ?(?:號出口|分|條|樓|丁目|點|個|盞|月|日)|\d{1,2}:\d\d(?:–\d{1,2}:\d\d)?/g;
+function wrapWords(t){
+  t=String(t||'');if(!_seg)return `<span class="wb">${escHtml(t)}</span>`;
+  const cut=new Set([..._seg.segment(t)].map(x=>x.index));
+  for(const m of t.matchAll(WRAP_WORDS))for(let i=m.index+1;i<m.index+m[0].length;i++)cut.delete(i);
+  let h='',s=0;const put=e=>{h+=escHtml(t.slice(s,e));s=e;};
+  [...cut].sort((a,b)=>a-b).forEach(i=>{if(!i||/[，。、；：！？）」』〉》・ー–\s]/.test(t[i])||/[（「『〈《–]/.test(t[i-1]))return;put(i);h+='<wbr>';});put(t.length);
+  return `<span class="wb">${h.replace(/(\d)–(?=\d)/g,'$1–\u2060').replace(/(\d) (?=(?:號出口|分|條|樓|丁目|點|個|盞|月|日))/g,'$1\u00a0')}</span>`;
+}
+function wrapName(t){return String(t||'').split(/\s+/).filter(Boolean).map(x=>`<span class="nm">${wrapWords(x)}</span>`).join(' ');}
 function hoursRows(text){
   const s=String(text||'').replace(/（([^（）]*)）/g,(m,x)=>/L\.?O|點餐|資料|官網|公告|確認|看|不同|入場|入館/.test(x)?'':/^週.*\d:\d\d/.test(x)?'；'+x:m).replace(/ ?關門|也開/g,'').replace(/(\d:\d\d)，([^，；\d]*休)/g,'$1（$2）');
   const groups=[],off=[];
   s.split(/[；;]/).map(x=>x.trim()).filter(Boolean).forEach(g=>{
-    if(!/\d:\d\d/.test(g)){(/休|無定休/.test(g)?off:groups).push(/休/.test(g)?g:[g]);return;}
+    if(!/\d:\d\d/.test(g)){if(/休/.test(g))off.push(...(/\d/.test(g)?[g]:g.split('，')));else groups.push([g]);return;}
     const rows=[],m=g.match(/^((?:(?:只有)?週[^\d]*?|平日|假日)[^\d午晚約到只]*(?:到週[一二三四五六日])?)\s*(?=午|晚|約|到|只|\d)/);
     let rest=g;if(m&&m[1].trim()){rows.push({d:m[1].trim()});rest=g.slice(m[0].length);}
     rest.split(/[、，／/](?=\s*(?:午|晚|約)?\s*\d{1,2}:\d\d|\s*[^、，\d]{1,12}\d{1,2}:\d\d)/).forEach(x=>x.trim()&&rows.push(x.trim()));
@@ -5896,12 +5908,12 @@ function hoursRows(text){
   return {groups,off};
 }
 function hoursRowsHTML(text){
-  const {groups,off}=hoursRows(text),line=r=>r.d?`<em>${escHtml(r.d)}</em>`:`<span>${escHtml(r).replace(/\d{1,2}:\d\d\s*[–~〜-]\s*(?:約 ?)?\d{1,2}:\d\d/g,t=>`<i>${t}</i>`)}</span>`;
+  const {groups,off}=hoursRows(text),line=r=>r.d?`<em>${wrapWords(r.d)}</em>`:`<b>${wrapWords(r)}</b>`;
   const n=groups.reduce((a,g)=>a+g.length,0),fold=n>6&&groups.length>1,all=groups.map(g=>g.map(line).join(''));
-  return `<div class="gall-hours">${GALL_CLOCK}<div>${fold?all[0]+`<details><summary>其他日子</summary>${all.slice(1).join('')}</details>`:all.join('')}${off.map(x=>`<u>${escHtml(x)}</u>`).join('')}</div></div>`;
+  return `<div class="gall-hours">${GALL_CLOCK}<div>${fold?all[0]+`<details><summary>其他日子</summary>${all.slice(1).join('')}</details>`:all.join('')}${off.map(x=>`<u>${wrapWords(x)}</u>`).join('')}</div></div>`;
 }
 /* hk110：每張卡片都寫走哪個地下出口；沒有地下街的地方寫最近的車站 */
-function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${escHtml(t).replace(/・(?=地面|地下直達)/,'<br>')}</div></div>`:'';}
+function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${t.replace(/(\d+) 號出口/,'$1號出口').split(/・(?=地面|地下直達)/).map(wrapWords).join('<br>')}</div></div>`:'';}
 function gallCardHTML(o){
   const ph=o.kind==='shop'?NAV_IC.shopping:NAV_IC.food;
   const cover=o.img?`<img src="${escAttr(o.img)}"${photoPosAttr(o.img)} loading="lazy" alt="" onerror="this.onerror=null;this.src='${ph}';this.className='ph';this.removeAttribute('style')">`:`<img class="ph" src="${ph}" alt="">`;
@@ -5916,7 +5928,7 @@ function gallCardHTML(o){
   if(o.planDay!=null)planBtn=(p===o.planDay)?`<button type="button" class="on" onclick="unplanItem('${q}')">移出今天</button>`:`<button type="button" class="pri" onclick="planTodayQuick('${q}',${o.planDay})">排入今天</button>`;
   else planBtn=`<button type="button" class="${p!=null?'on':'pri'}" onclick="openPlanModal('${q}')">${p!=null?'改日期':'排入日期'}</button>`;
   const edit=o.editId?`<button type="button" class="edit-only" onclick="editEatShop('${o.editId}')">修改</button><button type="button" class="edit-only" onclick="deleteEatShop('${o.editId}')">刪除</button>`:(o.areaKey?`<button type="button" class="edit-only" onclick="editEatArea('${o.areaKey}')">區域</button>`:'');
-  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${cardExitHTML(o)}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
+  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${wrapName(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${cardExitHTML(o)}${o.desc?`<p>${wrapWords(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
@@ -7399,8 +7411,8 @@ function renderRouteTimeline(){
       <img class="rt-ic" src="${DAY_ICON_IMG[i]}" alt="" loading="lazy">
       <span class="rt-body"><span class="rt-date">DAY ${String(d.dayNum).padStart(2,'0')} · ${d.date}（${d.weekday}）</span>
       <strong class="rt-title">${escHtml(d.title)}</strong>
-      <span class="rt-route">${escHtml(d.enRegion)}</span>
-      <span class="rt-hotel">🛏 ${escHtml(hotelName)}</span></span></button>`;}).join('');
+      <span class="rt-route">${wrapWords(d.enRegion)}</span>
+      <span class="rt-hotel">🛏 <span class="rt-hn">${wrapName(hotelName)}</span></span></span></button>`;}).join('');
 }
 renderRouteTimeline();
 
