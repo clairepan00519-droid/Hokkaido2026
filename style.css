@@ -3474,3 +3474,8 @@ html body:not(.large-text) :is(.tp-live small,.tp-live,.aurora b,.rain b,.nw-not
 html body:not(.large-text) :is(.rule-item,.rule-item>div,.rule-item span){font-size:15px!important;}
 html body.mode-travel .tl-pen{display:block!important;font-size:20px;color:var(--ink-soft);opacity:1;line-height:1.2;text-align:center;}
 .px-snow{font-size:13px;color:#9A3412;font-weight:700;}
+
+/* hk105：逛吃卡片「步行」併進「導航」後，按鈕兩顆一排、一樣寬 */
+html body .gall-card .gall-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+html body .gall-card .gall-actions>:is(a,button){width:100%!important;border-radius:999px!important;}
+html body .gall-card .gall-actions>:is(.pri,.on,.wide,.resv){grid-column:1/-1;}
