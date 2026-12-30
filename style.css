@@ -3473,3 +3473,4 @@ html body:not(.large-text) :is(.btn-note-toggle,.gall-actions a,.gall-actions bu
 html body:not(.large-text) :is(.tp-live small,.tp-live,.aurora b,.rain b,.nw-notes2 b,.nw-doc-progress,.rt-hotel em,.eatshop-mapbtn small,.section-card>a,.section-card a.btn){font-size:14px!important;}
 html body:not(.large-text) :is(.rule-item,.rule-item>div,.rule-item span){font-size:15px!important;}
 html body.mode-travel .tl-pen{display:block!important;font-size:20px;color:var(--ink-soft);opacity:1;line-height:1.2;text-align:center;}
+.px-snow{font-size:13px;color:#9A3412;font-weight:700;}
