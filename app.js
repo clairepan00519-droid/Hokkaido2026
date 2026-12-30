@@ -3958,7 +3958,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk109-2026-12-30';
+const APP_VERSION='hk110-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5880,6 +5880,28 @@ function resvButtonsHTML(idx,spot){
 }
 
 /* ---------- 吃·逛北海道卡片：營業時間直接顯示、訂位連結（hk105：「步行」和「導航」都是開 Google 地圖，併成「導航」） ---------- */
+/* hk110：卡片上的營業時間排成一行一段，公休另外標；L.O. 和資料來源說明留在「詳情」看完整的 */
+const GALL_IC=d=>`<svg class="gall-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const GALL_CLOCK=GALL_IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),GALL_EXIT=GALL_IC('<path d="M4 20h5v-5h5v-5h5V5"/><path d="M4 12l6-6M10 10V6H6"/>');
+function hoursRows(text){
+  const s=String(text||'').replace(/（([^（）]*)）/g,(m,x)=>/L\.?O|點餐|資料|官網|公告|確認|看|不同|入場|入館/.test(x)?'':/^週.*\d:\d\d/.test(x)?'；'+x:m).replace(/ ?關門|也開/g,'').replace(/(\d:\d\d)，([^，；\d]*休)/g,'$1（$2）');
+  const groups=[],off=[];
+  s.split(/[；;]/).map(x=>x.trim()).filter(Boolean).forEach(g=>{
+    if(!/\d:\d\d/.test(g)){(/休|無定休/.test(g)?off:groups).push(/休/.test(g)?g:[g]);return;}
+    const rows=[],m=g.match(/^((?:(?:只有)?週[^\d]*?|平日|假日)[^\d午晚約到只]*(?:到週[一二三四五六日])?)\s*(?=午|晚|約|到|只|\d)/);
+    let rest=g;if(m&&m[1].trim()){rows.push({d:m[1].trim()});rest=g.slice(m[0].length);}
+    rest.split(/[、，／/](?=\s*(?:午|晚|約)?\s*\d{1,2}:\d\d|\s*[^、，\d]{1,12}\d{1,2}:\d\d)/).forEach(x=>x.trim()&&rows.push(x.trim()));
+    if(rows.length===2&&rows[0].d&&/^到/.test(rows[1]))rows.splice(0,2,rows[0].d+rows[1]);
+    groups.push(rows);});
+  return {groups,off};
+}
+function hoursRowsHTML(text){
+  const {groups,off}=hoursRows(text),line=r=>r.d?`<em>${escHtml(r.d)}</em>`:`<span>${escHtml(r).replace(/\d{1,2}:\d\d\s*[–~〜-]\s*(?:約 ?)?\d{1,2}:\d\d/g,t=>`<i>${t}</i>`)}</span>`;
+  const n=groups.reduce((a,g)=>a+g.length,0),fold=n>6&&groups.length>1,all=groups.map(g=>g.map(line).join(''));
+  return `<div class="gall-hours">${GALL_CLOCK}<div>${fold?all[0]+`<details><summary>其他日子</summary>${all.slice(1).join('')}</details>`:all.join('')}${off.map(x=>`<u>${escHtml(x)}</u>`).join('')}</div></div>`;
+}
+/* hk110：每張卡片都寫走哪個地下出口；沒有地下街的地方寫最近的車站 */
+function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${escHtml(t).replace(/・(?=地面|地下直達)/,'<br>')}</div></div>`:'';}
 function gallCardHTML(o){
   const ph=o.kind==='shop'?NAV_IC.shopping:NAV_IC.food;
   const cover=o.img?`<img src="${escAttr(o.img)}"${photoPosAttr(o.img)} loading="lazy" alt="" onerror="this.onerror=null;this.src='${ph}';this.className='ph';this.removeAttribute('style')">`:`<img class="ph" src="${ph}" alt="">`;
@@ -5887,14 +5909,14 @@ function gallCardHTML(o){
   const planTag=p!=null?`<span class="gall-day">排入 D${days[p].dayNum}</span>`:(o.editId?'<span class="gall-day mine">我的</span>':'');
   const q=jsQuote(o.key);
   const hrs=o.hours||currentFieldValue(o.key,'hours',null)||'';
-  const hoursHTML=hrs?`<div class="gall-hours"><b>營業</b><span>${escHtml(hrs)}</span></div>`:`<button type="button" class="gall-hours-add edit-only" onclick="editSpotField(event,'${q}','hours','營業／開放時間')">＋ 營業時間</button>`;
+  const hoursHTML=hrs?hoursRowsHTML(hrs):`<button type="button" class="gall-hours-add edit-only" onclick="editSpotField(event,'${q}','hours','營業／開放時間')">＋ 營業時間</button>`;
   const rurl=o.kind==='eat'?resvUrl(o.key):'';
   const resv=o.kind==='eat'?(rurl?`<a class="resv" href="${escAttr(rurl)}" target="_blank" rel="noopener">訂位</a>`:'')+`<button type="button" class="edit-only wide" onclick="editResvLink('${q}')">${rurl?'改訂位連結':'＋ 訂位連結'}</button>`:'';
   let planBtn='';
   if(o.planDay!=null)planBtn=(p===o.planDay)?`<button type="button" class="on" onclick="unplanItem('${q}')">移出今天</button>`:`<button type="button" class="pri" onclick="planTodayQuick('${q}',${o.planDay})">排入今天</button>`;
   else planBtn=`<button type="button" class="${p!=null?'on':'pri'}" onclick="openPlanModal('${q}')">${p!=null?'改日期':'排入日期'}</button>`;
   const edit=o.editId?`<button type="button" class="edit-only" onclick="editEatShop('${o.editId}')">修改</button><button type="button" class="edit-only" onclick="deleteEatShop('${o.editId}')">刪除</button>`:(o.areaKey?`<button type="button" class="edit-only" onclick="editEatArea('${o.areaKey}')">區域</button>`:'');
-  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
+  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${cardExitHTML(o)}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
