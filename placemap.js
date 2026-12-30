@@ -297,11 +297,27 @@ function ugOf(o){const u=ugInfo(o);if(!u)return {level:'unknown',short:'',long:'
   return {level,short:u.direct?'地下街直達':`地面走 ${u.min} 分`,long:`最近的地下出口：${exitName(u.exit)}`};}
 /* hk100：清單、小卡、篩選的「出口」和「地面幾分」都照實際建議路線，和小卡裡的走法是同一個出口、同一個數字 */
 function ugView(o,org){
-  const u=ugInfo(o);if(!u||!org)return u;const r=_routeCalc(org,o,!!mapUI.ev);
+  const u=ugInfo(o);if(u)u.near=nearSt(o);if(!u||!org)return u;const r=_routeCalc(org,o,!!mapUI.ev);
   if(!r.exit)return u;if(r.useSurface)return {...u,walk:r.direct};
   return {...u,exit:r.exit,min:r.outS,s:r.outT||''};
 }
-function ugTag(u){return u.direct?(u.inside?'地下直達':'地下街直達'):u.ride?`${u.ride.ride}・地面 ${u.s} 分`:u.walk?`直接走地面 ${u.walk} 分`:u.min<=25?`${exitName(u.exit)}・地面 ${u.s||u.min} 分`:'離地下街較遠';}
+function ugTag(u){return u.direct?(u.inside?'地下直達':'地下街直達'):u.ride?`${u.ride.ride}・地面 ${u.s} 分`:u.walk?`直接走地面 ${u.walk} 分`:u.min<=25?`${exitName(u.exit)}・地面 ${u.s||u.min} 分`:u.near||'離地下街較遠';}
+/* hk110：離地下街遠的店，寫最近的車站（出口號有查到才寫） */
+const NEAR_ST=[
+  [/シハチ.*北24条/,'北24条站 1 號出口・地面 2 分'],[/うめぇ堂/,'二十四軒站 5 號出口・地面 8 分'],[/場外市場/,'二十四軒站 5 號出口・地面 7–8 分'],
+  [/森彦 本店/,'圓山公園站・地面 4 分'],[/おくしばぁちゃん/,'西28丁目站・地面 11 分'],[/YA! ?CONG/i,'市電 靜修學園前・地面 2 分'],[/AEON.*發寒/i,'宮の沢站 1 號出口・地面 10–15 分']];
+function nearSt(o){const h=NEAR_ST.find(x=>x[0].test(o&&o.name||''));return h?h[1]:'';}
+function placeExitText(key,name){
+  const o=placeByKey(key);if(/Seicomart/i.test(name))return '各分店不同，找最近的一家';
+  if(!o||!o.pos)return nearSt({name})||'標好地圖位置後會顯示出口';
+  const r=pmRegionAt(o.pos),en=e=>exitName(e).replace(/ 出口（(.+)）$/,' $1');
+  if(/機場/.test(name))return '機場航廈室內，不用走地面';
+  if(r!=='sapporo')return nearSt(o)||(r==='otaru'?'小樽沒有地下街，走地面':'附近沒有地下街');
+  let u=ugView(o,pmHomeOrg(PM_NIKKO));if(!u)return nearSt(o)||'附近沒有地下街';
+  if(u.inside)return '札幌站・地下直達';if(u.direct)return `${en(u.exit)}・地下直達`;if(u.ride)return ugTag(u);
+  if(u.walk)u=ugInfo(o);
+  return u.min>25?nearSt(o)||'離地下街較遠':`${en(u.exit)}・地面 ${u.s||u.min} 分`;
+}
 function editPlaceUg(key){
   const o=placeByKey(key);if(!o)return;const cur=placeUgStore[key]||{};
   openFormModal({title:'能不能走地下：'+o.name,fields:[
@@ -751,9 +767,11 @@ function drawUnderground(){
   if(z<15)return;
   /* 出口編號：預設縮放就看得到；太擠時先留路線要用的、有電梯的，放大會全部出現 */
   const ro=mapUI.sel&&!mapUI.play&&placeByKey(mapUI.sel),rt=ro&&ro.pos?pmRouteFor(ro):null,use=new Set(rt&&rt.exit&&!rt.useSurface?[rt.exit.id,rt.enter&&rt.enter.id]:[]);
-  const rank=e=>use.has(e.id)?0:e.n&&e.ev?1:e.n?2:e.ev?3:4,seen=[],gap=z>=17.5?0:25;
+  const rank=e=>use.has(e.id)?0:e.n&&e.ev?1:e.n?2:e.ev?3:4,seen=[],gap=z>=17.5?0:z>=16?26:34;
+  /* hk110：被地點圖示蓋住的出口牌先不畫，放大分開後就會出現 */
+  const pins=[];if(mapUI.layer)mapUI.layer.eachLayer(m=>{if(m.getLatLng&&!m.getRadius)pins.push(map.project(m.getLatLng(),z));});
   UG_EXITS.filter(e=>z>=16||e.n||use.has(e.id)).sort((a,b)=>rank(a)-rank(b)).forEach(e=>{
-    const p=map.project(e.pos,z);if(gap&&seen.some(q=>Math.abs(q.x-p.x)<gap&&Math.abs(q.y-p.y)<gap))return;seen.push(p);
+    const p=map.project(e.pos,z);if(!use.has(e.id)&&pins.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<30))return;if(gap&&seen.some(q=>Math.abs(q.x-p.x)<gap&&Math.abs(q.y-p.y)<gap))return;seen.push(p);
     L.marker(e.pos,{zIndexOffset:use.has(e.id)?900:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[24,24],iconAnchor:[12,12],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${use.has(e.id)?' use':''}">${e.n||'出'}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
   if(z<16)return;
   UG_LIFTS.forEach(([a,b,t])=>L.marker([a,b],{zIndexOffset:-400,title:t,alt:t,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[34,20],iconAnchor:[17,10],html:'<div class="px-ex ev lift">電梯</div>'})}).bindPopup(escHtml(t)).addTo(g));

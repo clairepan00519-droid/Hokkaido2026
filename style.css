@@ -3417,7 +3417,11 @@ body.large-text .stay-times small{font-size:14px;}body.large-text .stay-times b{
 .px .leaflet-bottom{top:calc(var(--px-t) + var(--px-h,50px));}.px .pm-pickbar{top:calc(var(--px-t) + var(--px-h,50px) + 4px);}
 .px-sheet.min{height:150px;}body.large-text .px-sheet.min{height:172px;}
 .px-sheet.half{height:min(48%,560px);}
-@media (max-height:780px) and (max-width:600px){.px-side{display:grid;grid-template-columns:auto auto;}}
+/* hk110：右邊四顆合成一條，不再擠成 2×2 擋住地圖 */
+.px-side{gap:0;background:#fff;border-radius:16px;box-shadow:0 2px 8px rgba(20,30,60,.28);overflow:hidden;}
+.px-side button{box-shadow:none;border-radius:0;background:none;width:56px;height:50px;}.px-side button+button{border-top:1px solid #E3E9F4;}
+@media (max-height:780px){.px-side button{height:45px;}}
+@media (max-height:700px){#pmFull:has(.px-sheet.half) .px-side small{display:none;}#pmFull:has(.px-sheet.half) .px-side button{height:34px;}}
 .px-body{padding-bottom:20px;}
 .px-ex{width:24px;height:24px;font-size:13.5px;}.px-ex.use{background:#FFC93C;color:#2A1D5C;border-color:#5B3FB0;}
 .px-row strong{text-align:right;white-space:nowrap;}.px-row strong small{display:block;font-size:12px;font-weight:600;color:#47526B;}
@@ -3483,3 +3487,15 @@ html body .gall-card .gall-actions>:is(.pri,.on,.wide,.resv){grid-column:1/-1;}
 /* hk106：食べログ按鈕 */
 html body .gall-card .gall-actions>.tabelog{grid-column:1/-1;}
 html body .pk-btns a.tabelog{background:#fff;border-color:#CBD3E2;color:#26304A!important;}
+
+/* hk110：逛吃卡片的營業時間與出口 */
+.gall-hours,.gall-exit{display:flex;gap:6px;align-items:flex-start;font-size:14px;line-height:1.5;color:#253561;}
+.gall-ic{flex:none;margin-top:2px;color:#4A63A8;}.gall-hours>div,.gall-exit>div{min-width:0;flex:1;}
+.gall-hours :is(span,em,u){display:block;font-style:normal;text-decoration:none;}.gall-hours i{font-style:normal;white-space:nowrap;}
+.gall-hours em{color:#5A6B92;}.gall-hours u{color:#A8480F;}
+.gall-hours summary{color:#27478C;font-weight:700;cursor:pointer;min-height:32px;line-height:32px;}
+.gall-exit{color:#4B32A0;}.gall-exit .gall-ic{color:#5B3FB0;}
+body.large-text .gall-exit{font-size:16px;}
+.px .leaflet-bottom{top:auto;bottom:154px;}body.large-text .px .leaflet-bottom{bottom:176px;}
+#pmFull:has(.px-sheet.half) .leaflet-bottom{bottom:calc(min(48%,560px) + 4px);}
+@media (min-width:800px){#pmFull .leaflet-bottom{bottom:0!important;left:424px;}}
