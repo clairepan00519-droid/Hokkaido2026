@@ -3395,3 +3395,6 @@ body.map-full .desktop-workbench{left:auto!important;right:82px!important;top:74
 body.large-text .day-eyebrow i{display:none;}
 @media(max-width:380px){body.large-text .day-eyebrow{gap:5px;letter-spacing:0;}}
 @media(max-width:345px){body.large-text .day-eyebrow{flex-wrap:wrap;row-gap:10px;}}
+/* hk98：洗衣機 付費／免費 用字標 */
+.am-ic.am-w{padding-right:20px;}.am-ic.am-w b{height:16px;line-height:16px;padding:0 5px;border-radius:8px;font-size:11px;right:0;white-space:nowrap;}
+.am-ic.am-paid b{background:#8A5A00;}
