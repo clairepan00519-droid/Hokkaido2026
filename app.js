@@ -1895,7 +1895,7 @@ function setActiveDay(i) {
   /* hk80：看某一種工具時換日期，新的一天也停在同一種；從別頁回來則先看行程 */
   if(typeof i==='number'){const cur=typeof activeDay==='number'?activeSubTabStore[activeDay]:'';const isTool=x=>['weather','transport','routemap','eat'].includes(x);
     if(isTool(cur)){activeSubTabStore[i]=cur;}else if(isTool(activeSubTabStore[i]))activeSubTabStore[i]='main';}
-  if(typeof i==='number'&&typeof mapUI!=='undefined')mapUI.wantDay=i;
+  if(typeof mapUI!=='undefined'){mapUI.play=false;if(typeof i==='number')mapUI.wantDay=i;}
   activeDay = i;
   renderDayChips();
   centerDayChip();
@@ -2276,7 +2276,7 @@ function renderDayContent(){
 
   dayContent.innerHTML = `${todayRemindHTML()}
     <div class="day-card-head">
-      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-share" onclick="shareDay(${activeDay})" aria-label="分享 ${d.date} 的連結">🔗 分享</button></div>
+      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-share" onclick="shareDay(${activeDay})" aria-label="分享 ${d.date} 的連結">🔗 分享</button><button type="button" class="day-play" onclick="openFrienda()" aria-label="寶可夢機台地圖"><img src="images/frienda-bird.webp" alt="" width="46" height="46"></button></div>
       <div class="region">${d.title}</div>
       ${d.gas ? `<div class="gas-info">${d.gas}</div>` : ''}
       ${d.dayDesc ? `<h2>${d.dayDesc}</h2>` : ''}
@@ -3717,7 +3717,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk94-2026-12-30';
+const APP_VERSION='hk95-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
