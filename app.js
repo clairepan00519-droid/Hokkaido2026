@@ -623,7 +623,7 @@ const CUSTOM_INTRO={
   '大丸札幌店':{desc:'和札幌站相連的百貨公司，地下樓買甜點、便當和伴手禮最方便。',hours:'10:00–20:00；8 樓餐廳街 11:00–22:00',fullDesc:'就在 JR 札幌站南口旁，離日航札幌很近，下雪天也方便。地下 1 樓是食品樓層，可以一次買齊甜點、熟食和伴手禮；8 樓有餐廳街，走累了可以直接上去吃飯。',note:'2/10 很適合排在 12:00 回飯店拿行李、13:30 搭 JR 往錢函之間，順便買晚上在 Villa 吃的東西。想買免稅的話記得帶護照。'},
   '小樽住吉神社':{desc:'小樽的總鎮守，穿過一座座紅色鳥居上坡，可以回頭看港口和海。',hours:'參拜全天可以；社務所約 9:00–17:30（各來源不一）',fullDesc:'小樽最具代表性的神社，參道上連著朱紅色鳥居，下雪時紅白對比很漂亮，往上走可以看到海港。社務所是小樽市指定的歷史建築，可以求御朱印，也有鯡魚造型的北海道限定籤。',note:'離 JR 南小樽站走路約 8–15 分，2/12 早上去完雷除志ん古可以順路過去。有坡道和石階，結冰很滑，長輩可以搭計程車到上面。有名的花手水只有 4–10 月，冬天看不到。',mapQuery:'住吉神社 小樽市住ノ江'},
   'KINOTOYA BAKE ポールタウン店':{desc:'札幌甜點店 KINOTOYA 的現烤起司塔，在地下街裡，不用走雪地。',hours:'10:00–21:00',fullDesc:'招牌是現烤起司塔，趁熱吃外皮酥脆、內餡濃郁；牛奶霜淇淋也很受歡迎。店在大通站和薄野站之間的地下街「ポールタウン」，逛街時可以當點心。電話 011-219-6161。'},
-  'Baristart coffee':{desc:'可以挑北海道牛奶的拿鐵小店，不同牛奶喝起來味道不一樣。',hours:'10:00–18:00（出發前確認地址）',fullDesc:'特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。 店曾經臨時搬遷，出發前確認地址。'}
+  'Baristart coffee':{desc:'可以挑北海道牛奶的拿鐵小店，不同牛奶喝起來味道不一樣。',hours:'10:00–18:00',fullDesc:'特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。 店曾經臨時搬遷，出發前確認地址。'}
 };
 function applyCustomIntros(){
   const find=n=>{const q=String(n||'').replace(/\s+/g,' ').trim().toLowerCase();const k=Object.keys(CUSTOM_INTRO).find(x=>x.toLowerCase()===q);return k&&CUSTOM_INTRO[k];};
@@ -689,6 +689,8 @@ const OLD_BUILTIN_TEXTS=new Set([
  '石屋製菓的觀光工廠。2026 年 7 月整修後，製造線參觀路線全面翻新，新增「しあわせを届ける白い恋人ファクトリー」體驗區。冬天歐風庭園有點燈裝飾。上午去，之後直接前往機場。',
  '公園免費。冬天園內只有玻璃金字塔和棒球場兩處廁所可用。2025–26 冬季在玻璃金字塔 1 樓有出借雪橇、雪靴、越野滑雪板（10:00–16:00，視積雪而定），2027 年的出借日程以官網為準。我們去的 2/9 是週二，有開。',
  "札幌中央批發市場旁的市場街，海鮮丼與帝王蟹。",
+ "2027/1/12–3/7 定期檢修，全線停駛，這次搭不到。2/8 改去山腳的昭和新山熊牧場。",
+ "官方公告 2027/1/12–3/7 定期檢修，全線停駛，涵蓋我們整趟行程。2/8 改成：上午到山腳看昭和新山和熊牧場（8:30–16:30 照常），下午泡湯休息，晚上照樣看燈光隧道和煙火。",
  "纜車停駛時的備案：在山腳看 1943 年才隆起的昭和新山，旁邊就是熊牧場。",
  "昭和新山是私有地，不能爬，在山腳的停車場就看得很清楚。有珠山纜車的山麓站也在這裡；纜車停駛時，附近的伴手禮店可能也沒開。主要在戶外，風雪大就不要去。",
  "在洞爺湖北邊的高處，一眼看到整個湖、中島和遠方的山，有伴手禮店。",
@@ -708,8 +710,57 @@ function dropOldBuiltinTexts(){
   if(!hit.length)return 0;
   hit.forEach(k=>delete fieldOverrideStore[k]);persistFieldOverrides();return hit.length;
 }
+/* hk100：家人 2026/12/30 複檢後指定的營業時間。這幾家以前改過、存在家人資料裡的舊時間會蓋掉網站的，全部換成這份。
+   做過會在同步資料裡記一筆，之後家人再改就照家人的 */
+const HK100_HOURS=[
+  [/KUJIRA|クジラ/i,'12:00–15:30／18:00–22:00；週一、週二公休'],
+  [/シハチ/,'10:00–23:00；不定休'],
+  [/(四季花まる|四季花丸).*北口|北口.*(四季花まる|四季花丸)/,'週一到週四 午 11:00–15:00、晚 17:00–22:00（L.O. 21:30）；週五、週六 午 11:00–15:00、晚 17:00–23:00；週日／假日 午 11:00–15:30、晚 17:00–21:00（L.O. 20:30）；大致無休'],
+  [/GARAKU.*sitatte|sitatte.*GARAKU/i,'午 11:30–15:30 關門（最後點餐 15:00）、晚 17:00–21:00 關門（最後點餐 20:30）；不定休，湯賣完就打烊'],
+  [/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i,'10:00–21:00'],
+  [/Baristart/i,'10:00–18:00'],
+  [/世[壱壹一]屋.*小樽|小樽.*世[壱壹一]屋/,'10:00–17:00（沒有晚市）'],
+  [/世[壱壹一]屋/,'9:00–16:00（L.O. 15:30）／18:00–23:00；週三公休']
+];
+function fixHours100(){
+  const FLAG='mig::hk100';if(fieldOverrideStore[FLAG])return false;
+  const want=n=>(HK100_HOURS.find(x=>x[0].test(n||''))||[])[1];
+  let fo=false,cu=false,es=false,inf=false;
+  /* KUJIRA 的說明文字裡如果也寫了舊時間、舊公休日，一起換掉 */
+  const kj=t=>typeof t==='string'?t.replace(/11[:：]00\s*[-–—~～〜至到]\s*16[:：]00/g,'12:00–15:30／18:00–22:00').replace(/(?:每)?週二\s*[、,，與和]?\s*(?:週)?三\s*(?:公|定)?休/g,'週一、週二公休'):t;
+  const one=(key,name,item)=>{
+    const w=want(name);if(!w)return 0;const hk=fieldOverrideKey(key,'hours');let c=0;
+    if(Object.prototype.hasOwnProperty.call(fieldOverrideStore,hk)){delete fieldOverrideStore[hk];fo=true;}
+    if(item&&item.hours!==w){item.hours=w;c=1;}
+    if(/KUJIRA/i.test(name)){
+      ['note','desc','fullDesc'].forEach(f=>{const k=fieldOverrideKey(key,f),v=kj(fieldOverrideStore[k]);if(typeof v==='string'&&v!==fieldOverrideStore[k]){fieldOverrideStore[k]=v;fo=true;}
+        if(item&&kj(item[f])!==item[f]){item[f]=kj(item[f]);c=1;}});
+      if(typeof infoOverrideStore[key]==='string'&&kj(infoOverrideStore[key])!==infoOverrideStore[key]){infoOverrideStore[key]=kj(infoOverrideStore[key]);inf=true;}
+    }
+    return c;
+  };
+  days.forEach((d,i)=>{(d.spots||[]).forEach((sp,j)=>sp&&one(`d${i}-m${j}`,sp.name));(d.moreSpots||[]).forEach((sp,j)=>sp&&one(`d${i}-s${j}`,sp.name));});
+  Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{const k=`d${i}-c${j}`;if(sp&&!sp.deleted&&one(k,currentFieldValue(k,'name',sp.name)||sp.name,sp))cu=true;}));
+  eatShopStore.forEach(c=>{const k='es:'+c.id;if(c&&one(k,currentFieldValue(k,'name',c.name)||c.name,c))es=true;});
+  fieldOverrideStore[FLAG]='1';persistFieldOverrides();
+  if(cu)persistCustomSpots();if(es)persistEatShop();if(inf)persistInfoOverrides();
+  return true;
+}
+/* hk100：2/8 不排熊牧場了，改成在洞爺湖泡湯休息。家人改過的時間表只拿掉熊牧場和去那裡的計程車，其他留著 */
+function dropBearPark(){
+  let ch=false;
+  ['4','4_A','4_B'].forEach(k=>{const t=timelineStore[k];if(typeof t!=='string'||!/熊牧場|昭和新山/.test(t))return;
+    if(k==='4_B'&&/熊牧場 8:30–16:30；大雪或強風就不去/.test(t)&&t.split('\n').length===10){delete timelineStore[k];}
+    else timelineStore[k]=t.split('\n').filter(l=>!/熊牧場|昭和新山|計程車回溫泉街/.test(l)).join('\n');ch=true;});
+  if(ch)persistTimeline();
+  let sc=false;surprisesData.forEach(x=>{if(!x)return;if(x.id==='sd-u08'&&(x.text||'').startsWith('在昭和新山的山腳，可以近距離看到還在冒白煙的火山。這座山')){x.text=x.text.replace('在昭和新山的山腳，可以近距離看到還在冒白煙的火山。這座山','洞爺湖旁邊的昭和新山，到現在還在冒白煙。這座山');sc=true;}else if(x.id==='sd-u64'&&x.text==='昭和新山還在冒煙，熊牧場的熊在等點心，我決定站在你們後面。'){x.text='今天的行程是泡湯、睡覺、再泡湯，我決定認真執行。';sc=true;}});
+  if(sc){persistSurprises();ch=true;}
+  const x=todoData.find(x=>x&&x.id==='todo-usuzan'),sd=TODO_SEED.find(t=>t.id==='todo-usuzan');
+  if(x&&!x.done&&/熊牧場/.test(x.text||'')){x.text=sd.text;persistTodos();if(typeof renderTodos==='function')renderTodos();ch=true;}
+  return ch;
+}
 /* hk91：家人自己加的店，營業時間還是網站當初代填的舊文字才換成查證後的；自己改過的不動 */
-const HK91_FIX={"約 10:00–20:00（有資料寫到 21:00）": "10:00–21:00", "約 10:00–18:00（各來源不一，出發前確認）": "10:00–18:00（出發前確認地址）", "特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。": "特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。 店曾經臨時搬遷，出發前確認地址。"};
+const HK91_FIX={"約 10:00–20:00（有資料寫到 21:00）": "10:00–21:00", "約 10:00–18:00（各來源不一，出發前確認）": "10:00–18:00", "特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。": "特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。 店曾經臨時搬遷，出發前確認地址。"};
 function fixIntroHours(){
   const fix=o=>{let c=false;['hours','fullDesc'].forEach(f=>{if(o&&HK91_FIX[o[f]]){o[f]=HK91_FIX[o[f]];c=true;}});return c;};
   let a=false,b=false;Object.values(customSpotsStore||{}).forEach(l=>(Array.isArray(l)?l:[]).forEach(o=>{if(fix(o))a=true;}));
@@ -725,6 +776,8 @@ async function initCloudSync(){
     try{if(mergeHotelAliasData()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(dropOldBuiltinTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixIntroHours())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(fixHours100())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(applyCustomIntros()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(hideRetiredSpotsOnce()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
@@ -1000,10 +1053,10 @@ const days = [
   ],moreSpots:[
     hotel(H_TOYA,"湖畔旅館，連住兩晚。",SCENE.fireworks,{tags:["連住2晚"]})
   ]},
-{dayNum:"5",date:"2/8",weekday:"一",region:"昭和新山・燈光隧道",enRegion:"昭和新山・燈光隧道",drive:"🚕 有珠山纜車停駛，改搭計程車去昭和新山",title:"火山腳下，往光裡",dayDesc:"昭和新山與湖畔光廊",wear:"山腳風大，防風外套必備",weatherIco:"🏔️",spots:[
+{dayNum:"5",date:"2/8",weekday:"一",region:"洞爺湖泡湯・燈光隧道",enRegion:"洞爺湖泡湯・燈光隧道",drive:"🚶 整天在溫泉街，走路就到",title:"火山腳下，往光裡",dayDesc:"湖畔泡湯與光廊",wear:"湖邊風大，防風外套必備；帶小毛巾泡足湯",weatherIco:"🏔️",spots:[
     S("有珠山纜車","activity","搭纜車上山，俯瞰洞爺湖、昭和新山與噴火灣。",{hours:"全線停駛（2027/1/12–3/7 定期檢修）",fullDesc:"山頂有展望台可同時看到洞爺湖與昭和新山。天氣晴朗時視野最好；強風時纜車可能停駛，出發前先查營運。",img:SCENE.gondola}),
     S("洞爺湖溫泉 燈光隧道","attraction","Lake Toya Onsen Illumination Tunnel，冬季夜間的燈光隧道。",{tags:["夜間"],fullDesc:"溫泉街上的冬季點燈，晚餐後散步過去即可。點燈期間與時間請出發前確認。",img:SCENE.fireworks}),
-    S("昭和新山・熊牧場","attraction","有珠山纜車停駛，改來這裡：在山腳看昭和新山，旁邊有熊牧場。",{tags:["2/8 上午"],dur:"約1–1.5小時",hours:"熊牧場 8:30–16:30",note:"熊牧場大人約 ¥1,000、6 歲以上小孩約 ¥500，票價是 2026/12 從旅遊網站查到的；電話 0142-75-2290。回程的計程車先跟司機約好時間。",fullDesc:"昭和新山是 1943 年才隆起的火山。這裡是私有地，不能爬，在山腳的停車場就看得很清楚。有珠山纜車的山麓站也在這裡；纜車停駛時，附近的伴手禮店可能也沒開。主要在戶外，風雪大就不要去。",mapQuery:"昭和新山熊牧場",img:SCENE.gondola})
+    S("昭和新山・熊牧場","attraction","這次不去了。",{removed:true,tags:["2/8 上午"],dur:"約1–1.5小時",hours:"熊牧場 8:30–16:30",note:"熊牧場大人約 ¥1,000、6 歲以上小孩約 ¥500，票價是 2026/12 從旅遊網站查到的；電話 0142-75-2290。回程的計程車先跟司機約好時間。",fullDesc:"昭和新山是 1943 年才隆起的火山。這裡是私有地，不能爬，在山腳的停車場就看得很清楚。有珠山纜車的山麓站也在這裡；纜車停駛時，附近的伴手禮店可能也沒開。主要在戶外，風雪大就不要去。",mapQuery:"昭和新山熊牧場",img:SCENE.gondola})
   ],moreSpots:[
     hotel(H_TOYA,"第二晚，續住。",SCENE.gondola)
   ]},
@@ -1059,7 +1112,7 @@ const SAPPORO_EATS=[
   ['スープカレー奥芝商店 駅前創成寺','以蝦湯為特色的湯咖哩，札幌站前分店。','札幌站周邊',['湯咖哩']],
   ['シハチ鮮魚店 狸COMICHI店','狸小路 COMICHI 裡的海鮮店。','大通・狸小路',['海鮮']],
   ['海膽專門店 世壱屋 札幌南二條店','二條市場旁的海膽丼專門店，冬天也有螃蟹丼。','大通・狸小路',['海膽']],
-  ['とんかつ檍','東京蒲田起家的炸豬排名店，沾鹽吃是特色。','札幌其他',['炸豬排']],
+  ['とんかつ檍 札幌すすきの店','東京蒲田起家的炸豬排名店，沾鹽吃是特色。','札幌其他',['炸豬排']],
   ['Trattoria KUJIRA sapporo','西 11 丁目站附近的義式小餐館。','札幌其他',['義式']],
   ['雨は、やさしく NO,2','雞白肝醬拉麵人氣店（東區，札幌站北東步行約 15 分）。','札幌其他',['拉麵']],
   ['春楡珈琲','喫茶店風格的人氣咖啡店，有蛋包飯和硬布丁。','札幌其他',['咖啡']],
@@ -1092,9 +1145,9 @@ const EAT_FACTS={
   'ラマイ 札幌中央店':{hours:'11:30–23:00（L.O. 22:00）；多數資料寫無休',note:'南 4 條西 10 丁目（コンフォモール札幌南 4 條 1 樓），市電「中央區役所前」或地下鐵「西 11 丁目」步行約 6 分。人氣店常排隊。電話 011-211-0697。'},
   'スープカレー奥芝商店 駅前創成寺':{hours:'11:00–15:00（只有中午）；資料寫每天營業',note:'北 4 條西 1 丁目 ホクレンビル 地下 1 樓（パールタウン）。只開中午，晚上去不了。'},
   'シハチ鮮魚店 狸COMICHI店':{hours:'10:00–23:00；不定休',note:'中午海鮮丼、晚上居酒屋；只有晚上能電話訂位（011-590-4899），中午常排隊。'},
-  '海膽專門店 世壱屋 札幌南二條店':{hours:'札幌南二條店 9:00–16:00（L.O. 15:30）、晚 18:00–23:00；週三休',note:'⚠️ 2/10（三）公休。二條市場旁（南 2 條東 1 丁目），2025 年 7 月開幕，早上 9 點就開，適合當早午餐。電話 011-215-0808。｜小樽店是另一家，時間不同：10:00–17:00、沒有晚市，2027/1/13 起搬到堺町 5-1。'},
-  'とんかつ檍':{hours:'午 11:00–15:00（L.O. 14:50）、晚 17:00–約 21:00；多數資料寫無休',note:'現在店名「とんかつ檍 札幌すすきの店」，南 3 條西 2 丁目，豐水すすきの站步行數分。舊資料寫週一休。電話 011-281-2929。'},
-  'Trattoria KUJIRA sapporo':{hours:'午 12:00–15:30、晚 18:00–22:00；週一、週二休',note:'⚠️ 2/9（二）公休。南 3 條西 12 丁目，近地下鐵「西 11 丁目」。去之前先打電話：011-522-6655。'},
+  '海膽專門店 世壱屋 札幌南二條店':{hours:'9:00–16:00（L.O. 15:30）／18:00–23:00；週三公休',note:'⚠️ 2/10（三）公休。二條市場旁（南 2 條東 1 丁目），2025 年 7 月開幕，早上 9 點就開，適合當早午餐。電話 011-215-0808。'},
+  'とんかつ檍 札幌すすきの店':{hours:'午 11:00–15:00（L.O. 14:50）、晚 17:00–約 21:00；多數資料寫無休',note:'南 3 條西 2 丁目。從地下街ポールタウン的狸小路 3 丁目側出口上來，地面約 2 分。舊資料寫週一休。電話 011-281-2929。'},
+  'Trattoria KUJIRA sapporo':{hours:'12:00–15:30／18:00–22:00；週一、週二公休',note:'⚠️ 2/9（二）公休。南 3 條西 12 丁目，近地下鐵「西 11 丁目」。去之前先打電話：011-522-6655。'},
   '雨は、やさしく NO,2':{hours:'週二到週四 午 11:00–14:30；週五、週六 午 11:00–14:30、晚 17:30–19:30；週日、週一休',note:'2/9（二）只能吃中午；2/6、2/13（六）晚上也有開。札幌站步行約 10–15 分，沒有停車場。電話 011-722-5511。'},
   '春楡珈琲':{hours:'11:00–17:00；週五 14:00–20:00；週三、週四休',note:'⚠️ 2/10（三）、2/11（四）公休。南 4 條西 9 丁目 栄輪ビル 1 樓，喫茶店風格，有蛋包飯、硬布丁。電話 011-596-0380。'},
   '寿司と炉端焼 四季花まる 北口店':{hours:'週一到週四 午 11:00–15:00、晚 17:00–22:00（L.O. 21:30）；週五、週六 午 11:00–15:00、晚 17:00–23:00；週日／假日 午 11:00–15:30、晚 17:00–21:00（L.O. 20:30）；大致無休',note:'北 7 條西 1 丁目 NCO 札幌 地下 1 樓，JR 札幌站北口步行約 3 分。可以訂位：011-726-0870。'},
@@ -1112,7 +1165,7 @@ const EAT_INTRO={
  "スープカレー奥芝商店 駅前創成寺": "以甜蝦熬出的濃郁蝦湯出名，也可以改選雞湯或牡蠣湯。人氣第一是「宗谷岬おくしばーぐ」，有北海道牛肉漢堡排、當季蔬菜和蛋；也有軟嫩的雞腿和羊肉口味。用餐時間常要等。",
  "シハチ鮮魚店 狸COMICHI店": "中午是海鮮丼專門店，晚上變成居酒屋。招牌是「10 種海鮮丼」，生魚片切得很厚，堆到看不見飯。白飯有分小碗和一般；可以加點魚高湯，最後倒進碗裡做成茶泡飯。",
  "海膽專門店 世壱屋 札幌南二條店": "主打海膽丼，在小樽也有分店。冬天另有「三大螃蟹比較丼」，可以一次吃到鱈場蟹（帝王蟹）、松葉蟹和イバラガニ（帝王蟹的近親），查到的價格約 ¥6,600–7,700。海膽丼價格依產地差很多，點餐前先看清楚菜單。",
- "とんかつ檍": "來自東京蒲田的炸豬排店，使用林 SPF 豬肉，麵衣、炸油和米飯也很講究。先不沾醬，撒一點岩鹽最能吃出豬肉的甜味。用餐時間可能要排隊。",
+ "とんかつ檍 札幌すすきの店": "來自東京蒲田的炸豬排店，使用林 SPF 豬肉，麵衣、炸油和米飯也很講究。先不沾醬，撒一點岩鹽最能吃出豬肉的甜味。用餐時間可能要排隊。",
  "Trattoria KUJIRA sapporo": "位在南 3 條西 12 丁目、離觀光區稍遠的義式餐館，適合想換口味、坐下來慢慢吃的晚上。目前查不到可靠的菜單介紹，訂位時可以順便問當天推薦。",
  "雨は、やさしく NO,2": "2017 年開的二號店，外觀像小酒館。特色是碗裡放了一球雞白肝醬，先喝原味湯，再慢慢把醬拌開，味道會越來越濃；也有帆立貝醬的版本。牛蒡天婦羅很多人推薦。只有 8 個吧台座位，有資料寫不收信用卡，記得帶現金。",
  "春楡珈琲": "南 4 條西 9 丁目的人氣咖啡店，走老派喫茶店風格，可以吃蛋包飯，也可以只點硬布丁配咖啡。適合下雪天進來坐著休息；假日人多，可能要等。",
@@ -1122,6 +1175,8 @@ const EAT_INTRO={
  "パフェ、珈琲、酒、佐々木": "帶動札幌「夜芭菲」風潮的名店「佐藤」開的二號店。晚餐後來一杯做工細緻的芭菲，配手沖咖啡或酒，是札幌人的收尾方式。口味會換，熱門時段要排隊。",
  "MÓNT・JÉLI. CAKE SHOP": "1930 年創業的老牌洋菓子店，可以買蛋糕帶回飯店吃。離地下鐵中島公園站步行約 1 分鐘，逛完中島公園順路就到。每天的品項以現場櫥窗為準。"
 };
+/* hk100：世壱屋 小樽店自己一張卡（加在最後面，原本的編號不變） */
+days[2].moreSpots.push(S('海膽專門店 世壱屋 小樽店','food','堺町通上的海膽丼專門店，只開到下午 5 點。',{tags:['海膽'],pool:true,eatArea:'小樽',hours:'10:00–17:00（沒有晚市）',note:'2027/1/13 起在堺町 5-1，我們 2/11、2/12 去時是新地址。和札幌南二條店是不同店，時間不一樣。',fullDesc:'世壱屋的小樽店，主打海膽丼。想吃要排在中午或下午，晚餐時間沒有開。海膽丼價格依產地差很多，點餐前先看清楚菜單。',mapQuery:'うに専門店 世壱屋 小樽市堺町5-1'}));
 days[2].moreSpots.forEach(sp=>{if(sp&&EAT_INTRO[sp.name])sp.fullDesc=EAT_INTRO[sp.name];});
 days[2].moreSpots.forEach(sp=>{const f=sp&&EAT_FACTS[sp.name];if(f){Object.assign(sp,f);if(/細節待補/.test(sp.fullDesc||''))sp.fullDesc=sp.desc;}});
 /* hk19：冬季祭典（加在各天景點最後面，原本景點的編號不變，筆記照片不會錯位）。2027 年日期待官方公布。 */
@@ -1143,7 +1198,7 @@ const SPOT_FACTS={
   'JRタワーホテル 日航札幌':{fullDesc:'就在 JR 札幌站正上方，下雨下雪都不用出門就能進出車站、地下街與百貨。22 樓有天然溫泉 SPA「プラウブラン」（鈉－氯化物泉），可以邊泡邊看札幌市景。',note:'SPA 限 18 歲以上、要另外付費（住客有優惠價）；營業時間與價格以飯店公告為準。2027/5/10 SPA 全日休館（不影響我們）。'},
   '洞爺湖溫泉花火 20:30～':{desc:'冬季在湖上施放的煙火，20:30 起約 8 分鐘。',hours:'20:30 起約 8 分鐘，天候不佳取消',note:'2027 年多個活動網站寫 2/3–2/12（官方正式公告以洞爺湖溫泉觀光協會為準）；我們 2/7、2/8 都在洞爺湖。免費。',fullDesc:'從洞爺湖汽船本社前的棧橋附近施放，溫泉街湖畔都看得到。只有約 8 分鐘，建議 20:15 前到湖邊，或先問旅館房間看不看得到。湖邊夜間非常冷，看完就回旅館泡湯。'},
   '洞爺湖 ザ・レイクスイート 湖の栖':{fullDesc:'洞爺湖溫泉街的湖畔旅館，每間客房都有溫泉露天浴池與露台。大浴場「湖上の湯」在 8 樓，設計成往湖面突出的無邊際浴池；另有三溫暖與室內游泳池。',hours:'退房 11:00',note:'8 樓大浴場不能包場（客房都有自己的露天溫泉）。從 JR 洞爺站搭計程車約 20 分。'},
-  '有珠山纜車':{desc:'2027/1/12–3/7 定期檢修，全線停駛，這次搭不到。2/8 改去山腳的昭和新山熊牧場。',hours:'全線停駛（2027/1/12–3/7 定期檢修）',note:'⚠️ 我們 2/8 去的時候停駛，不要專程上山搭。電話 0142-75-2401。',fullDesc:'官方公告 2027/1/12–3/7 定期檢修，全線停駛，涵蓋我們整趟行程。2/8 改成：上午到山腳看昭和新山和熊牧場（8:30–16:30 照常），下午泡湯休息，晚上照樣看燈光隧道和煙火。',link:'https://usuzan.hokkaido.jp/',linkLabel:'有珠山纜車官網'},
+  '有珠山纜車':{desc:'2027/1/12–3/7 定期檢修，全線停駛，這次搭不到。2/8 改成在洞爺湖放鬆泡湯。',hours:'全線停駛（2027/1/12–3/7 定期檢修）',note:'⚠️ 我們 2/8 去的時候停駛，不要專程上山搭。電話 0142-75-2401。',fullDesc:'官方公告 2027/1/12–3/7 定期檢修，全線停駛，涵蓋我們整趟行程。2/8 改成在飯店和溫泉街放鬆泡湯，晚上照樣看燈光隧道和煙火。',link:'https://usuzan.hokkaido.jp/',linkLabel:'有珠山纜車官網'},
   '洞爺湖溫泉 燈光隧道':{desc:'溫泉街廣場的冬季燈飾，有 70 公尺長的燈光隧道。',hours:'2026/11/1–2027/4/27，17:00–22:00（3/1 起 18:00 開始）',note:'免費。',fullDesc:'在「にぎわい廣場」，用了 40 萬顆燈泡，有長 70 公尺的燈光隧道和直徑 9 公尺的圓頂。就在溫泉街上，晚餐後散步過去即可，可以和 20:30 的冬季煙火排在一起。'},
   'モエレ沼公園（莫埃來沼公園）':{hours:'冬季（11/4–4/28）玻璃金字塔 9:00–17:00；週一休（遇假日改隔天）',note:'公園免費。冬天園內只有玻璃金字塔和棒球場兩處廁所可用。2025–26 冬季在玻璃金字塔 1 樓有出借雪橇、雪靴、越野滑雪板（10:00–16:00，視積雪而定），2027 年的出借日程以官網為準。我們去的 2/14 是週日，有開。2/14 下午要搭飛機，下大雪就不去。',fullDesc:'雕塑家野口勇（Isamu Noguchi）設計的公園，整座公園被當成一件雕塑作品。冬天是一大片雪原，可以玩雪、滑雪橇；玻璃金字塔「HIDAMARI」室內可以取暖休息。公園在札幌東北郊，回程班次較少，留意時間。',link:'https://moerenumapark.jp/',linkLabel:'莫埃來沼公園官網'},
   '札幌場外市場':{hours:'約 6:00–17:00（飲食店約 7:00 起，各店不同，部分店 15:00 收）',note:'地下鐵東西線「二十四軒」站步行約 7 分。11 點以後商品變少，早點去。',fullDesc:'在札幌中央批發市場旁，約 60 家海鮮、蔬果與食堂。一早來吃海鮮丼最划算，螃蟹可以請店家現場處理。'},
@@ -1726,9 +1781,17 @@ function routeNow(){
   const sub=ROUTE_SUB[activeSubTabStore[activeDay]];
   return '#/'+days[activeDay].date.replace('/','-')+(sub?'/'+sub:'');
 }
+/* hk100：除了捲動高度，也記「螢幕最上面是哪張卡」。照片、雲端資料晚到讓頁面變長時，照卡片對位才會準 */
+const ANCHOR_SEL='.gall-card[data-key],.sub-spot-card[id^="spot-card-"]';
+const anchorKey=el=>el.dataset.key||el.id;
+function findAnchor(k){return [...document.querySelectorAll(ANCHOR_SEL)].find(e=>anchorKey(e)===k&&e.offsetParent!==null)||null;}
+function routeAnchor(){const el=[...document.querySelectorAll(ANCHOR_SEL)].find(e=>e.offsetParent!==null&&e.getBoundingClientRect().bottom>140);
+  if(!el)return null;const t=Math.round(el.getBoundingClientRect().top);return t<innerHeight?{k:anchorKey(el),d:t}:null;}
+let _restoring=false;
 function routeSaveY(y){
-  const h=location.hash;if(!/^#\//.test(h))return;
-  try{history.replaceState({y:Math.round(y)},'',h);localStorage.setItem('hokkaido_last_place',JSON.stringify({h,y:Math.round(y),at:Date.now()}));}catch(e){}
+  const h=location.hash;if(!/^#\//.test(h)||_restoring||document.body.classList.contains('family-locked'))return;
+  const a=y>4?routeAnchor():null,st={y:Math.round(y)};if(a)st.a=a;
+  try{history.replaceState(st,'',h);localStorage.setItem('hokkaido_last_place',JSON.stringify({h,...st,at:Date.now()}));}catch(e){}
 }
 /* 換頁前先記下目前捲到哪裡；同一次操作裡的多個動作合併成一筆瀏覽紀錄 */
 function routeTouch(replace){
@@ -1752,26 +1815,38 @@ function routeApply(hash){
 }
 /* 內容（照片、雲端資料）還在長高時先等一下再捲；使用者自己動了就停手 */
 let _restoreId=0;
-function routeRestoreY(y){
-  const id=++_restoreId,t0=Date.now();y=Number(y)||0;
-  const stop=()=>{if(id===_restoreId)_restoreId++;};
-  ['wheel','touchstart','keydown','pointerdown'].forEach(n=>window.addEventListener(n,stop,{once:true,passive:true}));
+function routeRestoreY(y,a){
+  const id=++_restoreId,t0=Date.now(),at=location.hash;y=Number(y)||0;let ready=0;_restoring=true;
+  const evs=['wheel','touchstart','keydown','pointerdown'];
+  const end=()=>{evs.forEach(n=>window.removeEventListener(n,stop));if(id===_restoreId){_restoreId++;_restoring=false;}};
+  /* 還在登入畫面時的點擊、打字不算「使用者自己動了」 */
+  function stop(){if(!document.body.classList.contains('family-locked'))end();}
+  evs.forEach(n=>window.addEventListener(n,stop,{passive:true}));
   (function go(){
-    if(id!==_restoreId)return;
-    window.scrollTo({top:y,behavior:'auto'});
-    if(Date.now()-t0<(Math.abs(window.scrollY-y)>2?6000:1200))setTimeout(go,120);else stop();
+    if(id===_restoreId&&location.hash!==at)end();
+    if(id!==_restoreId){evs.forEach(n=>window.removeEventListener(n,stop));return;}
+    const now=Date.now(),locked=document.body.classList.contains('family-locked'),wait=locked||(typeof cloudSync!=='undefined'&&cloudSync.enabled&&!cloudSync.ready&&!cloudSync.lastError);
+    const el=a&&a.k&&y>4?findAnchor(a.k):null,to=el?Math.max(0,Math.round(el.getBoundingClientRect().top+window.scrollY-a.d)):y;
+    if(Math.abs(window.scrollY-to)>2)window.scrollTo({top:to,behavior:'instant'});
+    if(wait)ready=0;else if(!ready)ready=now;
+    const off=Math.abs(window.scrollY-to)>2;
+    if((wait&&now-t0<120000)||now-ready<(el?12000:off?6000:1500))setTimeout(go,wait?250:120);else end();
   })();
 }
 function routeInit(){
   try{history.scrollRestoration='manual';}catch(e){}
-  let h=location.hash,y=(history.state&&history.state.y)||0,ok=false;
+  let h=location.hash,y=(history.state&&history.state.y)||0,a=(history.state&&history.state.a)||null,ok=false;
+  /* 直接開在地圖或吃逛頁：底部「行程」要回到上次看的那天 */
+  const ld=Number(localStorage.getItem('hokkaido_last_day'));let keepDay=null;
   /* 手機把 App 關掉又重開（例如去看 Google Maps 太久）：30 分鐘內回到剛才的地方 */
   try{const l=JSON.parse(localStorage.getItem('hokkaido_last_place')),nav=(performance.getEntriesByType('navigation')[0]||{}).type;
-    if(l&&Date.now()-l.at<30*60000&&(!h||(h===l.h&&nav!=='navigate'))){h=l.h;y=l.y;}}catch(e){}
+    if(l&&Date.now()-l.at<30*60000&&(!h||(h===l.h&&nav!=='navigate'))){h=l.h;y=l.y;a=l.a||null;}}catch(e){}
+  if(/^#\/(map|eat|shop)$/.test(h)&&localStorage.getItem('hokkaido_last_day')!==null&&days[ld]){keepDay=ld;if(typeof mapUI!=='undefined')mapUI.wantDay=ld;}
   if(/^#\//.test(h))ok=routeApply(h);
-  if(!location.hash||/^#\//.test(location.hash)){try{history.replaceState({y:ok?y:0},'',routeNow());}catch(e){}}
+  if(ok&&keepDay!=null)lastNumericDay=keepDay;
+  if(!location.hash||/^#\//.test(location.hash)){try{history.replaceState(ok?{y,a}:{y:0},'',routeNow());}catch(e){}}
   window._routeReady=true;
-  if(ok&&y)routeRestoreY(y);
+  if(ok&&y)routeRestoreY(y,a);
   let t=0;window.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{if(!document.body.classList.contains('family-locked'))routeSaveY(window.scrollY);},400);},{passive:true});
   window.addEventListener('pagehide',()=>routeSaveY(window.scrollY));
   window.addEventListener('popstate',e=>{
@@ -1779,7 +1854,7 @@ function routeInit(){
     const att=document.getElementById('attachModal'),open=(att&&att.classList.contains('active')&&closeAttachModal)||(document.getElementById('spotDetailSheet')&&closeSpotDetail)||(document.getElementById('formModal')&&(()=>closeFormModal()));
     if(open&&_routeAt){open();try{history.pushState({y:Math.round(window.scrollY)},'',_routeAt);}catch(_){}return;}
     if(!/^#\//.test(location.hash))return;
-    if(routeApply(location.hash))routeRestoreY((e.state&&e.state.y)||0);
+    if(routeApply(location.hash))routeRestoreY((e.state&&e.state.y)||0,e.state&&e.state.a);
   });
 }
 let _routeAt='';
@@ -2220,7 +2295,7 @@ function fuelPricePanel(day){
 
 function renderDayContent(){
   if(window._detailKey)setTimeout(()=>{if(document.getElementById('spotDetailSheet'))renderSpotDetail(false);},0);
-  const keepY=window.scrollY,backY=()=>{if(Math.abs(window.scrollY-keepY)>2)window.scrollTo({top:keepY,behavior:'auto'});};
+  const keepY=window.scrollY,backY=()=>{if(Math.abs(window.scrollY-keepY)>2)window.scrollTo({top:keepY,behavior:'instant'});};
   if(activeDay==='map'){renderPlaceMapView();renderDayTools();syncToolView();backY();return;}
   pmSync();
   if(typeof activeDay==='string'){renderEatShopView(activeDay);renderDayTools();syncToolView();backY();return;}
@@ -3740,7 +3815,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk99-2026-12-30';
+const APP_VERSION='hk100-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4323,9 +4398,10 @@ function openToolsSheet(){
 
 /* ---------- 每日工具列：行程／天氣／交通／路線圖／逛吃 ---------- */
 let lastNumericDay=0;
+function setLastDay(i){lastNumericDay=i;if(window._routeReady)try{localStorage.setItem('hokkaido_last_day',String(i));}catch(e){}}
 function renderDayTools(){
   const el=document.getElementById('dayTools');if(!el)return;
-  if(typeof activeDay==='number')lastNumericDay=activeDay;
+  if(typeof activeDay==='number')setLastDay(activeDay);
   const numeric=typeof activeDay==='number';
   const cur=numeric?(activeSubTabStore[activeDay]||'main'):'';
   const tools=[['itinerary','行程'],['weather','當日天氣'],['transport','交通'],['routemap','路線圖'],['eat','逛吃']];
@@ -4584,7 +4660,7 @@ function migrateHk84(){try{let ch=false;
   const bt=todoData.find(x=>x&&x.id==='todo-toya-back');if(bt&&/^預約 2\/9 道南巴士 札幌洞爺湖線：サイロ展望台 13:01 上車/.test(bt.text||'')){bt.text=TODO_SEED.find(s=>s.id==='todo-toya-back').text+(bt.done?'（之前訂的是サイロ展望台上車，記得改成東町）':'');bt.done=false;delete bt.doneBy;delete bt.doneAt;persistTodos();renderTodos();ch=true;}
   return ch;}catch(e){console.warn(e);return false;}}
 const RINYU_SURP={"sd-u17": ["小樽的「鱗友朝市」是當地歷史最悠久的朝市，清晨四點就開始營業。相較於觀光客雲集的大市場，這裡更保有濃濃的在地漁港日常感，許多小樽人會一大早來這裡挑魚貨、順便吃一碗熱騰騰的海鮮丼。", "小樽的「南樽市場」被稱為小樽市民的廚房。這裡早上九點才開門，在市場買的海膽或生魚片，還可以帶去場內的食堂做成海鮮丼。"], "sd-u57": ["提醒一下：去鱗友朝市或場外市場這種早起行程，前一晚請對飯店的床保持適當距離。", "提醒一下：去場外市場這種早起行程，前一晚請對飯店的床保持適當距離。"], "sd-u68": ["鱗友朝市開得很早，但我對海鮮的愛比鬧鐘更早起。", "南樽市場九點才開，但我對海鮮的愛比鬧鐘更早起。"]};
-Object.assign(RINYU_SURP,{"sd-u08": ["搭有珠山纜車上山時，除了俯瞰整個洞爺湖，還能近距離看到旁邊仍在冒著白煙的「昭和新山」。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。", "在昭和新山的山腳，可以近距離看到還在冒白煙的火山。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。"], "sd-u64": ["有珠山纜車越升越高，我決定把眼睛交給風景，把尖叫交給山谷。", "昭和新山還在冒煙，熊牧場的熊在等點心，我決定站在你們後面。"]});   /* hk91：纜車停駛 */
+Object.assign(RINYU_SURP,{"sd-u08": ["搭有珠山纜車上山時，除了俯瞰整個洞爺湖，還能近距離看到旁邊仍在冒著白煙的「昭和新山」。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。", "洞爺湖旁邊的昭和新山，到現在還在冒白煙。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。"], "sd-u64": ["有珠山纜車越升越高，我決定把眼睛交給風景，把尖叫交給山谷。", "今天的行程是泡湯、睡覺、再泡湯，我決定認真執行。"]});   /* hk91：纜車停駛 */
 function migrateRinyuSurprises(){try{let ch=false;surprisesData.forEach(x=>{const m=x&&RINYU_SURP[x.id];if(m&&x.text===m[0]){x.text=m[1];ch=true;}});if(ch)persistSurprises();return ch;}catch(e){return false;}}
 function migrateMoereSurprises(){try{let ch=false;surprisesData.forEach(x=>{if(x&&['sd-u10','sd-u11','sd-u36','sd-u65'].includes(x.id)&&Array.isArray(x.days)&&x.days.length===1&&x.days[0]===5){x.days=[-1];ch=true;}});if(ch)persistSurprises();return ch;}catch(e){return false;}}
 function hash36(str){let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return (h>>>0).toString(36);}
@@ -4923,6 +4999,7 @@ function openSpotDetail(key){
     const p=planOf(key);if(p!=null){jumpToSearchResult(p,key,'more');return;}
   }
   if(!spotByKey(key))return;
+  if(!document.getElementById('spotDetailSheet')){const c=findAnchor(key);window._detailFrom=c?{k:key,d:Math.round(c.getBoundingClientRect().top),v:activeDay}:null;}
   window._detailKey=key;renderSpotDetail(true);
 }
 function renderSpotDetail(fresh){
@@ -4940,6 +5017,10 @@ function renderSpotDetail(fresh){
 }
 function closeSpotDetail(){
   document.getElementById('spotDetailSheet')?.remove();window._detailKey=null;document.body.classList.remove('detail-open');
+  /* 看詳情時清單可能重畫過（排入日期、照片、同步），回來要停在原本那張卡 */
+  const f=window._detailFrom;window._detailFrom=null;if(!f||f.v!==activeDay)return;
+  const fix=()=>{if(f.v!==activeDay)return;const c=findAnchor(f.k);if(!c)return;const m=c.getBoundingClientRect().top-f.d;if(Math.abs(m)>2)window.scrollBy({top:m,behavior:'instant'});};
+  fix();requestAnimationFrame(fix);
 }
 /* 每天的「逛吃」分頁：今天已排入 + 已收藏但還沒排入的候選 */
 function dayEatPanelHTML(i){
@@ -5243,7 +5324,7 @@ const SURPRISE_TRIP_SEED=[
   {"id": "sd-u05", "type": "tip", "text": "札幌車站一帶擁有非常發達的地下步行空間（チ・カ・ホ），從 JR Tower Hotel Nikko Sapporo 出發，幾乎可以一路靠地下通道串聯大通公園與狸小路周邊，在飄雪或結冰的日子裡，能少吹很多冷風。", "days": [2, 5, 9]},
   {"id": "sd-u06", "type": "tip", "text": "洞爺湖其實是約 11 萬年前火山大噴發後塌陷形成的「破火山口湖」，湖中央浮現的四座島嶼（統稱中島）也是火山活動的產物。坐在湖畔飯店望出去，眼前的寧靜湖景其實是大地劇烈運動後留下的傑作。", "days": [3, 4]},
   {"id": "sd-u07", "type": "tip", "text": "洞爺湖溫泉街的冬夜花火雖然只有短短幾分鐘，但在 2 月晴朗乾燥的夜空下，空氣中水氣少、能見度極高，煙火炸開時的色彩會比夏天更加銳利清澈，倒映在平靜的湖面上特別迷人。", "days": [3, 4]},
-  {"id": "sd-u08", "type": "tip", "text": "在昭和新山的山腳，可以近距離看到還在冒白煙的火山。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。", "days": [4]},
+  {"id": "sd-u08", "type": "tip", "text": "洞爺湖旁邊的昭和新山，到現在還在冒白煙。這座山非常年輕，是在 1943 年才突然從一片平坦的麥田裡隆起長出來的活火山，也是世界罕見的地質奇觀。", "days": [4]},
   {"id": "sd-u09", "type": "tip", "text": "洞爺湖溫泉光廊（Illumination Tunnel）用了超過 40 萬顆 LED 燈泡打造，全長約 70 公尺。冬天走在鋪滿白雪的溫泉街上，穿過這條被暖色燈光包圍的隧道，就像走進一條會發光的冬日雪隧。", "days": [4]},
   {"id": "sd-u10", "type": "tip", "text": "莫埃來沼公園充滿極簡幾何美感，但它的前身其實是札幌的垃圾掩埋場！世界知名雕塑家野口勇以「將整座公園化為一件巨大的雕塑作品」為概念設計，把原本的廢棄土地變成了四季都美得像畫的藝術公園。", "days": [-1]},
   {"id": "sd-u11", "type": "tip", "text": "莫埃來沼公園的地標玻璃金字塔「HIDAMARI」，不只外觀前衛，還是一座超聰明的環保建築。它會把冬天積累的大量白雪儲存在地下室，到了夏天再引進冷空氣當作整棟建築的天然冷氣系統。", "days": [-1]},
@@ -5299,7 +5380,7 @@ const SURPRISE_TRIP_SEED=[
   {"id": "sd-u61", "type": "joke", "text": "支笏湖的冰瀑很藍，我的手也很藍，但那是因為我忘了戴手套。", "days": [1]},
   {"id": "sd-u62", "type": "joke", "text": "水之謌的溫泉太舒服了，我決定今天先不當雪雀，改當一顆溫泉蛋。", "days": [0, 1]},
   {"id": "sd-u63", "type": "joke", "text": "洞爺湖的花火只有幾分鐘，但我在湖畔吹風的記憶可以留一年。", "days": [3, 4]},
-  {"id": "sd-u64", "type": "joke", "text": "昭和新山還在冒煙，熊牧場的熊在等點心，我決定站在你們後面。", "days": [4]},
+  {"id": "sd-u64", "type": "joke", "text": "今天的行程是泡湯、睡覺、再泡湯，我決定認真執行。", "days": [4]},
   {"id": "sd-u65", "type": "joke", "text": "莫埃來沼公園大到像沒有邊界，還好我的散步速度也沒有上限。", "days": [-1]},
   {"id": "sd-u66", "type": "joke", "text": "住在「錢函」的那一晚，我夢到自己的錢包也變成了裝滿銀錢的木箱。", "days": [6]},
   {"id": "sd-u67", "type": "joke", "text": "在小樽花窗博物館看彩繪玻璃，覺得光很有氣質，但我下一秒就想到 LeTAO。", "days": [7]},
@@ -5606,7 +5687,7 @@ function gallCardHTML(o){
   if(o.planDay!=null)planBtn=(p===o.planDay)?`<button type="button" class="on" onclick="unplanItem('${q}')">移出今天</button>`:`<button type="button" class="pri" onclick="planTodayQuick('${q}',${o.planDay})">排入今天</button>`;
   else planBtn=`<button type="button" class="${p!=null?'on':'pri'}" onclick="openPlanModal('${q}')">${p!=null?'改日期':'排入日期'}</button>`;
   const edit=o.editId?`<button type="button" class="edit-only" onclick="editEatShop('${o.editId}')">修改</button><button type="button" class="edit-only" onclick="deleteEatShop('${o.editId}')">刪除</button>`:(o.areaKey?`<button type="button" class="edit-only" onclick="editEatArea('${o.areaKey}')">區域</button>`:'');
-  return `<article class="gall-card"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${walk}${(typeof isSapporoArea==='function'&&isSapporoArea(o.area))?`<button type="button" onclick="openPlaceOnMap('${q}')">地圖</button>`:''}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${resv}${planBtn}${edit}</div></div></article>`;
+  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${walk}${(typeof isSapporoArea==='function'&&isSapporoArea(o.area))?`<button type="button" onclick="openPlaceOnMap('${q}')">地圖</button>`:''}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${resv}${planBtn}${edit}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
@@ -5975,7 +6056,7 @@ const TODO_SEED=[
   {id:'todo-hokuto',text:'如果 2/7 改搭 JR 特急北斗：先劃位',due:'2027-01-28'},
   {id:'todo-dinner',text:'晚餐訂位：吃·北海道裡標「預約」的店',due:'2027-01-21'},
   {id:'todo-festival',text:'看官網確認小樽雪あかりの路的點燈時間（日期已公布：2/6–2/13，我們 2/11、2/12 看得到）',due:'2027-01-28'},
-  {id:'todo-usuzan',text:'2/8 有珠山纜車停駛（2027/1/12–3/7 檢修），改去昭和新山熊牧場：請湖の栖幫忙約來回計程車',due:'2027-01-28'},
+  {id:'todo-usuzan',text:'2/8 整天在洞爺湖泡湯：先問湖の栖 大浴場幾點打掃、中間幾點不能泡',due:'2027-01-28'},
   {id:'todo-ice-premium',text:'問水之謌怎麼買冰濤祭「旅泊者限定券」（Premium Time Ticket）：2/4 晚 20:15–21:15＋2/5 上午 10:00–12:00，每人 ¥1,500 含入場（只在平日）',due:'2027-01-21'},
   {id:'todo-ice',text:'確認洞爺湖溫泉冬季花火 2027 日期（活動網站寫 2/3–2/12，觀光協會 0142-75-2446）；冰濤祭已確定 16:30–20:00 點燈',due:'2027-01-21'},
   {id:'todo-ic',text:'準備 Kitaca／Suica（手機或實體卡），先儲值',due:'2027-01-28'},
@@ -6186,14 +6267,12 @@ const DAY_TIMELINE=[
 var timelineStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_timeline'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistTimeline(){safeSetItem('hokkaido_timeline',timelineStore);}
 /* 京都 v96：有多個方案的日子（晴天版／大雪備案）。決定的方案存在 timelineStore['5_plan']，全家同步；各方案的時間表各自可改 */
-const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，只留昭和新山版（沿用 id B，家人改過的內容不會不見） */
-  {id:'B',name:'纜車停駛・昭和新山',sub:'在山腳看昭和新山和熊牧場，下午泡湯，晚上看燈光隧道與花火',level:'戶外短短的，下午休息',tl:`08:00 早餐
-10:00 計程車往昭和新山｜約 15 分；先跟司機約好回程時間，或請飯店幫忙叫車
-10:15 昭和新山・熊牧場｜熊牧場 8:30–16:30；大雪或強風就不去，留在飯店泡湯
-11:30 計程車回溫泉街
+const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk100 起改成洞爺湖泡湯（沿用 id B，家人改過的內容不會不見） */
+  {id:'B',name:'洞爺湖泡湯',sub:'白天泡湯休息、逛溫泉街，晚上看燈光隧道與花火',level:'輕鬆的一天',tl:`08:30 早餐
+10:00 飯店泡湯、房間休息｜房間有露天溫泉，大浴場打掃時間先問櫃台
 12:00 溫泉街午餐
 13:30 湖畔散步，泡免費足湯｜帶小毛巾；風大就直接回飯店
-14:30 回旅館休息、泡湯
+14:30 回飯店泡湯、午睡
 18:00 晚餐
 19:30 洞爺湖溫泉 燈光隧道｜17:00–22:00 點燈，免費
 20:30 洞爺湖溫泉花火｜約 8 分鐘，天候不佳取消`}],
@@ -6637,7 +6716,7 @@ const MEET_SUGGEST={
   1:'冰濤祭 會場入口（售票處旁）',
   2:'札幌電視塔正下方（大通西 1 丁目）',
   3:'湖の栖 飯店大廳',
-  4:'昭和新山 熊牧場 入口',
+  4:'湖の栖 飯店大廳',
   5:'湖の栖 飯店大廳（上午）／白色戀人公園 鐘塔正門（傍晚）',
   6:'日航札幌 飯店大廳（去場外市場時：市場正門大招牌下）',
   7:'小樽運河 淺草橋（運河觀光案內所前）',
