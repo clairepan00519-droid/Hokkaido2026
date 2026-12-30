@@ -31,9 +31,9 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <meta property="og:description" content="北海道 11 日冬旅行程與家人共享指南。">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&family=Caveat:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@300;400;700&family=Caveat:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="preload" href="fonts/ChenYuluoyan-Thin-sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=hk102">
+<link rel="stylesheet" href="style.css?v=hk103">
 <link rel="stylesheet" href="splash.css?v=hk21">
 <link rel="stylesheet" href="snowbird/snowbird-widget.css?v=hk17">
 </head>
@@ -42,11 +42,11 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
   <button class="splash__skip" type="button">略過</button>
   <div class="splash__stage">
     <div class="splash__sun"></div>
-    <img class="splash__bird splash__deer--travel" src="images/splash-bird-suitcase.webp" alt="小山雀拖著行李出發">
+    <img class="splash__bird splash__deer--travel" loading="lazy" src="images/splash-bird-suitcase.webp" alt="小山雀拖著行李出發">
     <div class="splash__map-wrap">
-      <img class="splash__bird splash__deer--map" src="images/splash-bird-gondola.webp" alt="小山雀搭纜車">
+      <img class="splash__bird splash__deer--map" loading="lazy" src="images/splash-bird-gondola.webp" alt="小山雀搭纜車">
     </div>
-    <img class="splash__bird splash__deer--wakeup" src="images/splash-bird-berries.webp" alt="小山雀停在紅果枝上">
+    <img class="splash__bird splash__deer--wakeup" loading="lazy" src="images/splash-bird-berries.webp" alt="小山雀停在紅果枝上">
     <i class="flake flake--1"></i><i class="flake flake--2"></i><i class="flake flake--3"></i><i class="flake flake--4"></i><i class="flake flake--5"></i>
     <div class="splash__title"><strong>雪羽慢旅</strong><span>跟著小山雀，收藏北海道的冬日風景</span></div>
   </div>
@@ -368,7 +368,8 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.__appR
 <script src="snowbird/snowbird-widget.js?v=hk17"></script>
 <script src="storage.js?v=hk74"></script>
 <script src="placemap.js?v=hk102"></script>
-<script src="app.js?v=hk102"></script>
+<script src="daymap.js?v=hk103"></script>
+<script src="app.js?v=hk103"></script>
 
 
 

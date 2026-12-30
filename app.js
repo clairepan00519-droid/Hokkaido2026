@@ -2344,10 +2344,9 @@ function renderDayContent(){
 
   const routeMaps = routeMapStore[activeDay] || [];
   const routeMapGalleryHTML = routeMaps.length ? `<div class="route-map-gallery">${routeMaps.map((u,i)=>`<div class="route-map-item"><img src="${u}" onclick="openAttachModal('${u}')" alt="Day ${d.dayNum} 路線圖"><button class="route-map-remove" onclick="removeRouteMap(${activeDay}, ${i})">✕</button></div>`).join('')}</div>` : '';
-  const routeMapHTML = `
-    <div class="section-card" style="margin-top:4px;">
-      ${dayRouteHTML(activeDay)}
-      ${routeMapGalleryHTML?`<h3 style="margin:14px 0 10px;">🗺️ 我們上傳的路線圖</h3>${routeMapGalleryHTML}`:''}
+  const routeMapHTML = `${dayMapHTML()}
+    <div class="section-card${routeMaps.length?'':' edit-only'}" style="margin-top:4px;">
+      ${routeMapGalleryHTML?`<h3 style="margin:0 0 10px;">🗺️ 我們上傳的路線圖</h3>${routeMapGalleryHTML}`:''}
       <div class="edit-only"><button onclick="document.getElementById('routeMapFile-${activeDay}').click()" style="background:linear-gradient(135deg, var(--blue), #27478C); color:#fff; border:none; padding:11px 16px; border-radius:999px; font-family:inherit; font-size:13px; font-weight:700; cursor:pointer;">📷 上傳路線圖</button>
       <input type="file" accept="image/*" id="routeMapFile-${activeDay}" style="display:none" multiple onchange="handleRouteMapUpload(event, ${activeDay})">
       <div style="font-size:11px; color:var(--ink-soft); margin-top:8px; line-height:1.5;">可上傳自己規劃或手繪的當日路線圖／導航截圖，並同步給家人。</div></div>
@@ -2386,6 +2385,7 @@ function renderDayContent(){
     dayContent.insertAdjacentHTML('beforeend','<div class="end-note"><img class="bob" src="'+CRITTER_IMGS[_ei]+'" alt="" loading="lazy"><span>'+escHtml(END_NOTE_QUOTES[_ei%END_NOTE_QUOTES.length])+'</span></div>');
   }
   syncToolView();
+  if(curSubTab==='routemap')showDayMap(activeDay);
   restoreOpenSpotCards();
   /* 背景同步重繪時維持目前閱讀位置，避免畫面突然跳到其他地方。 */
   if(Math.abs(window.scrollY-previousScrollY)>2){
@@ -3825,7 +3825,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk102-2026-12-30';
+const APP_VERSION='hk103-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4191,6 +4191,7 @@ function switchSubTab(dayIdx,tabType){
   if(!container)return;
   const showing=isTool?tabType:'spots';
   container.querySelectorAll('.subtab-content').forEach(c=>c.classList.toggle('active',c.dataset.type===showing));
+  if(tabType==='routemap')showDayMap(dayIdx);else dmDrop();
   if(tabType==='weather'||tabType==='eat'){
     const panel=container.querySelector(`.subtab-content[data-type="${tabType}"]`);
     if(panel)panel.innerHTML=tabType==='weather'?dayWeatherPanelHTML(dayIdx):dayEatPanelHTML(dayIdx);
@@ -4600,14 +4601,6 @@ function dayRouteStops(i){
   if(stay){const nav=(DRIVER_INFO.find(([k,v])=>stay.name.includes(k)&&v.ja)||[0,{}])[1].ja||stay.nav||stay.name;if(!(out.length&&out[out.length-1].nav===nav))out.push({t:'',name:'今晚住：'+stay.name,nav});}
   return out;
 }
-function dayRouteHTML(i){
-  const stops=dayRouteStops(i);
-  if(!stops.length)return '<div class="empty">這天的時間表還沒有可以放上地圖的地點。</div>';
-  const q=x=>encodeURIComponent(navFix(/^https?:/i.test(x.nav)?x.name.replace(/^今晚住：/,''):x.nav));
-  const uniq=stops.filter((s,k)=>stops.findIndex(z=>z.nav===s.nav)===k).slice(0,10);
-  const all=uniq.length>1?`https://www.google.com/maps/dir/?api=1&origin=${q(uniq[0])}&destination=${q(uniq[uniq.length-1])}${uniq.length>2?`&waypoints=${uniq.slice(1,-1).map(q).join('%7C')}`:''}&travelmode=driving`:mapsLink(uniq[0].nav);
-  return `<h3 style="margin:0 0 4px;">🗺️ 今天會去的地方</h3><p class="rs-sub">依今日時間表排列，時間表改了這裡也會跟著改。</p><ol class="rs-list">${stops.map((s,k)=>`<li><i>${k+1}</i><div>${s.t?`<small>${escHtml(s.t)}</small>`:''}<b>${escHtml(s.name)}</b></div><a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a></li>`).join('')}</ol><a class="rs-all" href="${escAttr(all)}" target="_blank" rel="noopener">在 Google 地圖看整天路線</a>`;
-}
 function dayWeatherPanelHTML(i){
   const d=days[i],cities=DAY_CITIES[i]||['Sapporo'];
   const cards=cities.map(k=>{
@@ -4622,7 +4615,7 @@ function dayWeatherPanelHTML(i){
     const when=e.fetchedAt?new Date(e.fetchedAt).toLocaleString('zh-TW',{hour12:false,month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
     return `<div class="dw-card2 ${tone}"><div class="dw-place2">${escHtml(CITIES[k].label)}${e.stale?'<em>快取</em>':''}</div><div class="dw-main2"><span class="dw-ico2">${wxImgHTML(cw.weather_code,cw.wind_speed_10m)}</span><b>${temp}°</b></div><div class="dw-desc2">${desc}${cw.apparent_temperature!=null?`・<b class="dw-feels">體感 ${Math.round(cw.apparent_temperature)}°</b>`:''}</div><div class="dw-metrics2"><span>💨 風速 ${windTxt(cw.wind_speed_10m)}</span><span>${cw.snowfall?`❄ ${cw.snowfall} cm`:`☔ ${cw.precipitation} mm`}</span></div>${snowLineHTML(k)}${sunRow}${when?`<small class="dw-when2">更新 ${when}</small>`:''}${tenki}</div>`;
   }).join('');
-  return `<div class="day-panel dw2"><div class="dw2-head"><div><small>${d.date}（${d.weekday}）</small><strong>今日天氣與穿搭</strong></div><img src="images/nav-weather.webp" alt="" width="64" height="64"></div><div class="dw2-wear"><span class="dw2-wear-ic">🧣</span><div><small>建議穿搭</small><span>${escHtml(d.wear||'')}</span></div></div>${dayForecastHTML(i)}<div class="dw2-now-label">🕒 現在的天氣（不是那天的預報）</div><div class="dw2-grid${cities.length>1?' two':''}">${cards}</div><button type="button" class="dp-btn" onclick="refreshDayWeather()">更新即時氣象</button><p class="dp-note">日出日落依 ${d.date} 計算；上面「📅 預報」來自日本氣象廳，大約前 7 天才會出現；下面氣溫是「現在」的天氣，出發前 2–3 天再看 tenki.jp 預報。</p><button type="button" class="dp-link" onclick="setTab('weather')">看完整天氣與雨雲圖 ›</button></div>`;
+  return `<div class="day-panel dw2"><div class="dw2-head"><div><small>${d.date}（${d.weekday}）</small><strong>今日天氣</strong></div><img src="images/nav-weather.webp" alt="" width="64" height="64"></div>${dayForecastHTML(i)}<div class="dw2-now-label">🕒 現在的天氣（不是那天的預報）</div><div class="dw2-grid${cities.length>1?' two':''}">${cards}</div><button type="button" class="dp-btn" onclick="refreshDayWeather()">更新即時氣象</button><p class="dp-note">日出日落依 ${d.date} 計算；上面「📅 預報」來自日本氣象廳，大約前 7 天才會出現；下面氣溫是「現在」的天氣，出發前 2–3 天再看 tenki.jp 預報。</p><button type="button" class="dp-link" onclick="setTab('weather')">看完整天氣與雨雲圖 ›</button></div>`;
 }
 
 /* ---------- 小驚喜（點角落的小動物：小知識、笑話、旅程照片；同帳號盡量不重複） ---------- */
@@ -5090,6 +5083,7 @@ function renderShopList(){
   const edit=Object.keys(SHOP_CATS).map(catKey=>{
     const meta=SHOP_CATS[catKey];
     const entries=shopData.map((it,i)=>({it,i})).filter(x=>(x.it.cat||'supermarket')===catKey);
+    if(!entries.length)return '';
     const isOpen=listSectionOpen.shop[catKey]===true;
     const done=entries.filter(x=>x.it.checked).length;
     const itemsHTML=entries.length?entries.map(({it,i})=>shopItemEditHTML(it,i)).join(''):'<div class="empty compact">此清單目前沒有項目。</div>';
@@ -5495,7 +5489,7 @@ function toggleFoliageFeatured(i){
 }
 function renderFoliageMaps(){
   const el=document.getElementById('foliageMapGallery');if(!el)return;
-  if(!foliageMapStore.length){el.innerHTML='<div class="empty">尚未上傳雪況與祭典地圖。</div>';return;}
+  if(!foliageMapStore.length){el.innerHTML='<div class="empty edit-only">尚未上傳雪況與祭典地圖。</div>';return;}
   const feat=[],rest=[];
   foliageMapStore.forEach((m,i)=>(foliageIsFeatured(m,i)?feat:rest).push({m,i}));
   const actions=i=>`<div class="foliage-map-actions"><button onclick="editFoliageMap(${i})" aria-label="改名">✎</button><button onclick="document.getElementById('foliageReplace-${i}').click()" aria-label="更換">↻</button><button onclick="removeFoliageMap(${i})" aria-label="刪除">✕</button></div><input type="file" id="foliageReplace-${i}" accept="image/*" style="display:none" onchange="replaceFoliageMap(event,${i})">`;
@@ -6358,6 +6352,22 @@ function parseTimeline(text){
   });
 }
 function nowHHMM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+/* 時間表的一行對到當天哪一張卡片：比對店名／景點名，對不到就不能點 */
+const TL_GENERIC=/^(京都站|奈良站|札幌站|小樽站|洞爺湖溫泉|洞爺湖|支笏湖|小樽運河店|商店街|北海道|溫泉街|新千歲機場|關西機場|四條烏丸|烏丸四條|\d.*)$/;
+function tlSpot(i,title){
+  let best='',top=0;
+  [['main','main'],['life','more']].forEach(([l,tab])=>getNaturalList(i,l).forEach(o=>{
+    if(o.spot.cat==='transport'||o.spot.removed)return;
+    const name=currentFieldValue(o.key,'name',o.spot.name)||o.spot.name;
+    name.split(/[（）()・｜|\/／\s→～~：:]+/).forEach(w=>{if(w.length>=3&&!TL_GENERIC.test(w)&&title.includes(w)&&w.length>top){top=w.length;best=[o.key,tab];}});
+  }));
+  return best;
+}
+function tlAct(i,k,title,canEdit){
+  const t=canEdit?null:tlSpot(i,title);if(!canEdit&&!t)return '';
+  const f=canEdit?`editTimelineRow(${i},${k})`:`jumpToSearchResult(${i},'${t[0]}','${t[1]}')`;
+  return `role="button" tabindex="0" title="${canEdit?'點一下修改這一項':'點一下看介紹'}" onclick="${f}" onkeydown="if(event.key==='Enter')${f}"`;
+}
 function dayTimelineHTML(i){
   const canEdit=currentUiMode()==='edit';
   const rows=parseTimeline(timelineText(i));if(!rows.length&&!DAY_PLANS[i])return '';
@@ -6369,7 +6379,7 @@ function dayTimelineHTML(i){
   const items=rows.map((r,k)=>{
     const cls=isToday?(nextIdx>=0&&k<nextIdx-1?' past':k===nextIdx-1&&nextIdx>0?' now':k===nextIdx?' next':(nextIdx<0&&r.t?' past':'')):'';
     const [title,...rest]=r.text.split('｜');
-    return `<li class="tl-row${cls}" ${canEdit?`role="button" tabindex="0" title="點一下修改這一項" onclick="editTimelineRow(${i},${k})" onkeydown="if(event.key==='Enter')editTimelineRow(${i},${k})"`:''}><span class="tl-time">${escHtml(r.t||'')}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text"><b>${escHtml(title)}</b>${rest.length?`<small>${escHtml(rest.join('｜'))}</small>`:''}${timelineCloseWarn(closeSpots,r)}${sunWarnFor(rows,k,sun)}${cls===' now'?'<em>進行中</em>':cls===' next'?'<em>下一個</em>':''}</span>${canEdit?'<span class="tl-pen" aria-hidden="true">✏️</span>':''}</li>`;
+    return `<li class="tl-row${cls}" ${tlAct(i,k,title,canEdit)}><span class="tl-time">${escHtml(r.t||'')}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text"><b>${escHtml(title)}</b>${rest.length?`<small>${escHtml(rest.join('｜'))}</small>`:''}${timelineCloseWarn(closeSpots,r)}${sunWarnFor(rows,k,sun)}${cls===' now'?'<em>進行中</em>':cls===' next'?'<em>下一個</em>':''}</span>${canEdit?'<span class="tl-pen" aria-hidden="true">✏️</span>':''}</li>`;
   });
   if(sun){const sm=hhmmToMin(sun.set);let pos=rows.findIndex(r=>r.t&&hhmmToMin(r.t)>sm);if(pos<0)pos=items.length;
     items.splice(pos,0,`<li class="tl-sun" aria-label="日落" title="天黑後氣溫下降、路面更滑"><span class="tl-time">${sun.set}</span><span class="tl-dot" aria-hidden="true"></span><span class="tl-text">🌇 日落<small>（日出 ${sun.rise}）</small></span></li>`);}

@@ -3426,3 +3426,50 @@ body.large-text .stay-times small{font-size:14px;}body.large-text .stay-times b{
 @media (min-width:700px){.px-top{right:auto;width:460px;}}
 /* hk102：詳情頁最上面已經有店名，卡片裡的標題列不要再黏住，會往下蓋到照片 */
 body .detail-sheet .sub-spot-card.open>.sub-spot-header,body.tools-pinned .detail-sheet .sub-spot-card.open>.sub-spot-header{position:relative!important;top:auto!important;box-shadow:none;}
+
+/* 今日路線圖 */
+.dm-h{margin:0 0 10px;font-size:18px;}
+.dm-box{position:relative;height:min(52vh,420px);min-height:300px;border-radius:14px;overflow:hidden;background:#EEF1F5;isolation:isolate;}
+.dm-wait{display:grid;place-items:center;font-size:16px;color:var(--ink-soft);}
+#dayMap{position:absolute;inset:0;background:#EEF1F5;font-family:inherit;}
+#dayMap .leaflet-tile{filter:saturate(.75) sepia(.12);}
+#dayMap .leaflet-control-attribution{font-size:12px;background:rgba(255,255,255,.85);color:var(--ink-soft);}
+#dayMap .leaflet-control-attribution a{color:var(--ink-soft);}
+.dm-bar{display:flex;gap:8px;margin:8px 0 0;}
+.dm-bar button{min-width:52px;min-height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:none;color:#27478C;font:inherit;font-size:18px;cursor:pointer;}
+.dm-bar .dm-all{flex:1;font-size:16px;white-space:nowrap;}
+html body.large-text .dm-bar button{min-width:46px;padding:0 6px;}
+.dm-cap{position:absolute;left:10px;right:10px;top:10px;z-index:900;width:fit-content;max-width:calc(100% - 20px);box-sizing:border-box;margin:0;padding:7px 14px;border-radius:10px;background:#B4531F;color:#fff;font-size:16px;line-height:1.4;}
+.dm-pin{display:grid;place-items:center;}
+.dm-pin span{display:grid;place-items:center;min-width:30px;height:30px;padding:0 4px;box-sizing:border-box;border:2px solid #fff;border-radius:999px;background:#27478C;color:#fff;font-size:16px;line-height:1;white-space:nowrap;box-shadow:0 2px 6px rgba(51,35,26,.35);}
+.dm-pin.two span{padding:0 8px;}
+.dm-pin.on span{background:#B4531F;transform:scale(1.15);}
+.dm-off{margin:8px 0 0;font-size:15px;color:var(--ink-soft);}
+.dm-list{list-style:none;margin:14px 0 0;padding:0;}
+.dm-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;}
+.dm-go{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:12px;min-height:50px;padding:4px 0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;}
+.dm-go i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#27478C;color:#fff;font-style:normal;font-size:16px;}
+.dm-go b{display:block;font-weight:400;font-size:17px;line-height:1.4;}
+.dm-go small{display:block;font-size:15px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+.dm-go[aria-pressed=true] i{background:#B4531F;}
+.dm-list .dm-nav{display:inline-flex;align-items:center;gap:5px;min-height:46px;color:#27478C;font-size:16px;text-decoration:none;white-space:nowrap;}
+.dm-leg{display:flex;align-items:center;gap:6px;grid-column:1/-1;margin:0 0 0 14px;padding:6px 0 6px 28px;border-left:2px dashed #C9B79C;font-size:15px;color:var(--ink-soft);}
+.dm-leg svg{width:18px;height:18px;}
+html body .dm-g{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;margin:14px 0 16px;border-radius:12px;background:#27478C;color:#fff;font-size:17px;text-decoration:none;}
+html body.large-text :is(.dm-go b,.dm-g){font-size:19px;}html body.large-text :is(.dm-go small,.dm-leg,.dm-list .dm-nav){font-size:17px;}
+html body.large-text .dm-list li{grid-template-columns:minmax(0,1fr);}html body.large-text .dm-list .dm-nav{margin-left:42px;justify-self:start;}
+@media(max-width:340px){.dm-list li{grid-template-columns:minmax(0,1fr);}.dm-list .dm-nav{margin-left:42px;justify-self:start;}}
+.dm-town{white-space:nowrap;font-size:14px;color:#5F5A55;transform:translate(8px,-50%);}
+.dm-list .dm-skip{padding:8px 0 8px 42px;font-size:16px;}.dm-skip small{display:block;font-size:14px;color:var(--ink-soft);}
+
+/* 小字放大、按鈕加高（字放大模式另有設定，不受影響） */
+html body:not(.large-text) :is(.gall-day,.gall-day span,.stay-quick-copy small,.transport-meta b,.transport-meta span,.transport-step-main small,.eatshop-group h3 small,.gall-hours,.gall-hours b,.gall-hours span,.transport-alert,.checklist-group-head small,.dp-note,.dw-sun2 span,.dw-sun span,.end-mama small,.map-zoom-hint,.rt-hint,.rt-hotel,.rt-route,.source-note,.transport-principles-head small,.transport-compact-title small,.transport-day,.live-link small,.tp-head small,.tp-spot-cards small,.voucher-sub,.voucher-sub b,.tp-live,.td-due,.td-progress small,.todo-sum small,.weather-strip .txt span,.shop-cat-tag,.shop-progress,.backup-card small,.snow-sum small,.tl-foot span,.tl-text small,.jma-links small,.rv-acct,.nrc-wear,.nw-strip-facts small,.nw-stay-tip,.nw-est-note,.nw-ship-note,.nw-route-list small,.nw-stay-copy small,.nw-stay-copy em,.stay-times small){font-size:14px!important;}
+html body:not(.large-text) :is(.sub,.gall-body p,.full-desc,.short-desc,.rule-item,.empty,.dw-desc2,.dw-empty,.rv-sub,.end-note span,.ps-theme,.transport-principles-body li,.foliage-links a,.area-note,.empty-art p,.hours-notice,.snow-empty,.nw-notes2 li,.aurora li,.rain li,.nw-route-list span,.transport-points span,.transport-points strong){font-size:15px!important;}
+html body:not(.large-text) .info-item .k{font-size:14px!important;}
+html body:not(.large-text) .amen-chip :is(b,span){font-size:13.5px!important;}
+html body:not(.large-text) :is(.btn-note-toggle,.gall-actions a,.gall-actions button,.stay-quick-nav,.stay-quick-driver,.stay-quick-fix,.dw-tenki,.dw-tenki2,.dp-link,.eatshop-chips button,.transport-actions a,.transport-link-row a,.transport-quick-nav button,.voucher-status,.voucher-upload,.add-row button,.wc-tools button,.weather-error button,.today-chip button,.rv-switch,.custom-info-add,.nw-stay-acts a,.nw-stay-acts button){font-size:14px!important;}
+:is(.btn-note-toggle,.gall-actions a,.gall-actions button,.stay-quick-nav,.stay-quick-driver,.stay-quick-fix,.dw-tenki,.dw-tenki2,.dp-link,.eatshop-chips button,.transport-actions a,.transport-quick-nav button,.voucher-status,.voucher-upload,.add-row button,.wc-tools button,.weather-error button,.today-chip button,.rv-switch,.custom-info-add,.nw-stay-acts a,.nw-stay-acts button,.tl-btns button,.rt-summary,.amen-chip,.day-tool){min-height:44px!important;}
+:is(.gall-actions a,.stay-quick-nav,.dw-tenki,.dw-tenki2,.transport-actions a,.nw-stay-acts a){display:inline-flex!important;align-items:center;justify-content:center;}
+html body:not(.large-text) :is(.tp-live small,.tp-live,.aurora b,.rain b,.nw-notes2 b,.nw-doc-progress,.rt-hotel em,.eatshop-mapbtn small,.section-card>a,.section-card a.btn){font-size:14px!important;}
+html body:not(.large-text) :is(.rule-item,.rule-item>div,.rule-item span){font-size:15px!important;}
+html body.mode-travel .tl-pen{display:block!important;font-size:20px;color:var(--ink-soft);opacity:1;line-height:1.2;text-align:center;}
