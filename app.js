@@ -2463,7 +2463,7 @@ function renderDayContent(){
   const curSubTab = activeSubTabStore[activeDay] || 'main';
   const stayList=dayStays(activeDay);
   const stayBtns=stayList.length?`<span class="stay-quick-btns"><a class="stay-quick-nav" href="${escAttr(mapsLink(stayList[0].nav))}" target="_blank" rel="noopener">導航</a><button class="stay-quick-driver" type="button" data-name="${escAttr(stayList[0].name)}" data-nav="${escAttr(stayList[0].nav)}" onclick="showDriverCard(this.dataset.name,this.dataset.nav)">給司機看</button><button class="stay-quick-fix edit-only" type="button" onclick="editSpotField(event,'${stayList[0].key}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字）')">修正</button></span>`:'';
-  const stayQuickHTML=stayOutHTML(activeDay)+(stayList.length?`<div class="stay-quick-card"><div class="stay-quick-top"><div class="stay-quick-icon"><img src="images/nav-lodging.webp" alt="" width="34" height="34"></div><div class="stay-quick-copy"><small>今晚住宿</small><strong>${stayList.map(x=>escHtml(x.name)).join('、')}</strong></div></div>${stayList.map((x,i)=>`${stayTimesHTML(activeDay,x)}<div class="stay-quick-amen">${stayList.length>1?`<em>${escHtml(x.name)}</em>`:''}${hotelAmenityMini(x.key,i===stayList.length-1?stayBtns:'')}</div>`).join('')}</div>`:emptyStayCardHTML(activeDay));
+  const stayQuickHTML=(stayList.length?`<div class="stay-quick-card"><div class="stay-quick-top"><div class="stay-quick-icon"><img src="images/nav-lodging.webp" alt="" width="34" height="34"></div><div class="stay-quick-copy"><small>今晚住宿</small><strong>${stayList.map(x=>escHtml(x.name)).join('、')}</strong></div></div>${stayList.map((x,i)=>`${stayTimesHTML(activeDay,x)}<div class="stay-quick-amen">${stayList.length>1?`<em>${escHtml(x.name)}</em>`:''}${hotelAmenityMini(x.key,i===stayList.length-1?stayBtns:'')}</div>`).join('')}</div>`:emptyStayCardHTML(activeDay));
 
   const mainList = applyOrder(activeDay, 'main', getNaturalList(activeDay, 'main'));
   const lifeList = applyOrder(activeDay, 'life', getNaturalList(activeDay, 'life'));
@@ -3561,11 +3561,6 @@ function stayTimesHTML(i,s){
   const cell=(lb,d,v,after)=>`<span><small>${lb}</small><b>${dt(d)}${v?escHtml(v)+after:'待確認'}</b></span>`;
   return `<div class="stay-times">${cell('入住',run.a,t.cin,' 起')}${cell('退房',run.b,t.cout,' 前')}<button type="button" class="stay-quick-fix edit-only" onclick="editStayTimes(event,${i},'${s.key}')">改時間</button></div>`;
 }
-/* 換飯店或回家那天，提醒今天幾點前要退房 */
-function stayOutHTML(i){
-  if(!(i>0))return '';const now=dayStays(i).map(s=>s.name);
-  return dayStays(i-1).filter(s=>!now.includes(s.name)).map(s=>{const t=stayTimes(s.key,s.name);return `<p class="stay-out">今天退房：<b>${escHtml(s.name)}</b>　${t.cout?escHtml(t.cout)+' 前':'時間待確認'}</p>`;}).join('');
-}
 function editStayTimes(event,i,key){
   if(event)event.stopPropagation();
   const s=dayStays(i).find(x=>x.key===key);if(!s)return;const t=stayTimes(key,s.name),d=STAY_TIMES.find(x=>x[0].test(s.name))||[];
@@ -3978,7 +3973,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk113-2026-12-30';
+const APP_VERSION='hk114-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
