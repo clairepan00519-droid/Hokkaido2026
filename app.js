@@ -746,6 +746,15 @@ function fixHours100(){
   if(cu)persistCustomSpots();if(es)persistEatShop();if(inf)persistInfoOverrides();
   return true;
 }
+/* hk101：退房時間改成飯店規定的（2/6 水之謌 10:00、2/10 日航 11:00）。家人存過的時間表只改退房那一行，做一次 */
+function fixCheckout101(){
+  const FLAG='mig::hk101';if(fieldOverrideStore[FLAG])return false;let ch=false;
+  [['2','11:00','10:00'],['6','12:00','11:00']].forEach(([k,a,b])=>{const t=timelineStore[k];if(typeof t!=='string')return;
+    const l=t.split('\n'),i=l.findIndex(x=>x.trim().startsWith(a)&&/退房/.test(x));if(i<0)return;
+    const row=l.splice(i,1)[0].replace(a,b);let j=l.findIndex(x=>/^\s*\d\d:\d\d/.test(x)&&x.trim().slice(0,5)>b);if(j<0||j>i)j=i;
+    l.splice(j,0,row);timelineStore[k]=l.join('\n');ch=true;});
+  if(ch)persistTimeline();fieldOverrideStore[FLAG]='1';persistFieldOverrides();return ch;
+}
 /* hk100：2/8 不排熊牧場了，改成在洞爺湖泡湯休息。家人改過的時間表只拿掉熊牧場和去那裡的計程車，其他留著 */
 function dropBearPark(){
   let ch=false;
@@ -777,6 +786,7 @@ async function initCloudSync(){
     try{if(dropOldBuiltinTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixIntroHours())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixHours100())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(fixCheckout101())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(applyCustomIntros()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
@@ -3815,7 +3825,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk100-2026-12-30';
+const APP_VERSION='hk101-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6209,7 +6219,7 @@ const DAY_TIMELINE=[
 15:00 回旅館休息、泡湯
 19:00 旅館晚餐｜想再看一次點燈：一般場 16:30–20:00，要另買門票（平日 ¥1,000）`,
 `08:00 早餐、泡湯
-11:00 退房，溫泉街喝杯熱飲
+10:00 水之謌退房｜行李先寄櫃台，溫泉街喝杯熱飲
 13:35 支笏湖出發往 JR 千歲站｜水之謌接駁（免費、要預約）或中央巴士；時間以預約為準
 15:15 抵達札幌，入住日航札幌｜札幌站直結
 16:00 北海道廳舊本廳舍（紅磚廳舍）｜從飯店步行約 8 分
@@ -6226,8 +6236,8 @@ const DAY_TIMELINE=[
 '',
 '',
 `08:00 早餐
-09:30 札幌場外市場（可選）｜時間夠再去：海鮮丼、三上商店挑活蟹；不去就在飯店慢慢來
-12:00 日航札幌退房｜行李先寄櫃台
+09:30 札幌場外市場（可選）｜時間夠再去：海鮮丼、三上商店挑活蟹；10:30 前往回走，趕 11:00 退房。不去就在飯店慢慢來
+11:00 日航札幌退房｜行李先寄櫃台，札幌站附近走走
 12:15 大丸札幌店｜地下 1 樓買甜點、便當，帶去 Villa 當晚餐
 13:10 回日航札幌拿行李
 13:30 JR 往錢函站｜再搭住宿接駁車
