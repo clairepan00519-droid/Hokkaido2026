@@ -141,7 +141,9 @@ const ST_EXITS=[
 const stExit=id=>ST_EXITS.find(e=>e.id===id);
 /* 單獨的電梯（OpenStreetMap 標示） */
 const UG_LIFTS=[[43.06289,141.35133,'チ・カ・ホ 8 號出口旁電梯'],[43.06079,141.35547,'大通站 西1丁目電梯']];
-function exitName(e){return e.n?`${e.st} ${e.n} 號出口`:`${e.st} 地上出口（${e.w.replace(/（(.+?)）/g,' $1 ').trim()}）`;}
+/* 沒有官方編號的出口：站名＋位置，一行寫完；大樓名放在下面小字 */
+function exitShort(e){return e.w.replace(/（.+?）/g,'').replace(' アピアドーム','').trim();}
+function exitName(e){return e.n?`${e.st} ${e.n} 號出口`:`${e.st} ${exitShort(e)}`;}
 const UG_G=(()=>{
   const nodes=[],adj=[],idx=new Map();
   const node=(la,lo)=>{const k=la.toFixed(5)+','+lo.toFixed(5);if(!idx.has(k)){idx.set(k,nodes.length);nodes.push({lat:la,lng:lo});adj.push([]);}return idx.get(k);};
@@ -332,7 +334,7 @@ function placeExitInfo(key,name,pos){
 }
 function exitInfoOf(u,ns){
   if(u.inside)return {t:'札幌站・地下直達',sub:'和車站地下相連，直接進館'+(u.note?'。'+u.note:'')};
-  const e=u.ride?u.ride.exit:u.exit,sub=[e.n?`（${e.w.replace(/（(.+?)）/g,' $1 ').trim()}）`:'',e.ev?'有電梯':e.es?'有手扶梯':'',u.roof?'狸小路有屋頂':'',u.direct?'':SNOW_ADD,u.note].filter(Boolean).join('・').replace('）・','）');
+  const e=u.ride?u.ride.exit:u.exit,sub=[e.n||e.w!==exitShort(e)?`（${e.w.replace(/（(.+?)）/g,' $1 ').trim()}）`:'',e.ev?'有電梯':e.es?'有手扶梯':'',u.roof?'狸小路有屋頂':'',u.direct?'':SNOW_ADD,u.note].filter(Boolean).join('・').replace('）・','）');
   if(!u.ride&&!u.direct&&u.min>25)return ns?{t:ns,sub:SNOW_ADD}:{t:'離地下街較遠'};
   return {t:`${exitName(e)}・${u.direct?'地下直達':`地面 ${u.s||u.min} 分`}`,sub};
 }
@@ -803,7 +805,7 @@ function drawUnderground(){
     let d=(must?OFF:OFF.slice(0,1)).find(([x,y])=>free(p.x+x,p.y+y));if(!d){if(!on)return;d=[0,0];}
     const q=L.point(p.x+d[0],p.y+d[1]),ll=map.unproject(q,z);seen.push(q);
     if(d[0]||d[1]){L.polyline([e.pos,ll],{pane:'pmUg',color:'#2A1D5C',weight:2,interactive:false}).addTo(g);L.circleMarker(e.pos,{pane:'pmUg',radius:4,color:'#2A1D5C',weight:2,fillColor:'#FFD43B',fillOpacity:1,interactive:false}).addTo(g);}
-    L.marker(ll,{zIndexOffset:on?900:must?100:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[e.n?40:24,22],iconAnchor:[e.n?20:12,11],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${on?' use':''}" data-ex="${escAttr(e.id)}"><small>出</small>${e.n}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
+    L.marker(ll,{zIndexOffset:on?900:must?100:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[e.n?40:24,22],iconAnchor:[e.n?20:12,11],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${on?' use':''}" data-ex="${escAttr(e.id)}"><small>出</small>${e.n}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n||e.w!==exitShort(e)?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
   if(z<16)return;
   UG_LIFTS.filter(([a,b])=>{const p=map.project([a,b],z);return free(p.x,p.y);}).forEach(([a,b,t])=>L.marker([a,b],{zIndexOffset:-400,title:t,alt:t,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[34,20],iconAnchor:[17,10],html:'<div class="px-ex ev lift">電梯</div>'})}).bindPopup(escHtml(t)).addTo(g));
 }

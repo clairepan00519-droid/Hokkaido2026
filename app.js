@@ -3978,7 +3978,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk112-2026-12-30';
+const APP_VERSION='hk113-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5150,8 +5150,7 @@ function renderEatShopView(kind){
   const orphan=custom.filter(c=>!used.has(c.id));
   const orphanHTML=orphan.length?`<section class="eatshop-group"><h3><span>我的收藏（未分區）</span></h3><div class="gall-grid">${orphan.map(c=>gallCardHTML({...esCardData(c),kind,area:c.area,editId:c.id})).join('')}</div></section>`:'';
   const chips=allEatAreas().map((a,gi)=>({a,gi})).filter(({a})=>items.some(it=>it.area===a)||custom.some(c=>customArea(c)===a)).map(({a,gi})=>`<button type="button" onclick="document.getElementById('eatshop-g${gi}')?.scrollIntoView({behavior:'smooth',block:'start'})">${escHtml(a)}</button>`).join('');
-  dayContent.innerHTML=`<button type="button" class="eatshop-mapbtn" onclick="setActiveDay('map')"><img src="images/nav-route.webp" alt=""><span><b>打開逛吃地圖</b><small>看位置、距離，哪些可以走地下不用踩雪</small></span><em>›</em></button><div class="eatshop-hero"><img class="eh-ic" src="${isEat?NAV_IC.food:NAV_IC.shopping}" alt=""><h2>${word}·北海道</h2></div>
-    <p class="hours-notice">營業時間 2026/12/29 查證。雪祭期間店家可能臨時改時間，出發前一週再確認官方公告。</p>
+  dayContent.innerHTML=`<div class="eatshop-hero"><img class="eh-ic" src="${isEat?NAV_IC.food:NAV_IC.shopping}" alt=""><h2>${word}·北海道</h2></div>
     ${chips?`<div class="eatshop-chips">${chips}</div>`:''}
     ${sections||emptyArtHTML('目前沒有候選項目。')}${orphanHTML}
     ${removedEatShopHTML(kind)}
@@ -5316,17 +5315,20 @@ async function updateOffCard(){
   const put=(cls,h)=>{const s=cls+h;if(s===_offWas)return;_offWas=s;const a=el.offsetHeight,y=scrollY;el.innerHTML=`<div class="off-card ${cls}">${h}</div>`;if(cls!=='run')try{localStorage.setItem('hokkaido_off_card',el.innerHTML);}catch(e){}
     const m=el.offsetHeight-a;if(m&&y>el.offsetTop+a&&scrollY===y)window.scrollBy({top:m,behavior:'instant'});};
   const btn=t=>`<button type="button" onclick="startOfflinePrecache(true)">${t}</button>`;
-  if(precacheState.running){const n=precacheState.done+precacheState.failed,t=precacheState.total||1;put('run',`<div><b>離線包下載中</b><small>${n} / ${precacheState.total} 張，先別關掉</small><i><u style="width:${Math.round(n/t*100)}%"></u></i></div>`);return;}
+  /* 下載完就整張收起來；之後家人新增的少量照片會自動補下載，不再跳出來 */
+  let was=false;try{was=localStorage.getItem('hokkaido_off_card')==='';}catch(e){}
+  const clear=()=>{_offWas='';el.innerHTML='';try{localStorage.setItem('hokkaido_off_card','');}catch(e){}};
+  if(precacheState.running){if(was)return;const n=precacheState.done+precacheState.failed,t=precacheState.total||1;put('run',`<div><b>離線包下載中</b><small>${n} / ${precacheState.total} 張，先別關掉</small><i><u style="width:${Math.round(n/t*100)}%"></u></i></div>`);return;}
   let st={supported:false},shell=false;
   try{st=await offlineImageStatus();shell=!!(await caches.match('app.js',{ignoreSearch:true}))&&!!(await caches.match('basemap.js',{ignoreSearch:true}));}catch(e){}
   if(precacheState.running)return;
   if(!st.supported){put('todo','<div><b>離線包</b><small>這個瀏覽器不能離線使用，請改用 Safari 或 Chrome，再加到主畫面</small></div>');return;}
-  if(shell&&st.cached>=st.total){if(now>='2027-02-04'){_offWas='';el.innerHTML='';return;}put('done','<div><b>離線包已下載完成</b><small>行程、地圖、照片沒網路也能看。每支手機都要各自下載</small></div>');return;}
+  if(shell&&(st.cached>=st.total||(was&&st.total-st.cached<=20))){clear();return;}
   put('todo',`<div><b>出發前先下載離線包</b><small>${shell?`照片還差 ${st.total-st.cached} 張`:'行程、地圖還沒存好，重新整理一次再下載'}。用 Wi-Fi 下載，每支手機都要做</small></div>${shell?btn(precacheState.failed?'再試一次':'下載'):'<button type="button" onclick="location.reload()">重新整理</button>'}`);
 }
 /* 一開頁就先用上次的內容佔好位置，畫面才不會往下跳 */
-(function(){const el=document.getElementById('offCard');if(!el||localDateStr()>'2027-02-03')return;let h='';try{h=localStorage.getItem('hokkaido_off_card')||'';}catch(e){}
-  el.innerHTML=h||'<div class="off-card todo"><div><b>出發前先下載離線包</b><small>檢查這台裝置存了多少…</small></div></div>';})();
+(function(){const el=document.getElementById('offCard');if(!el||localDateStr()>'2027-02-03')return;let h=null;try{h=localStorage.getItem('hokkaido_off_card');}catch(e){}
+  el.innerHTML=h!=null?h:'<div class="off-card todo"><div><b>出發前先下載離線包</b><small>檢查這台裝置存了多少…</small></div></div>';})();
 document.addEventListener('DOMContentLoaded',()=>setTimeout(updateOffCard,2500));
 
 /* ---------- hk112：旅途中首頁最上面固定「下一站＋出口＋導航」 ---------- */
@@ -5997,7 +5999,7 @@ function hoursRowsHTML(text){
   return `<div class="gall-hours">${GALL_CLOCK}<div>${fold?all[0]+`<details><summary>其他日子</summary>${all.slice(1).join('')}</details>`:all.join('')}${off.map(x=>`<u>${wrapWords(x)}</u>`).join('')}</div></div>`;
 }
 /* hk110：每張卡片都寫走哪個地下出口；沒有地下街的地方寫最近的車站 */
-function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${t.replace(/(\d+) 號出口/,'$1號出口').split(/・(?=地面|地下直達)/).map(wrapWords).join('<br>')}</div></div>`:'';}
+function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${t.replace(/(\d+) 號出口/,'$1號出口').replace(/ (?=南側|4丁目|[東西]側|[南北]口)/,'\u00a0').split(/・(?=地面|地下直達)/).map(wrapWords).join('<br>')}</div></div>`:'';}
 /* hk112：詳情、展開的卡片、地圖小卡最上面固定一塊「出口＋地面幾分」 */
 function exitFixHTML(key,name,info){
   let x=info;try{if(!x)x=placeExitInfo(key,name);}catch(e){console.warn(e);}
@@ -6019,7 +6021,7 @@ function gallCardHTML(o){
   if(o.planDay!=null)planBtn=(p===o.planDay)?`<button type="button" class="on" onclick="unplanItem('${q}')">移出今天</button>`:`<button type="button" class="pri" onclick="planTodayQuick('${q}',${o.planDay})">排入今天</button>`;
   else planBtn=`<button type="button" class="${p!=null?'on':'pri'}" onclick="openPlanModal('${q}')">${p!=null?'改日期':'排入日期'}</button>`;
   const edit=o.editId?`<button type="button" class="edit-only" onclick="editEatShop('${o.editId}')">修改</button><button type="button" class="edit-only" onclick="deleteEatShop('${o.editId}')">刪除</button>`:(o.areaKey?`<button type="button" class="edit-only" onclick="editEatArea('${o.areaKey}')">區域</button>`:'');
-  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${wrapName(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${cardExitHTML(o)}${o.desc?`<p>${wrapWords(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
+  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${wrapName(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${cardExitHTML(o)}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
