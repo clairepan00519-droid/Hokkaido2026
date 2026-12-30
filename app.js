@@ -3265,13 +3265,19 @@ function setTextSize(level,{persist=true}={}){
 document.addEventListener('DOMContentLoaded',()=>setTextSize(document.body.classList.contains('large-text')?1:0,{persist:false}));
 
 
-/* ---------- 11. 住宿設施（浴缸／免費洗衣機／早餐／晚餐） ---------- */
+/* ---------- 11. 住宿設施（浴缸／洗衣機／早餐／晚餐） ---------- */
 const HOTEL_AMENITIES=[
   {id:'bath',label:'浴缸',yes:'🛁 有浴缸',no:'🚿 無浴缸'},
-  {id:'laundry',label:'免費洗衣機',yes:'🧺 有免費洗衣機',no:'🧺 無免費洗衣機'},
+  {id:'laundry',label:'洗衣機'},
   {id:'breakfast',label:'早餐',yes:'🍳 有早餐',no:'🍳 無早餐'},
   {id:'dinner',label:'晚餐',yes:'🍽️ 有晚餐',no:'🍽️ 無晚餐'}
 ];
+/* hk98：洗衣機分 付費／免費／無。舊資料 yes＝免費；舊的 no 是「無免費洗衣機」，分不出付費還是沒有，照原意顯示，等家人重選 */
+const AMEN_LAUNDRY={paid:['yes','付費','付費'],yes:['yes','免費','免費'],none:['no','無','無'],no:['no','✕','無免費']};
+function amenState(a,v){
+  if(a.id==='laundry')return AMEN_LAUNDRY[v]||['ask','？','待確認'];
+  return v==='yes'?['yes','✓','有']:v==='no'?['no','✕','無']:['ask','？','待確認'];
+}
 /* hk85：住宿設施先只顯示小圖示，點開才看文字；✓ 有、✕ 沒有、？ 待確認 */
 let _amenOpen=false;
 const amenSvg=d=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -3281,25 +3287,23 @@ const AMEN_ICON={
   breakfast:amenSvg('<path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11.5h1.5a2.3 2.3 0 0 1 0 4.6H17M8 3.5c-1 1.3 1 2.200 0 3.5M12.500 3.500c-1 1.300 1 2.200 0 3.500"/>'),
   dinner:amenSvg('<path d="M7 3v18M4.500 3v4.500a2.500 2.500 0 0 0 5 0V3M17 21V3c-2.300 1.200-3.500 4-3.500 7.500V13H17"/>')};
 function hotelAmenityMini(key,btns){
-  const ic=HOTEL_AMENITIES.map(a=>{const v=currentFieldValue(key,'amen_'+a.id,null),t=v==='yes'?['yes','✓','有']:v==='no'?['no','✕','沒有']:['ask','？','待確認'];return `<span class="am-ic am-${t[0]}" role="img" aria-label="${a.label}：${t[2]}">${AMEN_ICON[a.id]}<b>${t[1]}</b></span>`;}).join('');
+  const ic=HOTEL_AMENITIES.map(a=>{const t=amenState(a,currentFieldValue(key,'amen_'+a.id,null));return `<span class="am-ic am-${t[0]}${t[1].length>1?' am-w':''}${t[1]==='付費'?' am-paid':''}" role="img" aria-label="${a.label}：${t[2]}">${AMEN_ICON[a.id]}<b>${t[1]}</b></span>`;}).join('');
   return `<details class="amen-mini"${_amenOpen?' open':''} ontoggle="_amenOpen=this.open"><summary>${ic}<i class="fold-lb"></i></summary><div class="amen-row">${hotelAmenityChips(key)}</div></details>${btns||''}`;
 }
 function hotelAmenityChips(key){
   return HOTEL_AMENITIES.map(a=>{
-    const v=currentFieldValue(key,'amen_'+a.id,null);
-    const cls=v==='yes'?'yes':v==='no'?'no':'ask';
-    const txt=v==='yes'?'有':v==='no'?'無':'待確認';
+    const [cls,,txt]=amenState(a,currentFieldValue(key,'amen_'+a.id,null));
     return `<button type="button" class="amen-chip amen-${cls}" onclick="cycleAmenity(event,'${key}','${a.id}')"><i></i><span>${a.label}</span><b>${txt}</b></button>`;
   }).join('');
 }
 function hotelAmenityBlock(key){
-  return `<div class="info-item full-w hotel-amen"><div class="k">住宿設施<span class="amen-hint edit-only">（編輯模式下點一下可切換：待確認 → 有 → 無）</span></div><div class="v amen-row">${hotelAmenityChips(key)}</div></div>`;
+  return `<div class="info-item full-w hotel-amen"><div class="k">住宿設施<span class="amen-hint edit-only">（編輯模式下點一下可切換：待確認 → 有 → 無；洗衣機是 付費 → 免費 → 無）</span></div><div class="v amen-row">${hotelAmenityChips(key)}</div></div>`;
 }
 function cycleAmenity(event,key,id){
   event.stopPropagation();
   if(!document.body.classList.contains('mode-edit'))return;   /* 旅行模式只顯示，不誤觸更動 */
   const cur=currentFieldValue(key,'amen_'+id,null);
-  const next=cur==null?'yes':cur==='yes'?'no':null;
+  const next=id==='laundry'?(cur==='paid'?'yes':cur==='yes'?'none':cur==='none'?null:'paid'):cur==null?'yes':cur==='yes'?'no':null;
   fieldOverrideStore[fieldOverrideKey(key,'amen_'+id)]=next;
   persistFieldOverrides();
   renderDayContent();
@@ -3712,7 +3716,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk97-2026-12-30';
+const APP_VERSION='hk98-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
