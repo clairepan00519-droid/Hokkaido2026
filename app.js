@@ -1895,12 +1895,38 @@ function setActiveDay(i) {
   /* hk80：看某一種工具時換日期，新的一天也停在同一種；從別頁回來則先看行程 */
   if(typeof i==='number'){const cur=typeof activeDay==='number'?activeSubTabStore[activeDay]:'';const isTool=x=>['weather','transport','routemap','eat'].includes(x);
     if(isTool(cur)){activeSubTabStore[i]=cur;}else if(isTool(activeSubTabStore[i]))activeSubTabStore[i]='main';}
+  if(typeof i==='number'&&typeof mapUI!=='undefined')mapUI.wantDay=i;
   activeDay = i;
   renderDayChips();
   centerDayChip();
   renderDayContent();
   if(typeof i==='number'&&activeSubTabStore[i]==='weather')switchSubTab(i,'weather');
   scrollToDayTools();
+}
+
+/* hk93：行程頁左右滑動換日期。橫向可捲的區塊、輸入欄、螢幕邊緣（手機的返回手勢）不算 */
+(function(){
+  const box=document.getElementById('dayContent');if(!box)return;let st=null;
+  const skip=t=>{for(let e=t;e&&e!==box;e=e.parentElement){
+    if(/^(INPUT|TEXTAREA|SELECT|IFRAME)$/.test(e.tagName)||e.isContentEditable||(e.classList&&(e.classList.contains('leaflet-container')||e.draggable===true&&e.tagName!=='IMG'&&e.tagName!=='A')))return true;
+    if(e.scrollWidth>e.clientWidth+4&&/(auto|scroll)/.test(getComputedStyle(e).overflowX))return true;}
+    return false;};
+  box.addEventListener('touchstart',e=>{
+    st=null;const t=e.touches[0];if(e.touches.length!==1||typeof activeDay!=='number'||t.clientX<24||t.clientX>innerWidth-24||skip(e.target))return;
+    st={x:t.clientX,y:t.clientY,at:Date.now()};
+  },{passive:true});
+  box.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=Math.abs(t.clientX-st.x),dy=Math.abs(t.clientY-st.y);if(e.touches.length>1||(dy>14&&dy>dx))st=null;},{passive:true});
+  box.addEventListener('touchcancel',()=>{st=null;},{passive:true});
+  box.addEventListener('touchend',e=>{
+    if(!st)return;const t=e.changedTouches[0],dx=t.clientX-st.x,dy=t.clientY-st.y,ms=Date.now()-st.at;st=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*2||ms>800||String(getSelection&&getSelection())||typeof activeDay!=='number')return;
+    swipeDay(dx<0?1:-1);
+  },{passive:true});
+})();
+function swipeDay(dir){
+  const n=activeDay+dir;if(n<0||n>=days.length){showToast(n<0?'已經是第一天':'已經是最後一天');return;}
+  setActiveDay(n);const b=document.getElementById('dayContent');b.classList.remove('day-in-l','day-in-r');void b.offsetWidth;b.classList.add(dir>0?'day-in-r':'day-in-l');
+  setTimeout(()=>b.classList.remove('day-in-l','day-in-r'),320);
 }
 
 /* 全站搜尋：包含 10 天內建景點、自訂景點、餐廳、購物與住宿。 */
@@ -3691,7 +3717,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk92-2026-12-30';
+const APP_VERSION='hk93-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
