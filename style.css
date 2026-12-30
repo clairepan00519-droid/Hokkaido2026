@@ -3245,9 +3245,8 @@ body.layout-wide .spots-pane .guide-card:not(.open)>.guide-header .gh-thumb,body
 .day-tools{grid-template-columns:1fr 1.4fr 1fr 1.15fr 1fr!important;gap:5px!important;}
 .day-tool,.day-tool[class*="t-"]{letter-spacing:.02em!important;}
 .bottom-nav button.nav-btn.active.in-sub{background:transparent!important;box-shadow:inset 0 0 0 1.5px #C9D7EE!important;}
-.day-share{margin-left:auto;border:0;background:#EEF3FB;color:#27478C;border-radius:14px;min-height:32px;padding:0 11px;font-family:var(--hand);font-size:13px;letter-spacing:0;white-space:nowrap;cursor:pointer;}
 .day-eyebrow span{white-space:nowrap;}
-body.large-text .day-eyebrow{gap:7px;letter-spacing:.02em;}body.large-text .day-eyebrow i{width:12px;flex:none;}body.large-text .day-share{font-size:14px;padding:0 9px;}
+body.large-text .day-eyebrow{gap:7px;letter-spacing:.02em;}body.large-text .day-eyebrow i{width:12px;flex:none;}
 /* hk89：每日圖是透明背景，直接放在卡片上，不裁切、不加底色框 */
 .weather-strip{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important;}
 .weather-strip .day-hero,body.layout-wide .weather-strip .day-hero{aspect-ratio:auto!important;height:auto!important;max-height:440px;object-fit:contain!important;border-radius:16px;}
@@ -3376,7 +3375,7 @@ body.map-full .desktop-workbench{left:auto!important;right:82px!important;top:74
 .px-lm.w span{color:#2E6A9E;font-size:14px;letter-spacing:2px;font-style:italic;}
 .px-lm.m span{color:#5A6B3E;font-size:13px;}.px-lm.c span{color:#25355C;font-size:14px;font-weight:800;}
 /* hk95：寶可夢機台 */
-.day-play{flex:none;width:46px;height:46px;margin:-8px 0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.day-play{flex:none;width:46px;height:46px;margin:-8px 0 -8px auto;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;}
 .day-play img{display:block;width:46px;height:46px;object-fit:contain;}.day-play:active{transform:scale(.94);}
 .px-pp{width:44px;height:44px;border-radius:50%;background:#fff;border:2px solid #C62F3B;box-shadow:0 2px 7px rgba(20,30,60,.32);overflow:hidden;box-sizing:border-box;}
 .px-pp img{display:block;width:100%;height:100%;object-fit:contain;}.px-pp.sel{box-shadow:0 0 0 4px #FFC93C,0 3px 9px rgba(20,30,60,.35);}
@@ -3394,5 +3393,5 @@ body.map-full .desktop-workbench{left:auto!important;right:82px!important;top:74
 /* 窄手機：多了機台按鈕，日期列收緊，不擠出畫面 */
 @media(max-width:380px){.day-eyebrow{gap:6px;letter-spacing:0;}.day-eyebrow i{display:none;}.day-play,.day-play img{width:44px;height:44px;}}
 body.large-text .day-eyebrow i{display:none;}
-@media(max-width:380px){body.large-text .day-eyebrow{gap:5px;letter-spacing:0;}body.large-text .day-share{padding:0 6px;}}
+@media(max-width:380px){body.large-text .day-eyebrow{gap:5px;letter-spacing:0;}}
 @media(max-width:345px){body.large-text .day-eyebrow{flex-wrap:wrap;row-gap:10px;}}

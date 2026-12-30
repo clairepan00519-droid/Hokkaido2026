@@ -1803,11 +1803,6 @@ function centerDayChip(){
   const go=()=>{const c=dayScroll.querySelector('.day-chip.active');if(c&&dayScroll.clientWidth)dayScroll.scrollLeft+=c.getBoundingClientRect().left+c.offsetWidth/2-dayScroll.getBoundingClientRect().left-dayScroll.clientWidth/2;};
   go();requestAnimationFrame(go);
 }
-async function shareDay(i){
-  const d=days[i],url=location.origin+location.pathname+'#/'+d.date.replace('/','-');
-  if(navigator.share){try{await navigator.share({title:`北海道 ${d.date}（${d.weekday}）${d.title}`,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
-  try{await navigator.clipboard.writeText(url);showToast(`已複製 ${d.date} 的連結，可以貼給家人`);}catch(e){prompt('複製這個連結',url);}
-}
 
 const FALLBACK_IMAGE='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#CDDBF3"/><stop offset="1" stop-color="#ABC2EC"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><path d="M0 520 L260 330 L430 450 L640 260 L900 480 L1200 360 V700 H0Z" fill="#7DA1DE" opacity=".55"/><path d="M0 600 Q300 520 600 590 T1200 580 V700 H0Z" fill="#F7F3EA"/><text x="600" y="315" text-anchor="middle" font-size="58" font-family="sans-serif" fill="#27478C">北海道冬旅</text><text x="600" y="380" text-anchor="middle" font-size="26" font-family="sans-serif" fill="#27478C">圖片暫時無法載入</text></svg>`);
 const OLD_CLOUD_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="100%" height="100%" fill="#E8EEF8"/><text x="400" y="225" text-anchor="middle" font-size="44" font-family="sans-serif" fill="#334986">☁️ 照片在舊雲端</text><text x="400" y="295" text-anchor="middle" font-size="30" font-family="sans-serif" fill="#5B6B8F">舊雲端暫停中，恢復後會自動搬過來</text></svg>');
@@ -2276,7 +2271,7 @@ function renderDayContent(){
 
   dayContent.innerHTML = `${todayRemindHTML()}
     <div class="day-card-head">
-      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-share" onclick="shareDay(${activeDay})" aria-label="分享 ${d.date} 的連結">🔗 分享</button><button type="button" class="day-play" onclick="openFrienda()" aria-label="寶可夢機台地圖"><img src="images/frienda-bird.webp" alt="" width="46" height="46"></button></div>
+      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-play" onclick="openFrienda()" aria-label="寶可夢機台地圖"><img src="images/frienda-bird.webp" alt="" width="46" height="46"></button></div>
       <div class="region">${d.title}</div>
       ${d.gas ? `<div class="gas-info">${d.gas}</div>` : ''}
       ${d.dayDesc ? `<h2>${d.dayDesc}</h2>` : ''}
@@ -3717,7 +3712,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk95-2026-12-30';
+const APP_VERSION='hk96-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
