@@ -2271,7 +2271,7 @@ function renderDayContent(){
 
   dayContent.innerHTML = `${todayRemindHTML()}
     <div class="day-card-head">
-      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-play" onclick="openFrienda()" aria-label="寶可夢機台地圖"><img src="images/frienda-bird.webp" alt="" width="46" height="46"></button></div>
+      <div class="day-eyebrow"><span>DAY ${String(d.dayNum).padStart(2,'0')}</span><i></i><span>${d.date}（${d.weekday}）</span><button type="button" class="day-play" onclick="openFrienda()" aria-label="寶可夢機台地圖"><img src="images/frienda-bird.webp" alt="" width="64" height="64"></button></div>
       <div class="region">${d.title}</div>
       ${d.gas ? `<div class="gas-info">${d.gas}</div>` : ''}
       ${d.dayDesc ? `<h2>${d.dayDesc}</h2>` : ''}
@@ -3712,7 +3712,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk96-2026-12-30';
+const APP_VERSION='hk97-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
