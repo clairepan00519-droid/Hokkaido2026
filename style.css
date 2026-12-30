@@ -3479,3 +3479,7 @@ html body.mode-travel .tl-pen{display:block!important;font-size:20px;color:var(-
 html body .gall-card .gall-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;}
 html body .gall-card .gall-actions>:is(a,button){width:100%!important;border-radius:999px!important;}
 html body .gall-card .gall-actions>:is(.pri,.on,.wide,.resv){grid-column:1/-1;}
+
+/* hk106：食べログ按鈕 */
+html body .gall-card .gall-actions>.tabelog{grid-column:1/-1;}
+html body .pk-btns a.tabelog{background:#fff;border-color:#CBD3E2;color:#26304A!important;}
