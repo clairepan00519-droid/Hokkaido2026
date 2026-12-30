@@ -663,6 +663,8 @@ function fixUserTexts(){
 }
 /* hk82：以前按儲存會把沒改的網站舊文字也存進去；一字不差的才清掉，家人自己改過的不動 */
 const OLD_BUILTIN_TEXTS=new Set([
+ "約 10:00–21:00（官網寫 11:00–22:00）；休息日跟著 PASEO",
+ "在札幌站 PASEO WEST 地下 1 樓，四葉乳業的牛奶芭菲。新千歲機場也有分店（8:00–20:00），最後一天可以在機場吃。",
  "南 3 條西 7 丁目 F-DRESS7 2 樓，ポールタウン「南3西3側」出口步行約 6–7 分；或市電「資生館小学校前」約 1–2 分。資料只有一個來源，去之前確認。",
  "南 3 條西 2 丁目。從地下街ポールタウン的狸小路 3 丁目側出口上來，地面約 2 分。舊資料寫週一休。電話 011-281-2929。",
  "⚠️ 2/9（二）公休，2/6、2/13（六）晚上可以。南 2 條西 1 丁目 アスカビル 地下 1 樓，大通站 34 號出口步行約 3 分。電話 011-212-1375。",
@@ -1178,7 +1180,7 @@ const EAT_FACTS={
   '春楡珈琲':{hours:'11:00–17:00；週五 14:00–20:00；週三、週四休',note:'⚠️ 2/10（三）、2/11（四）公休。南 4 條西 9 丁目 栄輪ビル 1 樓，喫茶店風格，有蛋包飯、硬布丁。電話 011-596-0380。'},
   '寿司と炉端焼 四季花まる 北口店':{hours:'週一到週四 午 11:00–15:00、晚 17:00–22:00（L.O. 21:30）；週五、週六 午 11:00–15:00、晚 17:00–23:00；週日／假日 午 11:00–15:30、晚 17:00–21:00（L.O. 20:30）；大致無休',note:'北 7 條西 1 丁目 NCO 札幌 地下 1 樓，JR 札幌站北口步行約 3 分。可以訂位：011-726-0870。'},
   'GELATERIA La Giostra':{hours:'只有週五、週六 20:00–24:00',note:'⚠️ 只能 2/6（六）或 2/13（六）晚上去。狸小路 7 丁目，國際比賽得獎的義式冰淇淋，常排隊。電話 011-206-9877。'},
-  'Milk & Parfait White Cosy':{hours:'約 10:00–21:00（官網寫 11:00–22:00）；休息日跟著 PASEO',note:'在札幌站 PASEO WEST 地下 1 樓，四葉乳業的牛奶芭菲。新千歲機場也有分店（8:00–20:00），最後一天可以在機場吃。'},
+  'Milk & Parfait White Cosy':{hours:'約 10:00–21:00（官網寫 11:00–22:00）',note:'原本的 PASEO 店已經結束營業，現在在札幌站 Stellar Place 地下。四葉乳業的牛奶芭菲。新千歲機場也有分店（8:00–20:00），最後一天可以在機場吃。'},
   'パフェ、珈琲、酒、佐々木':{hours:'18:00–24:00（週五、六到 1:00；深夜時間各網站不一致，出發前確認）；週二休',note:'⚠️ 2/9（二）公休，2/6、2/13（六）晚上可以。南 2 條西 1 丁目 アスカビル 地下 1 樓，大通站 36 號出口步行約 3–4 分。電話 011-212-1375。'},
   'MÓNT・JÉLI. CAKE SHOP':{hours:'平日 11:00–21:00；週六、週日 12:00–21:00；週三、週四休（中島店）',note:'⚠️ 2/10（三）、2/11（四）公休。1930 年創業的老牌洋菓子店，中島店在南 9 條西 4 丁目，地下鐵「中島公園」或「幌平橋」站步行約 5–8 分，2/13 逛中島公園可以順路。琴似另有分店。電話 011-511-5920。'}
 };
@@ -1206,37 +1208,37 @@ days[2].moreSpots.push(S('海膽專門店 世壱屋 小樽店','food','堺町通
 /* hk105：家人 Word 檔裡的餐廳、商店（2026/12/30 查營業時間；查不到的寫「出發前確認」）。加在最後面，原本的編號不變 */
 const EATS105=[
   ["奥芝商店 実家店", "蝦湯出名的湯咖哩，實家店在地下 1 樓。", "狸小路西側・西11丁目", ["湯咖哩"], "午 11:00–15:00、晚 17:00–20:30；週一公休", "湯頭用大量甜蝦熬成，味道很濃，是奥芝商店的招牌。喜歡蝦味可以優先選這家；另一家「駅前創成寺」只開中午，想晚上吃就來這裡。", "南 1 條西 5 丁目 プレジデント松井ビル100 地下 1 樓。有資料只寫中午營業，晚上去之前先打電話確認。"],
-  ["奥芝商店 おくしばぁちゃん", "奥芝商店的宮之森店，可以訂位。", "圓山・場外市場・發寒", ["湯咖哩", "可訂位"], "午 11:00–15:30、晚 17:30–20:30", "奥芝商店的分店，一樣是濃郁蝦湯。離市中心較遠，適合排在場外市場或圓山附近的行程。", "宮の森 3 條 1 丁目 5-35，地下鐵「二十四軒」1 號出口走路約 8 分。電話 011-618-3980。"],
+  ["奥芝商店 おくしばぁちゃん", "奥芝商店的宮之森店，可以訂位。", "圓山・場外市場・發寒", ["湯咖哩", "可訂位"], "11:00–15:00；週四公休（出發前確認）", "奥芝商店的分店，一樣是濃郁蝦湯。離市中心較遠，適合排在場外市場或圓山附近的行程。", "兩個來源的地址、時間不同，出發前要確認。食べログ：宮の森 1 條 10 丁目 7-20，只開中午，電話 011-688-6454。另一個來源：宮の森 3 條 1 丁目 5-35，晚上也開，電話 011-618-3980。"],
   ["Hiri hiri 2號店", "札幌站北口附近的湯咖哩，中午到晚上不休息。", "札幌站～大通", ["湯咖哩"], "11:30–21:30（L.O. 21:00）；無休", "曾在《北海道 Walker》札幌篇被選為湯咖哩第一名。下午也有開，適合錯開用餐人潮。", "北 6 條西 6 丁目 WEST6。"],
   ["Hiri hiri OH! Do-Ri", "大通站旁的湯咖哩，和 Hiri hiri 2 號店同一家。", "狸小路・二條市場", ["湯咖哩"], "時間沒查到，出發前確認", "離三越、PARCO、丸井今井都很近，逛百貨時順路。", "南 1 條西 2 丁目 南 1 條 K 大樓地下 1 樓，大通站 17 號出口走路約 2 分。不接受訂位。"],
   ["Rojiura Curry SAMURAI. アピア店", "蔬菜很多的湯咖哩，在札幌站地下街。", "札幌站～大通", ["湯咖哩", "不用走雪地"], "約 11:00–21:30（依 APIA 餐廳街，出發前確認）", "以一次吃到很多種蔬菜出名。店在札幌站地下街 APIA，從飯店走過去不用到戶外。", "APIA WEST 地下 1 樓。電話 011-209-1450。"],
   ["Kuruku（湯咖哩）", "家人推薦的湯咖哩，乳酪特別。", "狸小路・二條市場", ["湯咖哩", "地址待確認"], "時間沒查到，出發前確認", "筆記上只寫了店名和「乳酪特別」。", "網路上查不到叫 Kuruku 的湯咖哩店，可能是店名拼法不同。知道地址後可以在編輯模式補上。"],
   ["Curry YA! CONG", "湯頭比較清爽的湯咖哩，只開中午。", "薄野・中島公園", ["湯咖哩"], "11:00–14:00；週三公休", "湯頭比較清爽，不喜歡太濃蝦湯的人可以選這家。賣完就提早關門。", "2/10（三）公休。南 16 條西 6 丁目 2-10，離市中心較遠，建議搭計程車。電話 011-211-0019。"],
   ["Tiger Curry 赤れんがテラス店", "紅磚廳舍前面的湯咖哩，看完紅磚廳舍順路。", "札幌站～大通", ["湯咖哩"], "11:00–22:00", "在赤れんがテラス 3 樓，離飯店和紅磚廳舍都近。本店在北 23 條，moyuk SAPPORO 也有分店。", "北 2 條西 4 丁目 赤れんがテラス 3 樓。"],
-  ["Soup Curry SHO-RIN", "薄野的湯咖哩，羊肉口味是重點，開到很晚。", "薄野・中島公園", ["湯咖哩", "羊肉"], "晚上營業，約到 3:00（出發前確認）", "家人推薦的是羊肉湯咖哩。適合晚餐吃得晚、或看完薄野冰雕之後去。", "南 5 條西 3 丁目 グランド桂和ビル 1 樓。電話 011-522-2622。"],
-  ["シハチ鮮魚店 北24条本店", "シハチ的本店，在北 24 條。", "札幌站～大通", ["海鮮"], "午 11:00–15:00（L.O. 14:30）、晚 16:00–22:00；週五、週六到 23:00", "和狸 COMICHI 店同一家，海鮮丼料很厚。本店離觀光區遠一點。", "公休日各網站寫法不同，去之前先確認。北 24 條西 2 丁目 1-13，地下鐵「北24条」站附近。"],
+  ["Soup Curry SHO-RIN", "薄野的湯咖哩，羊肉口味是重點，開到很晚。", "薄野・中島公園", ["湯咖哩", "羊肉"], "晚上營業，平日約到 3:00、週日約到 23:00（出發前確認）", "家人推薦的是羊肉湯咖哩。適合晚餐吃得晚、或看完薄野冰雕之後去。", "南 5 條西 3 丁目 グランド桂和ビル 1 樓。電話 011-522-2622。"],
+  ["シハチ鮮魚店 北24条本店", "シハチ的本店，在北 24 條。", "札幌站～大通", ["海鮮"], "午 11:00–15:00（L.O. 14:30）、晚 16:00–22:00；週五、週六到 23:00；週三公休", "和狸 COMICHI 店同一家，海鮮丼料很厚。本店離觀光區遠一點。", "2/10（三）公休。北 24 條西 2 丁目 1-13，地下鐵「北24条」站附近。"],
   ["できたて屋 Stellar Place店", "根室花丸開的一夜干定食店，烤魚肉厚刺少。", "札幌站～大通", ["一夜干", "定食", "不用走雪地"], "11:00–23:00（出發前確認）", "招牌是一夜干定食，也有海鮮丼。最後可以倒入高湯做成茶泡飯。要先抽號碼牌。", "Stellar Place 6 樓。"],
   ["根室花まる Stellar Place店", "根室來的人氣迴轉壽司，幾乎一定要排隊。", "札幌站～大通", ["迴轉壽司", "不用走雪地"], "11:00–22:00（L.O. 21:30）", "食材從根室漁港直送，價格實在。先抽號碼牌，再去逛 Stellar Place。", "Stellar Place 6 樓。"],
   ["札幌かに家 本店", "螃蟹套餐專門店，有火鍋、烤帝王蟹。", "薄野・中島公園", ["螃蟹", "火鍋", "可訂位"], "午 11:00–15:00（L.O. 14:00）、晚 17:00–22:00（L.O. 21:30）；無休", "可以吃松葉蟹火鍋、蟹肉豆腐、烤帝王蟹，有套餐，適合一家人坐下來慢慢吃。", "南 4 條西 2 丁目 11。電話 011-222-1117。"],
-  ["二條市場 大磯", "二條市場最有名的海鮮丼店之一，早上就開。", "狸小路・二條市場", ["海鮮丼", "早餐"], "7:30–15:30（晚上 17:00–21:00，日期不一定）", "招牌「大磯丼」有蟹肉、牡丹蝦、鮪魚和鮭魚卵；「三色丼」是海膽、鮭魚卵和鱈場蟹。", "晚上有沒有開、公休日各網站說法不同，有的寫週三休，2/10（三）去之前先打電話 011-219-5252。"],
-  ["二條市場 丼兵衛", "二條市場的豪華海鮮丼，早上 7 點開。", "狸小路・二條市場", ["海鮮丼", "早餐"], "7:00 起（關門時間出發前確認）", "海鮮料很滿的丼飯。限量的便宜丼很快賣完，想吃要早到。", "場外市場也有同名的店。"],
+  ["二條市場 大磯", "二條市場最有名的海鮮丼店之一，早上就開。", "狸小路・二條市場", ["海鮮丼", "早餐"], "7:30–15:30（晚上 17:00–21:00，日期不一定）；週三公休", "招牌「大磯丼」有蟹肉、牡丹蝦、鮪魚和鮭魚卵；「三色丼」是海膽、鮭魚卵和鱈場蟹。", "2/10（三）公休。晚上有沒有開各網站說法不同，先打電話 011-219-5252。"],
+  ["二條市場 丼兵衛", "二條市場的豪華海鮮丼，早上 7 點開。", "狸小路・二條市場", ["海鮮丼", "早餐"], "7:00–20:00（L.O. 19:30）；有些日子提早關", "海鮮料很滿的丼飯。限量的便宜丼很快賣完，想吃要早到。", "電話 011-200-9630。場外市場也有同名的店。"],
   ["二條市場 DONBURI茶屋", "二條市場裡座位較多的海鮮丼店。", "狸小路・二條市場", ["海鮮丼", "早餐"], "7:30–16:30（L.O. 16:00）；無休", "丼飯種類多，可以自己配料，適合一家人口味不同時去。", "電話 011-200-2223。"],
-  ["二條市場 寿司処けいらん", "老海產店「近藤昇商店」附設的壽司店。", "狸小路・二條市場", ["壽司", "海鮮丼"], "時間沒查到，出發前確認", "名物是 14 種料的「けいらん丼」，海鮮新鮮，醋飯也處理得好。近藤昇商店創業於 1922 年。", "在二條市場東邊。"],
-  ["二條市場 蟹工船", "可以吃螃蟹的市場餐廳。", "狸小路・二條市場", ["螃蟹"], "8:00–16:30（L.O. 16:00）", "二條市場裡吃螃蟹的店，早上 8 點就開。", "南 2 條東 1 丁目 1-4。電話 011-219-5999。"],
+  ["二條市場 寿司処けいらん", "老海產店「近藤昇商店」附設的壽司店。", "狸小路・二條市場", ["壽司", "海鮮丼"], "早上到傍晚（時間沒查到，出發前確認）", "名物是 14 種料的「けいらん丼」，海鮮新鮮，醋飯也處理得好。近藤昇商店創業於 1922 年。", "在二條市場東邊。不接受訂位。電話 011-241-3376。"],
+  ["二條市場 蟹工船", "可以吃螃蟹的市場餐廳。", "狸小路・二條市場", ["螃蟹"], "8:00–16:30（L.O. 16:00）", "二條市場裡吃螃蟹的店，早上 8 點就開。", "南 2 條東 1 丁目 1-4。食べログ寫 7:00–14:30，和這裡不同，下午去之前先打電話 011-219-5999。"],
   ["場外市場 根室杉山水產 うめぇ堂", "場外市場的螃蟹店，可以現選現烤。", "圓山・場外市場・發寒", ["螃蟹", "海鮮丼", "早餐"], "7:00–15:00（L.O. 14:30）", "可以在水槽選螃蟹、帆立貝，請店家烤或做成刺身。家人推薦烤長腳蟹。", "平常無休，只有過年休息。電話 0120-788-776。"],
   ["場外市場 北の漁場 3號店", "場外市場的海鮮丼店，早上 7 點開。", "圓山・場外市場・發寒", ["海鮮丼", "早餐"], "7:00–15:00", "場外市場的大型海鮮餐廳，適合 2/10 早上去市場時吃早餐。", "離地下鐵「二十四軒」站走路約 7 分。"],
   ["拉麵寳龍 アピア店", "創業超過 65 年的札幌味噌拉麵，在札幌站地下街。", "札幌站～大通", ["拉麵", "不用走雪地"], "10:30–21:30（出發前確認）", "味噌湯頭鮮甜、不會太重。人氣有「黑帶味噌拉麵」、「極旨味噌拉麵」和加了羊肉的辛味噌拉麵。", "札幌站地下街 APIA 地下 1 樓。電話 011-209-3519。"],
-  ["ラーメン札幌 一粒庵", "札幌站旁的味噌拉麵，湯賣完就關。", "札幌站～大通", ["拉麵"], "午 11:00–15:00、晚 17:00–19:00", "用北海道食材做的味噌拉麵。晚上只開兩小時，中午去比較保險。", "有些日子晚上不開（週二，有的網站寫週一也是），2/9（二）只能吃中午。ホクレンビル地下 1 樓。電話 011-219-3199。"],
+  ["ラーメン札幌 一粒庵", "札幌站旁的味噌拉麵，湯賣完就關。", "札幌站～大通", ["拉麵"], "午 11:00–15:00、晚 17:00–19:00", "用北海道食材做的味噌拉麵。晚上只開兩小時，中午去比較保險。", "週二各網站說法不同（只開中午，或整天休），2/9（二）去之前先確認。ホクレンビル地下 1 樓。電話 011-219-3199。"],
   ["札幌沾麵 風來堂", "薄野站上面的沾麵，開到半夜。", "薄野・中島公園", ["沾麵", "拉麵"], "11:00–24:00（L.O. 23:00）", "沾麵和拉麵都有。適合看完薄野冰雕後吃宵夜。", "COCONO SUSUKINO 4 樓。電話 011-205-0201。"],
-  ["十勝豚丼いっぴん Stellar Place店", "炭烤豬肉蓋在飯上的十勝豚丼。", "札幌站～大通", ["豚丼", "不用走雪地"], "11:00–22:00", "十勝帶廣的名物，豬肉刷甜鹹醬汁炭烤，長輩和小孩都好入口。", "Stellar Place 6 樓。"],
+  ["十勝豚丼いっぴん Stellar Place店", "炭烤豬肉蓋在飯上的十勝豚丼。", "札幌站～大通", ["豚丼", "不用走雪地"], "11:00–23:00（L.O. 22:30）", "十勝帶廣的名物，豬肉刷甜鹹醬汁炭烤，長輩和小孩都好入口。", "Stellar Place 6 樓。"],
   ["味覺園 南3条店", "精肉店直營的燒肉，日本國產牛價格較親民。", "薄野・中島公園", ["燒肉", "可訂位"], "17:00–23:00（L.O. 22:30）；無休", "肉店自己開的燒肉店，單點品質不錯。札幌市區還有南 2 條店和薄野店。", "南 3 條西 3 丁目 6 深井ビル 1 樓。電話 050-5448-0402，建議請飯店幫忙訂位。"],
-  ["焼肉徳寿 しんら亭", "札幌連鎖燒肉，推薦白老牛カルビ。", "狸小路・二條市場", ["燒肉"], "時間沒查到，出發前確認", "家人的導遊推薦的連鎖燒肉，推薦點白老牛カルビ。", "在狸小路 5 丁目附近（南 3 條西 5 丁目）。電話 011-221-1910。"],
-  ["炭や徳寿 南2条店", "徳寿的炭火燒肉店，在二條市場附近。", "狸小路・二條市場", ["燒肉"], "時間沒查到，出發前確認", "和「しんら亭」同一家，這家是炭火燒肉。", "南 2 條西 1 丁目 1-5。"],
-  ["個室焼肉 むらさわ", "全包廂的白老牛燒肉。", "薄野・中島公園", ["燒肉", "包廂", "可訂位"], "時間沒查到，出發前確認", "全部是包廂，吃的是白老牛，適合一家人聚餐。2 到 18 人都可以。", "可能週日休息，要先訂位。南 5 條西 5 丁目 11 モモヤビル 6 樓。電話 050-5487-0640。"],
+  ["焼肉徳寿 しんら亭", "札幌連鎖燒肉，推薦白老牛カルビ。", "狸小路・二條市場", ["燒肉"], "11:30–23:00（L.O. 22:30）；週日、假日 11:30–22:30（L.O. 22:00）", "家人的導遊推薦的連鎖燒肉，推薦點白老牛カルビ。", "在狸小路 5 丁目附近（南 3 條西 5 丁目 三条美松ビル 2 樓），可以訂位、有包廂。電話 011-221-1910。"],
+  ["炭や徳寿 南2条店", "徳寿的炭火燒肉店，在二條市場附近。", "狸小路・二條市場", ["燒肉"], "17:00–23:00（L.O. 22:30）", "和「しんら亭」同一家，這家是炭火燒肉。", "南 2 條西 1 丁目 1-5，可以訂位。電話 011-233-1981。"],
+  ["個室焼肉 むらさわ", "全包廂的白老牛燒肉。", "薄野・中島公園", ["燒肉", "包廂", "可訂位"], "時間沒查到，出發前確認", "全部是包廂，吃的是白老牛，適合一家人聚餐。2 到 18 人都可以。", "可能週日休息，要先訂位。南 5 條西 5 丁目 11 モモヤビル 6 樓。電話 011-596-6627 或 050-5487-0640。"],
   ["焼肉bar 田村 赤れんがテラス店", "紅磚廳舍對面的燒肉，晚上可以看景。", "札幌站～大通", ["燒肉", "可訂位"], "午 11:00–14:30（L.O. 14:00）、晚 17:00–22:00（L.O. 21:30）", "在紅磚廳舍對面。看完紅磚廳舍直接過去最順，建議先訂窗邊座位。", "赤れんがテラス 3 樓。電話 011-215-1129。"],
   ["成吉思汗だるま 本店", "札幌最有名的成吉思汗烤羊肉，要排隊。", "薄野・中島公園", ["成吉思汗"], "17:00–5:00（L.O. 4:30）；無休", "1954 年創業的老店，圍著吧檯用炭火烤羊肉。座位少，開店前先去排比較快。衣服會有味道，外套先收好。", "南 5 條西 4 丁目，附近還有分店。電話 011-552-6013。關門時間有資料寫 3:00。"],
-  ["極厚ジンギスカン 羊庭", "羊肉切得很厚（至少 8mm）的成吉思汗。", "薄野・中島公園", ["成吉思汗", "可訂位"], "平日 17:30–24:00；週末、假日 17:30–23:00", "工藤羊肉店開的店，肉很厚、有嚼勁，和蔬菜一起放在圓鐵盤上烤。", "店內可以吸菸，會介意的話先問座位。南 6 條西 4 丁目 4-5 ライトビル 1 樓。電話 050-5452-1282。"],
-  ["ジンギスカン羊八 札幌本店", "店員幫忙烤的成吉思汗，蓮藕好吃。", "薄野・中島公園", ["成吉思汗"], "時間沒查到，出發前確認", "店員會在面前幫每位客人烤好，不用自己動手。家人推薦蓮藕。", "筆記上寫「美八」，查到的是「羊八」，同樣是店員代烤，應該是同一家。南 6 條西 6 丁目，薄野站 4 號出口走路約 5 分。"],
+  ["極厚ジンギスカン 羊庭", "羊肉切得很厚（至少 8mm）的成吉思汗。", "薄野・中島公園", ["成吉思汗", "可訂位"], "17:30–24:00（週日到 23:00）；週二公休", "工藤羊肉店開的店，肉很厚、有嚼勁，和蔬菜一起放在圓鐵盤上烤。", "2/9（二）公休。店內可以吸菸，會介意的話先問座位。南 6 條西 4 丁目 4-5 ライトビル 1 樓。電話 050-5452-1282。"],
+  ["ジンギスカン羊八 札幌本店", "店員幫忙烤的成吉思汗，蓮藕好吃。", "薄野・中島公園", ["成吉思汗"], "16:00–23:00（L.O. 22:00）；週六、週日也開中午", "店員會在面前幫每位客人烤好，不用自己動手。家人推薦蓮藕。", "筆記上寫「美八」，查到的是「羊八」，同樣是店員代烤，應該是同一家。南 6 條西 6 丁目，薄野站 4 號出口走路約 5–7 分。只有 17 個吧檯座位，要先訂位。電話 050-5592-1740。"],
   ["KINOTOYA cafe 大通公園店", "歐姆蛋糕聖代和極上牛奶霜淇淋。", "札幌站～大通", ["甜點", "霜淇淋"], "10:00–20:00", "這家店限定的「オムパフェ」，用鬆軟蛋糕包卡士達、香蕉和水果。半熟起司塔和牛奶霜淇淋也有名。可以坐在窗邊看大通公園。", "大通ビッセ 1 樓，大通站 13 號出口旁。"],
   ["La Maison ensoleille table Stellar Place店", "草莓塔專門，冬天是草莓季。", "札幌站～大通", ["甜點", "草莓塔", "不用走雪地"], "11:00–22:00（L.O. 21:00）", "有季節限定的草莓塔，適合逛 Stellar Place 時坐下來休息。", "Stellar Place 6 樓。電話 011-209-5106。"],
   ["森彦 本店", "木造老屋改的咖啡店，在圓山公園附近。", "圓山・場外市場・發寒", ["咖啡"], "9:00–19:00（L.O. 18:30）", "札幌很有名的老屋咖啡，2/13 去北海道神宮、圓山公園時可以順路。店很小，可能要等。", "南 2 條西 26 丁目 2-18，地下鐵「圓山公園」站走路約 4 分。早上開門時間各網站不同。"],
@@ -2285,7 +2287,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
     return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${titleName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron"></div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
   }
 
-  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${titleName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron"></div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航導出</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${titleName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron"></div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
 }
 
 /* 讀取檔案並自動壓縮：長邊限制在 1600px、轉存為 JPEG(品質0.82)，
@@ -3896,7 +3898,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk105-2026-12-30';
+const APP_VERSION='hk106-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5741,10 +5743,77 @@ function editResvLink(key){
     onSave:v=>{const u=normalizeUrl(v.url);if(v.url&&!u){alert('請貼上網址（以 https:// 開頭）');return false;}fieldOverrideStore[k]=u||null;done();},
     onDelete:cur?()=>{fieldOverrideStore[k]=null;done();}:null});
 }
+/* hk106：食べログ（評分、評價）。內建店家直接開店家頁；家人自己加的店用店名搜尋 */
+const TABELOG={
+ "スープカレーGARAKU sitatte sapporo店": "A0101/A010102/1077964",
+ "極上だしスープカレー おだし食堂 札幌大通狸小路 本店": "A0101/A010102/1066496",
+ "Soul Store Sapporo Odori": "A0101/A010103/1058838",
+ "ラマイ 札幌中央店": "A0101/A010102/1029827",
+ "スープカレー奥芝商店 駅前創成寺": "A0101/A010101/1041930",
+ "シハチ鮮魚店 狸COMICHI店": "A0101/A010102/1072346",
+ "海膽專門店 世壱屋 札幌南二條店": "A0101/A010103/1081892",
+ "海膽專門店 世壱屋 小樽店": "A0106/A010601/1070911",
+ "とんかつ檍 札幌すすきの店": "A0101/A010103/1060980",
+ "Trattoria KUJIRA sapporo": "A0101/A010102/1064246",
+ "雨は、やさしく NO,2": "A0101/A010202/1055806",
+ "春楡珈琲": "A0101/A010103/1070435",
+ "寿司と炉端焼 四季花まる 北口店": "A0101/A010101/1055235",
+ "GELATERIA La Giostra": "A0101/A010103/1052414",
+ "Milk & Parfait White Cosy": "A0101/A010101/1070120",
+ "パフェ、珈琲、酒、佐々木": "A0101/A010102/1057627",
+ "MÓNT・JÉLI. CAKE SHOP": "A0101/A010104/1010297",
+ "奥芝商店 実家店": "A0101/A010102/1074595",
+ "奥芝商店 おくしばぁちゃん": "A0101/A010105/1047363",
+ "Hiri hiri 2號店": "A0101/A010101/1004285",
+ "Hiri hiri OH! Do-Ri": "A0101/A010102/1007888",
+ "Rojiura Curry SAMURAI. アピア店": "A0101/A010101/1065396",
+ "Curry YA! CONG": "A0101/A010104/1029696",
+ "Tiger Curry 赤れんがテラス店": "A0101/A010102/1067505",
+ "Soup Curry SHO-RIN": "A0101/A010103/1000615",
+ "シハチ鮮魚店 北24条本店": "A0101/A010201/1056041",
+ "できたて屋 Stellar Place店": "A0101/A010101/1070212",
+ "根室花まる Stellar Place店": "A0101/A010101/1001102",
+ "札幌かに家 本店": "A0101/A010103/1003312",
+ "二條市場 大磯": "A0101/A010103/1035973",
+ "二條市場 丼兵衛": "A0101/A010103/1071658",
+ "二條市場 DONBURI茶屋": "A0101/A010103/1000272",
+ "二條市場 寿司処けいらん": "A0101/A010103/1006849",
+ "二條市場 蟹工船": "A0101/A010102/1065701",
+ "場外市場 根室杉山水產 うめぇ堂": "A0101/A010105/1026592",
+ "場外市場 北の漁場 3號店": "A0101/A010105/1035738",
+ "拉麵寳龍 アピア店": "A0101/A010101/1006249",
+ "ラーメン札幌 一粒庵": "A0101/A010101/1001190",
+ "札幌沾麵 風來堂": "A0101/A010102/1079264",
+ "十勝豚丼いっぴん Stellar Place店": "A0101/A010101/1047152",
+ "味覺園 南3条店": "A0101/A010103/1045222",
+ "焼肉徳寿 しんら亭": "A0101/A010103/1000347",
+ "炭や徳寿 南2条店": "A0101/A010102/1037876",
+ "個室焼肉 むらさわ": "A0101/A010103/1057275",
+ "焼肉bar 田村 赤れんがテラス店": "A0101/A010102/1046367",
+ "成吉思汗だるま 本店": "A0101/A010103/1000007",
+ "極厚ジンギスカン 羊庭": "A0101/A010103/1064257",
+ "ジンギスカン羊八 札幌本店": "A0101/A010103/1074314",
+ "KINOTOYA cafe 大通公園店": "A0101/A010102/1028252",
+ "La Maison ensoleille table Stellar Place店": "A0101/A010101/1001336",
+ "森彦 本店": "A0101/A010105/1000080",
+ "小樽 若鶏時代なると 本店": "A0106/A010601/1000906",
+ "小樽 三角市場": "A0106/A010601/PS275/rstLst",
+ "元祖雷除志ん古": "A0106/A010601/1005337",
+ "岡田屋（白いおしるこ）": "A0108/A010801/1003343",
+ "LeTAO 運河店": "A0106/A010601/1079454"
+};
+function tabelogUrl(key,name){
+  const sp=spotByKey(key),p=TABELOG[(sp&&sp.name)||name];
+  if(p)return `https://tabelog.com/hokkaido/${p}/`;
+  const u=resvUrl(key);if(/^https?:\/\/([a-z]+\.)?tabelog\.com\//i.test(u))return u;
+  const n=currentFieldValue(key,'name',(sp&&sp.name)||name)||name;
+  return n&&!/Kuruku/.test(n)?'https://tabelog.com/hokkaido/rstLst/?sk='+encodeURIComponent(n):'';
+}
+function tabelogBtn(key,name,cls=''){const u=tabelogUrl(key,name);return u?`<a class="${cls} tabelog" href="${escAttr(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">食べログ評價</a>`:'';}
 function resvButtonsHTML(idx,spot){
   if(!spot||spot.cat!=='food')return '';
   const u=resvUrl(idx);
-  return (u?`<a class="btn btn-resv" href="${escAttr(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">訂位</a>`:'')+`<button type="button" class="btn btn-photo edit-only" onclick="event.stopPropagation();editResvLink('${jsQuote(idx)}')">${u?'改訂位連結':'＋ 訂位連結'}</button>`;
+  return tabelogBtn(idx,spot.name,'btn btn-photo')+(u?`<a class="btn btn-resv" href="${escAttr(u)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">訂位</a>`:'')+`<button type="button" class="btn btn-photo edit-only" onclick="event.stopPropagation();editResvLink('${jsQuote(idx)}')">${u?'改訂位連結':'＋ 訂位連結'}</button>`;
 }
 
 /* ---------- 吃·逛北海道卡片：營業時間直接顯示、訂位連結（hk105：「步行」和「導航」都是開 Google 地圖，併成「導航」） ---------- */
@@ -5762,7 +5831,7 @@ function gallCardHTML(o){
   if(o.planDay!=null)planBtn=(p===o.planDay)?`<button type="button" class="on" onclick="unplanItem('${q}')">移出今天</button>`:`<button type="button" class="pri" onclick="planTodayQuick('${q}',${o.planDay})">排入今天</button>`;
   else planBtn=`<button type="button" class="${p!=null?'on':'pri'}" onclick="openPlanModal('${q}')">${p!=null?'改日期':'排入日期'}</button>`;
   const edit=o.editId?`<button type="button" class="edit-only" onclick="editEatShop('${o.editId}')">修改</button><button type="button" class="edit-only" onclick="deleteEatShop('${o.editId}')">刪除</button>`:(o.areaKey?`<button type="button" class="edit-only" onclick="editEatArea('${o.areaKey}')">區域</button>`:'');
-  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${resv}${planBtn}${edit}</div></div></article>`;
+  return `<article class="gall-card" data-key="${escAttr(o.key)}"><div class="gall-img" onclick="openSpotDetail('${q}')">${cover}${favBtnHTML(o.key,'on-cover')}${planTag}</div><div class="gall-body"><strong>${escHtml(o.name)}${statusChipHTML(o.key)}</strong>${bookPeekHTML(o.key)}${hoursHTML}${o.desc?`<p>${escHtml(o.desc)}</p>`:''}<div class="gall-actions"><a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
