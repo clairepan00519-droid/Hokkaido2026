@@ -3691,7 +3691,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk91-2026-12-29';
+const APP_VERSION='hk92-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -3721,7 +3721,9 @@ function spotTitleHTML(name){
   return m?`${escHtml(m[1])}<span class="t-sub">${escHtml(m[2])}</span>`:escHtml(s);
 }
 function bookPeekHTML(key){const m=marksFor(key);if(!m.info)return '';const s=BOOK_STATUS[m.status];return `<div class="book-peek${s?' '+s.cls:''}"><span aria-hidden="true">📌</span><span>${escHtml(String(m.info).trim())}</span></div>`;}
-function statusChipHTML(key){const m=marksFor(key),s=BOOK_STATUS[m.status];return s?`<span class="book-chip ${s.cls}">${s.label}</span>`:'';}
+/* hk92：這趟停駛的設施，卡片名稱旁直接標出來（家人改過內容也照樣顯示） */
+function closedChipHTML(key){const o=typeof spotByKey==='function'?spotByKey(key):null;return o&&/有珠山(纜車|ロープウェイ)/.test(o.name||'')?'<span class="book-chip stop">停駛</span>':'';}
+function statusChipHTML(key){const m=marksFor(key),s=BOOK_STATUS[m.status];return closedChipHTML(key)+(s?`<span class="book-chip ${s.cls}">${s.label}</span>`:'');}
 function marksBoxHTML(key){
   const m=marksFor(key),s=BOOK_STATUS[m.status];
   const has=!!(s||m.info||m.remind);
