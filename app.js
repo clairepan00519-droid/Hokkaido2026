@@ -1358,7 +1358,7 @@ function resetSpotEditModal(){
   const idx = _spotEditModalIdx;
   if(!idx) return;
   if(!confirm('確定要把這個景點的名稱、簡介、營業時間、提點、評論、導航地點全部還原成預設嗎？')) return;
-  ['name','desc','fullDesc','hours','dur','note','mapQuery','resv','amen_bath','amen_laundry','amen_breakfast','amen_dinner'].forEach(f => delete fieldOverrideStore[fieldOverrideKey(idx, f)]);
+  ['name','desc','fullDesc','hours','dur','note','mapQuery','resv','amen_bath','amen_laundry','amen_breakfast','amen_dinner','cin','cout'].forEach(f => delete fieldOverrideStore[fieldOverrideKey(idx, f)]);
   persistFieldOverrides();
   delete infoOverrideStore[idx];
   persistInfoOverrides();
@@ -2231,7 +2231,7 @@ function renderDayContent(){
   const curSubTab = activeSubTabStore[activeDay] || 'main';
   const stayList=dayStays(activeDay);
   const stayBtns=stayList.length?`<span class="stay-quick-btns"><a class="stay-quick-nav" href="${escAttr(mapsLink(stayList[0].nav))}" target="_blank" rel="noopener">導航</a><button class="stay-quick-driver" type="button" data-name="${escAttr(stayList[0].name)}" data-nav="${escAttr(stayList[0].nav)}" onclick="showDriverCard(this.dataset.name,this.dataset.nav)">給司機看</button><button class="stay-quick-fix edit-only" type="button" onclick="editSpotField(event,'${stayList[0].key}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字）')">修正</button></span>`:'';
-  const stayQuickHTML=stayList.length?`<div class="stay-quick-card"><div class="stay-quick-top"><div class="stay-quick-icon"><img src="images/nav-lodging.webp" alt="" width="34" height="34"></div><div class="stay-quick-copy"><small>今晚住宿</small><strong>${stayList.map(x=>escHtml(x.name)).join('、')}</strong></div></div>${stayList.map((x,i)=>`<div class="stay-quick-amen">${stayList.length>1?`<em>${escHtml(x.name)}</em>`:''}${hotelAmenityMini(x.key,i===stayList.length-1?stayBtns:'')}</div>`).join('')}</div>`:emptyStayCardHTML(activeDay);
+  const stayQuickHTML=stayOutHTML(activeDay)+(stayList.length?`<div class="stay-quick-card"><div class="stay-quick-top"><div class="stay-quick-icon"><img src="images/nav-lodging.webp" alt="" width="34" height="34"></div><div class="stay-quick-copy"><small>今晚住宿</small><strong>${stayList.map(x=>escHtml(x.name)).join('、')}</strong></div></div>${stayList.map((x,i)=>`${stayTimesHTML(activeDay,x)}<div class="stay-quick-amen">${stayList.length>1?`<em>${escHtml(x.name)}</em>`:''}${hotelAmenityMini(x.key,i===stayList.length-1?stayBtns:'')}</div>`).join('')}</div>`:emptyStayCardHTML(activeDay));
 
   const mainList = applyOrder(activeDay, 'main', getNaturalList(activeDay, 'main'));
   const lifeList = applyOrder(activeDay, 'life', getNaturalList(activeDay, 'life'));
@@ -3309,6 +3309,30 @@ function cycleAmenity(event,key,id){
   renderDayContent();
   setTimeout(()=>document.getElementById('spot-card-'+key)?.classList.add('open'),50);
 }
+/* hk99：入住／退房時間。預設是各旅館的一般時間（2026/12/30 查），房型或方案不同可以在編輯模式改；同一間連住幾晚一起改 */
+const STAY_TIMES=[[/水[之の][謌歌]|MIZU/i,'15:00','10:00'],[/日航/,'15:00','11:00'],[/湖の栖/,'15:00','11:00'],[/山[鄉郷]|SHUN/i,'15:00','11:00'],[/OMO/i,'15:00','11:00']];
+function stayTimes(key,name){const d=STAY_TIMES.find(x=>x[0].test(name||''))||[];return {cin:currentFieldValue(key,'cin',null)||d[1]||'',cout:currentFieldValue(key,'cout',null)||d[2]||''};}
+function stayRun(i,name){let a=i,b=i;const has=x=>x>=0&&x<days.length&&dayStays(x).some(s=>s.name===name);while(has(a-1))a--;while(has(b+1))b++;return {a,b:b+1};}
+function stayTimesHTML(i,s){
+  const t=stayTimes(s.key,s.name),run=stayRun(i,s.name),dt=x=>days[x]?days[x].date+' ':'';
+  const cell=(lb,d,v,after)=>`<span><small>${lb}</small><b>${dt(d)}${v?escHtml(v)+after:'待確認'}</b></span>`;
+  return `<div class="stay-times">${cell('入住',run.a,t.cin,' 起')}${cell('退房',run.b,t.cout,' 前')}<button type="button" class="stay-quick-fix edit-only" onclick="editStayTimes(event,${i},'${s.key}')">改時間</button></div>`;
+}
+/* 換飯店或回家那天，提醒今天幾點前要退房 */
+function stayOutHTML(i){
+  if(!(i>0))return '';const now=dayStays(i).map(s=>s.name);
+  return dayStays(i-1).filter(s=>!now.includes(s.name)).map(s=>{const t=stayTimes(s.key,s.name);return `<p class="stay-out">今天退房：<b>${escHtml(s.name)}</b>　${t.cout?escHtml(t.cout)+' 前':'時間待確認'}</p>`;}).join('');
+}
+function editStayTimes(event,i,key){
+  if(event)event.stopPropagation();
+  const s=dayStays(i).find(x=>x.key===key);if(!s)return;const t=stayTimes(key,s.name),d=STAY_TIMES.find(x=>x[0].test(s.name))||[];
+  openFormModal({title:'入住／退房時間：'+s.name,fields:[{id:'cin',label:'最早入住（例 15:00）',value:t.cin,placeholder:'15:00'},{id:'cout',label:'最晚退房（例 11:00）',value:t.cout,placeholder:'11:00'}],saveText:'儲存',
+    onSave:v=>{
+      const fix=x=>{const m=/^(\d{1,2})[:：]?(\d{2})$/.exec(x);return !x?'':m&&+m[1]<24&&+m[2]<60?m[1]+':'+m[2]:null;},a=fix(v.cin),b=fix(v.cout);
+      if(a===null||b===null){alert('時間請寫成 15:00 這樣');return false;}
+      days.forEach((_,x)=>dayStays(x).filter(o=>o.name===s.name).forEach(o=>[['cin',a,d[1]],['cout',b,d[2]]].forEach(([f,val,def])=>{const k=fieldOverrideKey(o.key,f);if(!val||val===def)delete fieldOverrideStore[k];else fieldOverrideStore[k]=val;})));
+      persistFieldOverrides();renderDayContent();}});
+}
 function dayStays(i){
   const d=days[i],hidden=new Set(hiddenFixedSpotsStore[i]||[]),out=[];
   const add=(s,key)=>{if(s.cat!=='hotel'||hidden.has(key))return;const name=currentFieldValue(key,'name',s.name)||s.name;out.push({key,name,nav:currentFieldValue(key,'mapQuery',null)||name});};
@@ -3716,7 +3740,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk98-2026-12-30';
+const APP_VERSION='hk99-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5182,6 +5206,7 @@ function copyPrevStay(dayIdx){
     customSpotsStore[dayIdx].push(spot);
     const nk=`d${dayIdx}-c${customSpotsStore[dayIdx].length-1}`;
     if(p.nav&&p.nav!==p.name)fieldOverrideStore[fieldOverrideKey(nk,'mapQuery')]=p.nav;
+    ['cin','cout'].forEach(f=>{const v=currentFieldValue(p.key,f,null);if(v)fieldOverrideStore[fieldOverrideKey(nk,f)]=v;});
     HOTEL_AMENITIES.forEach(a=>{const v=currentFieldValue(p.key,'amen_'+a.id,null);if(v)fieldOverrideStore[fieldOverrideKey(nk,'amen_'+a.id)]=v;});
   });
   persistCustomSpots();persistFieldOverrides();renderDayContent();updateSpotCount();
@@ -7165,7 +7190,7 @@ window.addEventListener('load',()=>setTimeout(()=>{try{if(!SUPABASE_URL&&hideRet
    hk80：唯讀模式真正鎖定。只看行程時，會改到全家資料的動作一律擋下並把按鈕藏起來。
    仍可使用：勾選清單、收藏、留言板、今日回顧、MaMa 新增筆記、我走散了。
    ===================================================================== */
-const LOCKED_ACTIONS=['addPackItem','addShopItem','addRuleItem','delPack','delShop','delRule','changeQty','changeShopQty','handleShopPhoto','removeShopImg','setShopCat','setShopLocation','handleRulePhoto','removeRuleImg','toggleDocConfirmed','handleDocPhoto','removeDocImg','editSpotField','clearSpotField','openSpotEditModal','saveSpotEditModal','resetSpotEditModal','deleteBuiltInInfo','editBuiltInInfo','toggleEditNote','toggleEditSpot','addNote','editNote','deleteNote','addNoteImage','addNoteCardImages','moveNote','hideFixedSpot','restoreFixedSpots','addCustomSpot','delCustomSpot','saveSpotEdit','moveSpot','moveBlock','handleRouteMapUpload','removeRouteMap','addTransportExtra','removeTransportExtra','handleTransportImageUpload','renameTransportImage','removeTransportImage','handlePhoto','movePhoto','removePhoto','setCoverPhoto','setDetailPhoto','hideOrigPhoto','restoreOrigPhoto','openPhotoPosEditor','editTransportCard','deleteTransportCard','addTransportCard','restoreTransportCards','editTransportStep','deleteTransportStep','restoreTransportSteps','addTransportStep','editCustomTransport','deleteCustomTransport','addEatShop','addEatShopAt','editEatShop','deleteEatShop','moveEatArea','editEatArea','addEatArea','renameEatArea','deleteEatArea','restoreEatShopItem','editShopItem','editPackItem','editLive','deleteLive','addLive','restoreLive','deleteMamaEntry','saveSurpriseFromForm','deleteSurprise','restoreSurprises','openPlanModal','unplanItem','planTodayQuick','addStayForDay','copyPrevStay','openNavFixModal','editResvLink','editDriverInfo','addSubSpot','editSubSpot','deleteSubSpot','addSubSpotImgs','removeSubSpotImg','openSpotDayModal','addTodo','editTodo','deleteTodo','decideDayPlan','editTimeline','editTimelineRow','resetTimeline','writeBackToTimeline','editMeet','setPlacePos','clearPlacePos','placePickFor','editPlaceUg','editMarks','handleFoliageMapUpload','editFoliageMap','replaceFoliageMap','removeFoliageMap','toggleFoliageFeatured','restoreBackupFile','restoreBackupFromObject'];
+const LOCKED_ACTIONS=['editStayTimes','addPackItem','addShopItem','addRuleItem','delPack','delShop','delRule','changeQty','changeShopQty','handleShopPhoto','removeShopImg','setShopCat','setShopLocation','handleRulePhoto','removeRuleImg','toggleDocConfirmed','handleDocPhoto','removeDocImg','editSpotField','clearSpotField','openSpotEditModal','saveSpotEditModal','resetSpotEditModal','deleteBuiltInInfo','editBuiltInInfo','toggleEditNote','toggleEditSpot','addNote','editNote','deleteNote','addNoteImage','addNoteCardImages','moveNote','hideFixedSpot','restoreFixedSpots','addCustomSpot','delCustomSpot','saveSpotEdit','moveSpot','moveBlock','handleRouteMapUpload','removeRouteMap','addTransportExtra','removeTransportExtra','handleTransportImageUpload','renameTransportImage','removeTransportImage','handlePhoto','movePhoto','removePhoto','setCoverPhoto','setDetailPhoto','hideOrigPhoto','restoreOrigPhoto','openPhotoPosEditor','editTransportCard','deleteTransportCard','addTransportCard','restoreTransportCards','editTransportStep','deleteTransportStep','restoreTransportSteps','addTransportStep','editCustomTransport','deleteCustomTransport','addEatShop','addEatShopAt','editEatShop','deleteEatShop','moveEatArea','editEatArea','addEatArea','renameEatArea','deleteEatArea','restoreEatShopItem','editShopItem','editPackItem','editLive','deleteLive','addLive','restoreLive','deleteMamaEntry','saveSurpriseFromForm','deleteSurprise','restoreSurprises','openPlanModal','unplanItem','planTodayQuick','addStayForDay','copyPrevStay','openNavFixModal','editResvLink','editDriverInfo','addSubSpot','editSubSpot','deleteSubSpot','addSubSpotImgs','removeSubSpotImg','openSpotDayModal','addTodo','editTodo','deleteTodo','decideDayPlan','editTimeline','editTimelineRow','resetTimeline','writeBackToTimeline','editMeet','setPlacePos','clearPlacePos','placePickFor','editPlaceUg','editMarks','handleFoliageMapUpload','editFoliageMap','replaceFoliageMap','removeFoliageMap','toggleFoliageFeatured','restoreBackupFile','restoreBackupFromObject'];
 (function lockReadOnly(){
   const hide=[];
   LOCKED_ACTIONS.forEach(n=>{
