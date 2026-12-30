@@ -115,7 +115,7 @@ const UG_NET=[
 ];
 /* 出口：n 編號（圖面或網站查得到才寫）、w 位置說明、ev 電梯、es 手扶梯 */
 const UG_EXITS=[
-  ['チ・カ・ホ','1','miredo（北3西3）',43.06473,141.35126],['チ・カ・ホ','2','北3條廣場（アカプラ）旁',43.06447,141.35076],['チ・カ・ホ','3','sitatte sapporo（北2西3）',43.06422,141.35131],
+  ['チ・カ・ホ','1','miredo（北3西3）',43.06473,141.35126,'ev'],['チ・カ・ホ','2','NOASIS 3.4（北3西4）',43.06447,141.35076],['チ・カ・ホ','3','sitatte sapporo（北2西3）',43.06422,141.35131],
   ['チ・カ・ホ','4','三井JP・赤れんがテラス（北2西4）',43.06414,141.35095],['チ・カ・ホ','5','北2西3',43.06347,141.35150,'ev'],['チ・カ・ホ','6','北海道ビル（北2西4）',43.06331,141.35123],
   ['チ・カ・ホ','7','富士眼鏡（北1西3）',43.06302,141.35161],['チ・カ・ホ','8','札幌グランドホテル（北1西4）',43.06303,141.35130,'ev'],['チ・カ・ホ','9','往時計台（北1西3）',43.06229,141.35178,'ev'],
   ['チ・カ・ホ','10','札幌ノースプラザ（北1西4）',43.06225,141.35150],['チ・カ・ホ','11','井門札幌ビル（大通西3）',43.06181,141.35190],['チ・カ・ホ','12','りそなビル（北1西4）',43.06178,141.35163,'ev'],
@@ -126,8 +126,8 @@ const UG_EXITS=[
   ['大通站','32','南1西1（北側）',43.06001,141.35570],['大通站','33','丸井今井 一條館',43.05976,141.35538],['大通站','37','シャンテ',43.05963,141.35577],['大通站','34','ジュンク堂（南1西1）',43.05933,141.35597],['大通站','36','南1西2（往狸小路）',43.05905,141.35556],
   ['ポールタウン','','4丁目プラザ（4PLA）前',43.05866,141.35240],['ポールタウン','','PARCO 前',43.05870,141.35272],['ポールタウン','','南2西4',43.05766,141.35264],['ポールタウン','','南2西3側（モユク）',43.05767,141.35298,'ev'],['ポールタウン','','狸小路 4丁目',43.05727,141.35264],['ポールタウン','','唐吉訶德前（南3西4）',43.05694,141.35283],['ポールタウン','','南3西3側',43.05694,141.35316],['ポールタウン','','南3西4 南側',43.05646,141.35295],['ポールタウン','','南3西3 南側',43.05648,141.35327],['ポールタウン','','都通り（南4西4）',43.05595,141.35309],
   ['薄野站','1','十字路口東北角',43.05597,141.35340],['薄野站','2','十字路口西北側',43.05576,141.35285],['薄野站','3','十字路口東南側',43.05544,141.35372],['薄野站','4','COCONO SUSUKINO 前',43.05543,141.35297,'ev'],['薄野站','5','COCONO SUSUKINO 東側',43.05524,141.35327],
-  ['札幌站','','南口 アピアドーム',43.06739,141.35052,'ev'],['札幌站','','北口 西側',43.06916,141.35026,'ev'],['札幌站','','北口 東側',43.06926,141.35132,'ev'],['札幌站','','JRタワー 東側',43.06803,141.35333],['札幌站','','東急百貨店側',43.06700,141.35351],['札幌站','','北4西1 ホクレン側',43.06657,141.35411],['札幌站','16','北口 NCO',43.06962,141.35335],
-  ['札幌站','','北4西4 國際大樓前',43.06593,141.35046],['チ・カ・ホ','','北4条西口',43.06622,141.35038],['チ・カ・ホ','','北3条西口',43.06524,141.35074],['札幌站','','北3西3 THE GATE HOTEL 前',43.06548,141.35119],
+  ['札幌站','','南口 アピアドーム',43.06739,141.35052,'ev'],['札幌站','','北口 西側',43.06916,141.35026,'ev'],['札幌站','','北口 東側',43.06926,141.35132,'ev'],['札幌站','18','JRタワー 東側',43.06803,141.35333],['札幌站','','東急百貨店側',43.06700,141.35351],['札幌站','23','ホクレンビル（北4西1）',43.06657,141.35411],['札幌站','16','北口 NCO',43.06962,141.35335],
+  ['札幌站','8','札幌國際大樓（北4西4）',43.06593,141.35046],['札幌站','3・6','北4条西口（北4西4）',43.06622,141.35038],['札幌站','10','往紅磚廳舍（北3西4）',43.06524,141.35074,'ev'],['札幌站','9','THE GATE HOTEL 前（北3西3）',43.06548,141.35119],
   ['バスセンター前站','1','大通東1',43.06073,141.35763]
 ].map(([st,n,w,lat,lng,x])=>({st,n,w,pos:{lat,lng},ev:x==='ev',es:x==='es',id:st+(n||w)}));
 /* 單獨的電梯（OpenStreetMap 標示） */
@@ -255,10 +255,14 @@ const UG_FIX=[
   [/(唐吉訶德|ドン.?キホーテ).*狸小路/i,{ex:'ポールタウン唐吉訶德前（南3西4）',s:'1'}],
   [/狸小路商店街/,{ex:'ポールタウン南2西3側（モユク）',s:'1–2'}],
   [/TNOC/,{ex:'ポールタウン狸小路 4丁目',s:'1'}],
-  [/赤れんがテラス/,{ex:'チ・カ・ホ4',s:'1'}],
+  /* hk107：官方圖標「直結」的大樓，地下直接進去 */
+  [/赤れんがテラス/,{ex:'チ・カ・ホ4',direct:true}],
+  [/sitatte/i,{ex:'チ・カ・ホ3',direct:true}],
+  [/KINOTOYA cafe 大通公園/i,{ex:'チ・カ・ホ13',direct:true}],
+  [/一粒庵|奥芝商店 駅前/,{ex:'札幌站23',direct:true}],
   [/檍/,{ex:'ポールタウン南3西3側',s:'2'}],
-  [/六花亭 札幌本店/,{ex:'チ・カ・ホ北4条西口',s:'5'}],
-  [/紅磚廳舍|舊本廳舍|旧本庁舎/,{ex:'チ・カ・ホ北3条西口',s:'4–5'}],
+  [/六花亭 札幌本店/,{ex:'札幌站3・6',s:'5'}],
+  [/紅磚廳舍|舊本廳舍|旧本庁舎/,{ex:'札幌站10',s:'4–5'}],
   [/大丸札幌|大丸 札幌|Stellar Place|ステラプレイス|アピア店/i,{inside:true}],
   [/Soul Store/i,{ex:'ポールタウン南3西3側',s:'6–7',alt:'或走地下到すすきの，搭市電到「資生館小学校前」，下車地面約 3 分。'}],
   [/La Giostra/i,{ex:'ポールタウン南3西3側',s:'7',alt:'或走地下到すすきの，搭市電到「資生館小学校前」，下車地面約 4 分。'}],
@@ -282,7 +286,7 @@ function ugInfo(o){
   const fx=ugFix(o),base={exit:n.e,m:n.m,note:ov.note||sd.note||'',roof:false,manual:false};
   if(fx&&fx.inside)return {...base,min:0,direct:true,inside:true};
   if(fx&&fx.ride)return {...base,min:ugHi(fx.s),s:fx.s,direct:false,ride:fx};
-  if(fx&&fx.ex){const e=UG_EXITS.find(x=>x.id===fx.ex);if(e)return {...base,exit:e,min:ugHi(fx.s),s:fx.s,direct:false,alt:fx.alt};}
+  if(fx&&fx.ex){const e=UG_EXITS.find(x=>x.id===fx.ex);if(e&&fx.direct)return {...base,exit:e,min:0,direct:true,force:true};if(e)return {...base,exit:e,min:ugHi(fx.s),s:fx.s,direct:false,alt:fx.alt};}
   const min=n.m<=45?0:walkMin(n.m),level=ov.level||sd.level||'';
   const direct=level?level==='direct':min===0;
   return {exit:n.e,m:n.m,min:direct?0:Math.max(1,min),direct,roof:level==='roof',note:ov.note||sd.note||'',manual:!!ov.level};
@@ -519,7 +523,7 @@ function pmListHTML(){
   <div class="px-regs">${Object.entries(PM_REGION).map(([k,v])=>`<button type="button" class="${k===reg&&!org.me?'on':''}" onclick="pmRegion('${k}')">${v[0]}</button>`).join('')}</div>
   ${all.length?all.map(o=>pmRow(o,O,day)).join(''):`<p class="pm-hint">${nf?'沒有符合的地點。':'這附近還沒有加入地點。'}</p>`}
   ${nf?`<button type="button" class="px-wide" onclick="pmClearF()">清除篩選，看全部</button>`:''}
-  <p class="pm-hint">走路 30 分以內照步行時間排；更遠的排在後面，寫開車時間。走路分鐘是估算，${SNOW_ADD}。</p>
+  <p class="pm-hint">走路 30 分以內照步行時間排；更遠的排在後面，寫開車時間。官方圖標示封閉的出口：札幌站 4、5 號，大通站 3、4、9 號，別走這幾個。走路分鐘是估算，${SNOW_ADD}。</p>
   <div class="edit-only"><button type="button" class="px-wide" onclick="placeMapAct('new')">＋ 在地圖上新增地點</button>${miss.length?`<div class="pm-unpinned"><h5>還沒標位置（${miss.length}）</h5><div class="pm-miss">${miss.map(o=>`<button type="button" onclick="placePickFor('${jsQuote(o.key)}')">${escHtml(o.name)}<small>標位置</small></button>`).join('')}</div></div>`:''}</div>${miss.length?`<p class="pm-hint travel-note">還有 ${miss.length} 個地點沒有位置，進入編輯模式可以標上去。</p>`:''}`;
 }
 function pmClearF(){mapUI.f={};Object.keys(mapUI.kinds).forEach(k=>mapUI.kinds[k]=1);pmRefresh();}
@@ -534,7 +538,7 @@ function _routeCalc(org,o,ev){
   if(u&&u.ride)return {ride:u.ride,far:d>30,direct};
   if(u&&u.inside&&near&&(nk||d<=8))return {inside:true,direct};
   if(!u||u.min>25||!near)return {far:d>30,direct};
-  const r=ugRoute(nk?{home:true}:{pos:org.pos},o.pos,{ev,only:u.s?u.exit:u.inside?UG_EXITS.find(e=>e.id==='札幌站南口 アピアドーム'):null});if(!r)return {far:d>30,direct};
+  const r=ugRoute(nk?{home:true}:{pos:org.pos},o.pos,{ev,only:u.s||u.force?u.exit:u.inside?UG_EXITS.find(e=>e.id==='札幌站南口 アピアドーム'):null});if(!r)return {far:d>30,direct};
   /* 查證過的地面分鐘數（範圍取大的來加總） */
   if(u.s&&r.exit===u.exit){const x=ugHi(u.s)-r.outS;r.surface+=x;r.total+=x;r.outS+=x;r.outT=u.s;r.alt=u.alt;if(nk)r.useSurface=false;}
   if(u.direct&&(u.inside||r.exit===u.exit)){r.surface-=r.outS;r.total-=r.outS;r.outS=0;}

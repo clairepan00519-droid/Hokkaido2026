@@ -805,6 +805,7 @@ async function initCloudSync(){
     try{if(fixHours100())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixCheckout101())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixTimes105())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{addSeico107();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(applyCustomIntros()&&typeof safeRenderDayContent==='function')safeRenderDayContent();}catch(e){console.warn(e);}
@@ -1249,18 +1250,25 @@ const MAPQ105={"奥芝商店 実家店": "スープカレー 奥芝商店 実家
 const SHOPS105=[
   ["moyuk SAPPORO", "狸小路旁的新商場，有平價雜貨和麵包店。", "狸小路・二條市場", ["室內", "雜貨", "麵包"], "約 10:00–20:00（各店不同，出發前確認）", "2023 年開幕，水族館 AOAO SAPPORO 就在樓上。可以逛 Donguri 麵包店、Standard Products（大創的質感雜貨）。", "2 樓也有 Tiger Curry 湯咖哩。"],
   ["TNOC THE STORE SAPPORO T4", "北海道品牌 TNOC，有雪靴和外套。", "狸小路・二條市場", ["雪靴", "服飾"], "時間沒查到，出發前確認", "標誌是一隻麋鹿，賣北海道生活用得到的衣服和雪靴。隔壁有同品牌的咖啡店。", "雪靴有沒有現貨、尺寸要到店裡看。在市電「狸小路」站旁邊。"],
-  ["Seicomart 必買清單", "北海道限定的橘色便利商店，熟食和自家牛奶很有名。", "札幌站～大通", ["便利商店", "零食"], "各店不同", "有「Hot Chef」熟食區的店可以買現做大飯糰、烤肉串、炸雞。其他推薦：自家牛奶、霜淇淋、山葵口味泡麵。離飯店近的一家在日本生命札幌大樓，大通ビッセ地下 2 樓也有。", "不是每家都有 Hot Chef。泡麵裡有肉塊的不能帶回台灣。"]
+  ["Seicomart 必買清單", "北海道限定的橘色便利商店，熟食和自家牛奶很有名。", "札幌站～大通", ["便利商店", "零食"], "各店不同", "有「Hot Chef」熟食區的店可以買現做大飯糰、烤肉串、炸雞。其他推薦：自家牛奶、霜淇淋、山葵口味泡麵。離飯店近的一家在日本生命札幌大樓，大通ビッセ地下 2 樓也有。", "想買的東西列在「指南」的購物清單，可以邊買邊打勾。不是每家都有 Hot Chef。泡麵裡有肉塊的不能帶回台灣。"]
 ];
 [[EATS105,'food'],[SHOPS105,'shopping']].forEach(([l,c])=>days[2].moreSpots.push(...l.map(([n,d,area,tags,hours,fullDesc,note])=>S(n,c,d,{tags,pool:true,eatArea:area,hours,fullDesc,note,mapQuery:MAPQ105[n]||n}))));
 days[5].spots.push(S("AEON Mall 札幌發寒店","shopping","白色戀人公園附近的大型商場，全部在室內。",{tags:["室內","免稅"],mapQuery:"イオンモール札幌発寒",eatArea:'圓山・場外市場・發寒',dur:"約2小時",hours:"專門店 10:00–21:00；1 樓餐廳 11:00–21:00；食品超市 8:00–23:00",note:"離白色戀人公園約 15 分。走路：JR「發寒」站約 5 分，地下鐵「宮の沢」站約 10–15 分。"+TAX_NOTE+"",fullDesc:"1 樓有無印良品、niko and…、Flying Tiger 和多家餐廳；2 樓有 Uniqlo、3COINS；3 樓有 ABC-MART、mont-bell、百元店 Seria 和美食街。用餐時間以外通常不太用排隊。2/9 從白色戀人公園出來，還有體力可以來這裡逛和吃晚餐。"}));
-days[8].spots.push(S("北一硝子三號館 煤油燈點燈","attraction","早上開門時，店員把 167 盞煤油燈一盞一盞點亮。",{tags:["煤油燈","早上限定"],mapQuery:"北一ホール 小樽",dur:"約1小時",hours:"9:00–17:30（L.O. 17:00）",note:"開門前約 8:40 到門口等，點燈大約 9:00–9:30。地址：堺町 7-26。這是 2/12 早上的 B 計畫，和先去志ん古二選一，前一天再決定。",fullDesc:"點燈的地方是館內的喫茶廳「北一ホール」，由石造倉庫改成。點燈後可以坐下來喝飲料，甜點推薦栗子蒙布朗。"}));
 days[9].spots.push(S("北海道神宮頓宮","attraction","市區裡的小神社，以求良緣、求子出名。",{tags:["神社","良緣"],mapQuery:"北海道神宮頓宮",dur:"約20分",note:"南 2 條東 3 丁目，離二條市場走路約 5 分，和圓山的北海道神宮不在同一個地方。",fullDesc:"北海道神宮的分社，1878 年設在現在的位置。門口有兩對狛犬：新的一對求戀愛，舊的一對是札幌最古老的狛犬，求安產和得子。逛二條市場時順路。"}));
+/* hk107：大丸。家人自己加過大丸就用那一張（照片、日期都在），沒有才用這張 */
+days[2].moreSpots.push(S('大丸札幌店','shopping','和札幌站相連的百貨公司，地下樓買甜點、便當和伴手禮最方便。',{tags:['百貨','伴手禮','不用走雪地'],pool:true,eatArea:'札幌站～大通',builtinDaimaru:true,hours:'10:00–20:00；8 樓餐廳街 11:00–22:00',mapQuery:'大丸札幌店',fullDesc:'就在 JR 札幌站南口旁，離日航札幌很近，下雪天也方便。地下 1 樓是食品樓層，可以一次買齊甜點、熟食和伴手禮；8 樓有餐廳街和寶可夢中心。',note:'想買免稅的話記得帶護照。'+TAX_NOTE}));
+function hasOwnDaimaru(){
+  const hit=(n,k)=>/大丸/.test(currentFieldValue(k,'name',n)||n||'')&&eatAreaStore[k]!=='none';
+  return Object.entries(customSpotsStore||{}).some(([i,a])=>(Array.isArray(a)?a:[]).some((s,j)=>s&&!s.deleted&&s.cat==='shopping'&&hit(s.name,`d${i}-c${j}`)&&!(hiddenFixedSpotsStore[i]||[]).includes(`d${i}-c${j}`)))||eatShopStore.some(c=>c&&!c.deleted&&c.kind==='shop'&&hit(c.name,'es:'+c.id));
+}
 days[2].moreSpots.forEach(sp=>{if(sp&&EAT_INTRO[sp.name])sp.fullDesc=EAT_INTRO[sp.name];});
 days[2].moreSpots.forEach(sp=>{const f=sp&&EAT_FACTS[sp.name];if(f){Object.assign(sp,f);if(/細節待補/.test(sp.fullDesc||''))sp.fullDesc=sp.desc;}});
 /* hk19：冬季祭典（加在各天景點最後面，原本景點的編號不變，筆記照片不會錯位）。2027 年日期待官方公布。 */
 days[2].spots.push(S("さっぽろ雪まつり（札幌雪祭）大通會場","attraction","大通公園一整排大型雪像，入夜點燈；通常在 2 月上旬舉辦約一週。",{tags:["祭典","夜間點燈"],dur:"約1–2小時",fullDesc:"札幌雪祭通常在 2 月上旬舉辦約一週，大通會場有大型雪像與雪雕，晚上點燈最漂亮；薄野會場是冰雕。2027 年的日期請以官方公布為準：如果 2/6 有舉辦，晚餐後從札幌站搭地下鐵或步行到大通即可；2/9、2/13 晚上也住札幌，可以再去。會場人多、地面結冰，穿防滑鞋。",mapQuery:"大通公園",link:"https://www.snowfes.com/",linkLabel:"雪祭官網",img:SCENE.doucho}));
 /* hk79：2/12 鱗友朝市改成南樽市場。新項目加在最後面，原本的用隱藏保留，照片筆記才不會對錯 */
 days[8].spots.push(S("南樽市場","attraction","小樽在地人買菜的市場，早餐到場內的「まんまる食堂」吃海鮮丼。",{tags:["早餐"],dur:"約1小時",hours:"約 9:00–18:00；週日休（まんまる食堂約 9:00–16:30）",note:"9:00 才開門，不能太早去。有店家賣完就提早收。資料是 2026/12 從網路查到的，出發前可打 0134-23-0722（市場）或 0134-24-8212（まんまる食堂）確認。",fullDesc:"被稱為「小樽市民的廚房」的市場，有鮮魚、乾物和熟食。場內的「市場のめしや まんまる食堂」有海鮮丼、生魚片定食和拉麵；在市場買的海膽或生魚片，也可以帶去請店家做成丼（有資料寫加 500 圓）。離 JR 南小樽站走路約 5–15 分。我們去的 2/12 是週五，有開。",mapQuery:"南樽市場 小樽市新富町12-1",img:SCENE.market}));
+/* hk107：一定要排在南樽市場後面（編號 d8-m3）。hk105 放在前面，南樽市場的照片筆記就跑到這張來了 */
+days[8].spots.push(S("北一硝子三號館 煤油燈點燈","attraction","早上開門時，店員把 167 盞煤油燈一盞一盞點亮。",{tags:["煤油燈","早上限定"],mapQuery:"北一ホール 小樽",dur:"約1小時",hours:"9:00–17:30（L.O. 17:00）",note:"開門前約 8:40 到門口等，點燈大約 9:00–9:30。地址：堺町 7-26。這是 2/12 早上的 B 計畫，和先去志ん古二選一，前一天再決定。",fullDesc:"點燈的地方是館內的喫茶廳「北一ホール」，由石造倉庫改成。點燈後可以坐下來喝飲料，甜點推薦栗子蒙布朗。"}));
 days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
 
 /* =====================================================================
@@ -2940,10 +2948,18 @@ let packData = migratePackCategoryNames(JSON.parse(localStorage.getItem('hokkaid
 window._packLive = packData;
 function persistPack(){ safeSetItem('hokkaido_pack', packData); }
 
-const defaultShopData = [{name:'白色戀人',qty:1,checked:false,img:null,cat:'souvenir',location:'新千歲機場／白色戀人公園'},{name:'六花亭 奶油葡萄夾心餅',qty:1,checked:false,img:null,cat:'souvenir',location:'札幌・小樽'},{name:'LeTAO 起司蛋糕',qty:1,checked:false,img:null,cat:'souvenir',location:'小樽'},{name:'ROYCE 生巧克力',qty:1,checked:false,img:null,cat:'souvenir',location:'新千歲機場'},{name:'北海道限定零食',qty:1,checked:false,img:null,cat:'souvenir',location:'新千歲機場'}];
+/* hk107：Seicomart 必買清單，加進購物清單（只加一次，刪掉不會再回來） */
+const SEICO_ITEMS=[["Hot Chef 炸雞（フライドチキン）", "店裡現炸，熱食區賣最好的一樣。有 Hot Chef 招牌的店才有"], ["Hot Chef 大飯糰（大きなおにぎり）", "現做的大飯糰，常見鮭魚、明太子美乃滋"], ["Hot Chef 豬排丼（カツ丼）", "現做熱食，中午和晚餐時間比較多"], ["Hot Chef 烤肉串", "熱食區，趁熱吃"], ["自家牛奶（とよとみ牛乳）", "北海道豐富町的牛奶，在當地喝，不帶回台灣"], ["北海道牛奶甜點（布丁、泡芙、優格）", "冷藏櫃，回飯店當宵夜"], ["北海道哈密瓜霜淇淋（メロンソフト）", "冰櫃。有資料寫夏季限定，2 月看到再買"], ["山葵鹽味泡麵（山わさび塩ラーメン）", "很嗆。帶回台灣前看成分，有肉塊的不能帶"], ["昆布湯烏龍麵（道産昆布だしうどん）", "泡麵區，湯頭清淡，長輩也適合"], ["瓜拿納汽水（ガラナ）", "北海道人從小喝的汽水，外地少見"], ["鮭魚乾（鮭とば）", "下酒零嘴，也可以當伴手禮"]].map(([name,location])=>({name,qty:1,checked:false,img:null,cat:'seicomart',location}));
+const defaultShopData = [{name:'白色戀人',qty:1,checked:false,img:null,cat:'souvenir',location:'新千歲機場／白色戀人公園'},{name:'六花亭 奶油葡萄夾心餅',qty:1,checked:false,img:null,cat:'souvenir',location:'札幌・小樽'},{name:'LeTAO 起司蛋糕',qty:1,checked:false,img:null,cat:'souvenir',location:'小樽'},{name:'ROYCE 生巧克力',qty:1,checked:false,img:null,cat:'souvenir',location:'新千歲機場'},{name:'北海道限定零食',qty:1,checked:false,img:null,cat:'souvenir',location:'新千歲機場'},...SEICO_ITEMS];
 let shopData = normalizeStructuredList('hokkaido_shop', JSON.parse(localStorage.getItem('hokkaido_shop')) || defaultShopData);
 function persistShop(){ safeSetItem('hokkaido_shop', shopData); }
-const SHOP_CATS = {supermarket:{label:'🛒 超市', color:'#2F538A'}, drugstore:{label:'💊 藥妝', color:'#3B7FC4'}, snack:{label:'🍬 零食飲料', color:'#3F6CC4'}, icecream:{label:'🍦 冰品', color:'#5AA9C9'}, souvenir:{label:'🎁 紀念品', color:'#3B559D'}};
+function addSeico107(){
+  const FLAG='mig::hk107';if(fieldOverrideStore[FLAG])return false;
+  const have=new Set(shopData.map(x=>x&&x.name)),add=SEICO_ITEMS.filter(x=>!have.has(x.name));
+  if(add.length){shopData=normalizeStructuredList('hokkaido_shop',[...shopData,...add]);persistShop();renderShopList();}
+  fieldOverrideStore[FLAG]='1';persistFieldOverrides();return add.length>0;
+}
+const SHOP_CATS = {supermarket:{label:'超市', color:'#2F538A'}, drugstore:{label:'藥妝', color:'#3B7FC4'}, snack:{label:'零食飲料', color:'#3F6CC4'}, icecream:{label:'冰品', color:'#5AA9C9'}, souvenir:{label:'紀念品', color:'#3B559D'}, seicomart:{label:'Seicomart', color:'#B4560F'}};
 
 const listSectionOpen = { pack:{}, shop:{supermarket:false, souvenir:false} };
 function toggleListSection(type, key){
@@ -3898,7 +3914,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk106-2026-12-30';
+const APP_VERSION='hk107-2026-12-30';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4217,6 +4233,7 @@ function collectSpots(filterFn){
     const add=(spot,key)=>{
       const di=(typeof spotDayOf==='function'?spotDayOf(key):null)??dayIdx;
       if((hiddenFixedSpotsStore[di]||[]).includes(key)||!filterFn(spot,di,key))return;
+      if(spot.builtinDaimaru&&hasOwnDaimaru())return;
       const name=currentFieldValue(key,'name',spot.name)||spot.name;
       out.push({dayIdx:di,key,cat:spot.cat,name,desc:currentFieldValue(key,'desc',spot.desc)||spot.desc||'',hours:currentFieldValue(key,'hours',spot.hours)||'',tags:spot.tags||[],nav:currentFieldValue(key,'mapQuery',null)||name,img:spotCoverFor(key,spot)});
     };
@@ -4595,6 +4612,7 @@ function eatAreaFor(o){
 }
 function naturalArea(o){
   const sp=typeof spotByKey==='function'?spotByKey(o.key):null;
+  if(/大丸/.test(o.name||''))return '札幌站～大通';
   return areaNow((sp&&sp.eatArea)||EAT_NAME_AREA[o.name]||EAT_DAY_AREA[o.dayIdx],o.key,(sp&&sp.name)||o.name)||null;
 }
 function stayGroups(){return allEatAreas().map(a=>({label:a,nav:AREA_ORIGIN[a]||a,dayIdxs:[]}));}
@@ -5120,7 +5138,7 @@ function shopCardHTML(it,i){
   const imgs=shopImgs(it),meta=SHOP_CATS[it.cat||'supermarket']||SHOP_CATS.supermarket;
   const many=imgs.length>1;
   const slides=imgs.length?imgs.map(src=>`<div class="shop-car-slide" data-src="${escAttr(src)}" onclick="openAttachModal(this.dataset.src)"><img src="${escAttr(src)}" alt="${escAttr(it.name)}" loading="lazy" draggable="false"></div>`).join(''):`<div class="shop-car-slide ph"><img src="${NAV_IC.shopping}" alt=""></div>`;
-  return `<article class="shop-card ${it.checked?'is-done':''}" data-shop="${i}"><div class="shop-car"><div class="shop-car-track">${slides}</div>${many?`<button type="button" class="shop-car-nav prev" onclick="shopCarMove(${i},-1)" aria-label="上一張">‹</button><button type="button" class="shop-car-nav next" onclick="shopCarMove(${i},1)" aria-label="下一張">›</button><div class="shop-car-dots">${imgs.map((_,k)=>`<i class="${k===0?'on':''}"></i>`).join('')}</div><span class="shop-car-count">1 / ${imgs.length}</span>`:''}<span class="shop-cat-tag" style="background:${meta.color}">${escHtml(meta.label.replace(/^\S+\s*/,''))}</span></div><div class="shop-card-body"><label class="shop-card-title"><input type="checkbox" ${it.checked?'checked':''} onchange="toggleShop(${i})"><span>${escHtml(it.name)}</span><em>× ${Number(it.qty)||1}</em></label>${it.location?`<p class="shop-card-note">${escHtml(it.location)}</p>`:''}</div></article>`;
+  return `<article class="shop-card ${it.checked?'is-done':''}" data-shop="${i}"><div class="shop-car"><div class="shop-car-track">${slides}</div>${many?`<button type="button" class="shop-car-nav prev" onclick="shopCarMove(${i},-1)" aria-label="上一張">‹</button><button type="button" class="shop-car-nav next" onclick="shopCarMove(${i},1)" aria-label="下一張">›</button><div class="shop-car-dots">${imgs.map((_,k)=>`<i class="${k===0?'on':''}"></i>`).join('')}</div><span class="shop-car-count">1 / ${imgs.length}</span>`:''}<span class="shop-cat-tag" style="background:${meta.color}">${escHtml(meta.label)}</span></div><div class="shop-card-body"><label class="shop-card-title"><input type="checkbox" ${it.checked?'checked':''} onchange="toggleShop(${i})"><span>${escHtml(it.name)}</span><em>× ${Number(it.qty)||1}</em></label>${it.location?`<p class="shop-card-note">${escHtml(it.location)}</p>`:''}</div></article>`;
 }
 function shopCarMove(i,dir){
   const t=document.querySelector(`.shop-card[data-shop="${i}"] .shop-car-track`);if(!t)return;
@@ -5141,7 +5159,7 @@ function setShopFilter(f){window._shopFilter=f;renderShopList();}
 function shopGalleryHTML(){
   const filter=window._shopFilter||'all';
   const counts={all:shopData.length};Object.keys(SHOP_CATS).forEach(k=>counts[k]=shopData.filter(x=>(x.cat||'supermarket')===k).length);
-  const chips=[['all','全部'],...Object.keys(SHOP_CATS).map(k=>[k,SHOP_CATS[k].label.replace(/^\S+\s*/,'')])].filter(([k])=>k==='all'||counts[k]>0).map(([k,l])=>`<button type="button" class="${filter===k?'on':''}" onclick="setShopFilter('${k}')">${escHtml(l)}<b>${counts[k]}</b></button>`).join('');
+  const chips=[['all','全部'],...Object.keys(SHOP_CATS).map(k=>[k,SHOP_CATS[k].label])].filter(([k])=>k==='all'||counts[k]>0).map(([k,l])=>`<button type="button" class="${filter===k?'on':''}" onclick="setShopFilter('${k}')">${escHtml(l)}<b>${counts[k]}</b></button>`).join('');
   const list=shopData.map((it,i)=>({it,i})).filter(x=>filter==='all'||(x.it.cat||'supermarket')===filter);
   const done=list.filter(x=>x.it.checked).length;
   if(!shopData.length)return '<div class="empty-art"><img src="images/art-shopping.webp" alt="" loading="lazy"><p>購物清單還是空的。<br>切到編輯模式新增項目與照片。</p></div>';
