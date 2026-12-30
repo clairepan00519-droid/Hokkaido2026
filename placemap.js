@@ -48,7 +48,7 @@ const PM_GEO=[
   [/白い恋人|白色戀人/,43.08870,141.27160],[/三上商店/,43.07154,141.32284],[/場外市場/,43.07062,141.32080],[/大丸/,43.06759,141.34960],
   [/花窗玻璃|ステンド/,43.19794,141.00243],[/雪あかり|雪燈/,43.19794,141.00300],[/LeTAO.*運河|ルタオ.*運河/i,43.19989,141.00085],[/志ん古|雷除/,43.18475,141.00768],[/南樽市場/,43.18237,141.00997],[/住吉神社/,43.18295,141.00323],[/音樂盒堂|オルゴール堂/,43.19040,141.00695],[/北一硝子/,43.19240,141.00710,1],[/堺町/,43.19350,141.00670,1],[/小樽運河/,43.19900,141.00200,1],
   [/北海道神宮/,43.05430,141.30780],[/圓山公園|円山公園/,43.05488,141.31399],[/中島公園/,43.04520,141.35480],[/藻岩山|もいわ山/,43.03254,141.33323],[/モエレ|莫埃來/,43.12249,141.43049],
-  [/新千歲機場|新千歳/,42.78768,141.67571],
+  [/新千歲機場|新千歳/,42.78765,141.68050],
   [/狸小路商店街/,43.05715,141.35120],[/唐吉訶德.*狸小路/,43.05697,141.35258],[/Stellar Place|ステラプレイス/,43.06810,141.35150],[/六花亭/,43.06618,141.34650],[/北菓樓|北菓楼/,43.06188,141.34893]
 ];
 function geoOf(name){const n=String(name||'');const h=PM_GEO.find(g=>g[0].test(n));return h?{pos:{lat:h[1],lng:h[2]},approx:!!h[3]}:null;}
@@ -346,9 +346,9 @@ function renderPlaceMapView(){
   document.body.appendChild(w);pmSync();
   pmSheet(mapUI.sel?'half':mapUI.sheet==='full'?'half':mapUI.sheet);pmBindGrab();renderPmSheet();renderPmChips();initPlaceMap();
 }
-function pmLeave(){mapUI.panel=null;navItinerary();}
+function pmLeave(){mapUI.panel=null;mapUI.play=false;navItinerary();}
 function openPlaceOnMap(key,pick){
-  mapUI.sel=key;mapUI.focusSel=true;mapUI.panel=null;
+  mapUI.sel=key;mapUI.focusSel=true;mapUI.panel=null;mapUI.play=false;
   const o=placeByKey(key);if(o)mapUI.kinds[o.kind]=1;
   if(typeof closeSpotDetail==='function')closeSpotDetail();
   activeDay='map';renderDayChips();renderDayContent();syncNavState();
@@ -372,6 +372,7 @@ function pmBindGrab(){
 }
 function renderPmChips(){
   const el=document.getElementById('pxChips');if(!el)return;const x=el.scrollLeft,all=Object.values(mapUI.kinds).every(Boolean);
+  if(mapUI.play){el.innerHTML=`<button type="button" class="day on" aria-pressed="true">寶可夢機台</button>`+Object.entries(PM_PLAY_G).map(([k,t])=>`<button type="button" onclick="pmPlayGo('${k}')">${t}</button>`).join('')+'<button type="button" onclick="pmPlayOff()">看全部店家</button>';return;}
   const di=pmDay(),dOn=pmDayOn();
   el.innerHTML=`<button type="button" class="day${dOn?' on':''}" aria-pressed="${dOn}" onclick="pmToggleDay()">${tripTodayIndex()===di?'今日行程':days[di].date+' 行程'}</button>`
    +Object.entries(PM_KIND).map(([k,v])=>`<button type="button" class="k ${!all&&mapUI.kinds[k]?'on':''}" aria-pressed="${!all&&!!mapUI.kinds[k]}" style="--c:${v.color}" onclick="pmToggleKind('${k}')"><i class="${k}"></i>${v.name}</button>`).join('')
@@ -396,12 +397,12 @@ function pmFit(pts,max=16.5){
   const map=mapUI.map;if(!map)return;const sh=document.getElementById('pxSheet'),b=sh?sh.offsetHeight:0;
   const cover=Math.min(b,innerHeight*.6);
   if(pts.length===1)map.setView(pts[0],Math.min(max,16.5));
-  else map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[30,100],paddingBottomRight:[70,cover+20],maxZoom:max});
+  else map.fitBounds(pts.map(p=>[p.lat,p.lng]),{paddingTopLeft:[30,100],paddingBottomRight:[96,cover+26],maxZoom:max});
 }
 /* ---- 抽屜內容：清單／小卡／圖層／家人 ---- */
 function renderPmSheet(){
-  const b=document.getElementById('pxBody');if(!b)return;const y=b.scrollTop,key=(mapUI.panel||'')+(mapUI.sel||'');
-  b.innerHTML=mapUI.panel==='layers'?pmLayersHTML():mapUI.panel==='family'?pmFamilyHTML():mapUI.sel&&placeByKey(mapUI.sel)?pmCardHTML(placeByKey(mapUI.sel)):pmListHTML();
+  const b=document.getElementById('pxBody');if(!b)return;const y=b.scrollTop,key=(mapUI.play?'play':'')+(mapUI.panel||'')+(mapUI.sel||'');
+  b.innerHTML=mapUI.play&&!mapUI.panel?pmPlayHTML():mapUI.panel==='layers'?pmLayersHTML():mapUI.panel==='family'?pmFamilyHTML():mapUI.sel&&placeByKey(mapUI.sel)?pmCardHTML(placeByKey(mapUI.sel)):pmListHTML();
   b.scrollTop=b.dataset.k===key?y:0;b.dataset.k=key;
 }
 function pmRow(o,org,day){
@@ -473,6 +474,59 @@ function pmLayersHTML(){
   <p class="pm-hint">出口位置與電梯依公開地圖和網站整理，現場請以指標為準。オーロラタウン 商店約 8:00–21:00、ポールタウン 約 10:00–20:00。</p>
   <a class="pm-extlink" href="https://uu-nippon.jp/gnomemap/sapporo_chika/index_zh.html#15/43.0618/141.3541" target="_blank" rel="noopener">札幌地下街詳細地圖 ↗<small>要看連通哪些大樓時用</small></a>`;
 }
+/* ---- hk95：ポケモンフレンダ 機台地圖（名單與時間由家人提供，2026/12/30） ---- */
+const PM_PLAY=[
+  {id:'pc',g:'sap',name:'寶可夢中心札幌',ja:'ポケモンセンターサッポロ',at:'大丸札幌店 8 樓',hours:'10:00–20:00',pos:{lat:43.06761,lng:141.34951},tip:'首選，玩機台兼逛商品，可以走站內',nk:'5–10'},
+  {id:'tq',g:'sap',name:'東急 アミューズパーク',ja:'さっぽろ東急百貨店',at:'東急百貨 9 樓',hours:'10:00–20:00',pos:{lat:43.06641,lng:141.35286},tip:'雪天方便，可以走地下通道',nk:'8–12'},
+  {id:'yd',g:'sap',name:'Yodobashi 多媒體札幌',ja:'ヨドバシカメラ マルチメディア札幌',at:'北 6 條西 5 丁目',hours:'9:30–22:00',pos:{lat:43.06846,lng:141.34773},tip:'晚餐後方便，最後一段在戶外',nk:'8–12'},
+  {id:'gg',g:'sap',name:'GiGO 札幌駅西口',ja:'GiGO 札幌駅西口',at:'WEST6、高架下',hours:'10:00–23:30',pos:{lat:43.06749,lng:141.34647},tip:'想晚點玩可以選這間，部分路段在戶外',nk:'12–18'},
+  {id:'ps',g:'cts',name:'寶可夢商店 新千歲機場店',ja:'ポケモンストア 新千歳空港店',at:'國內線航廈 2 樓，安檢外',hours:'8:00–20:00',pos:{lat:42.78759,lng:141.68027},tip:'2/4 到機場就能順便逛，記得留時間搭 16:30 接駁'},
+  {id:'ap',g:'cts',name:'APINA 新千歲機場店',ja:'アピナ 新千歳空港店',at:'國內線航廈 4 樓',hours:'平日 10:00–20:00；週六、週日／假日 9:00–20:00',pos:{lat:42.78726,lng:141.68031},tip:'遊戲場，可以一起玩其他機台'},
+  {id:'nw',g:'ota',name:'namco Wing Bay 小樽店',ja:'namco ウイングベイ小樽店',at:'Wing Bay 5 番街 3 樓',hours:'10:00–20:00',pos:{lat:43.18392,lng:141.02293},tip:'小樽想玩優先這間。從 OMO5 要搭車，在 JR 小樽築港站旁，有通道進商場'},
+  {id:'ae',g:'ota',name:'AEON 小樽店',ja:'イオン小樽店',at:'築港 11-6，Wing Bay 商場內',hours:'',pos:{lat:43.18439,lng:141.02172},tip:'同區備選，機台區的時間還沒確認'}
+].map(o=>({...o,key:'play:'+o.id,kind:'play',nav:o.ja}));
+const PM_PLAY_G={sap:'札幌站',cts:'新千歲機場',ota:'小樽 Wing Bay'};
+function openFrienda(){
+  if(typeof closeSpotDetail==='function')closeSpotDetail();
+  const i=typeof activeDay==='number'?activeDay:null;routeTouch();
+  mapUI.play=true;mapUI.playSel=null;mapUI.sel=null;mapUI.panel=null;mapUI.sheet='half';mapUI.wantDay=i;
+  mapUI.playG=i===0||i===10?'cts':null;
+  activeDay='map';renderDayChips();renderDayContent();syncNavState();
+  pmLocate();
+}
+function pmPlayOff(){mapUI.play=false;mapUI.playSel=null;pmSheet('min');pmRefresh();if(mapUI.map)mapUI.map.setView(PM_REGION[mapUI.region][1],PM_REGION[mapUI.region][2]);}
+function pmPlayMin(o){return goMin(pmOriginFor(o),o);}
+function pmPlaySorted(){
+  const me=pmOrigin().me;
+  return PM_PLAY.slice().sort((a,b)=>me?distM(myLoc,a.pos)-distM(myLoc,b.pos):0);
+}
+/* 一開始看哪一區：有定位看離我最近的；沒有就看那天在哪裡 */
+function pmPlayGroup(){
+  if(pmOrigin().me)return pmPlaySorted()[0].g;
+  return mapUI.playG||(mapUI.region==='otaru'?'ota':'sap');
+}
+function pmPlayFit(g=pmPlayGroup()){
+  const pts=PM_PLAY.filter(o=>o.g===g).map(o=>o.pos),m=pmOrigin().me&&distM(myLoc,pts[0])<4000?[myLoc]:g==='sap'?[PM_NIKKO.pos]:[];
+  pmFit([...pts,...m],17);
+}
+function pmPlayGo(g){mapUI.playG=g;mapUI.playSel=null;pmRefresh();pmPlayFit(g);const el=document.getElementById('pxg-'+g);if(el)el.scrollIntoView({block:'start'});}
+function pmPlayPick(id){
+  mapUI.playSel=mapUI.playSel===id?null:id;const o=PM_PLAY.find(x=>x.key===mapUI.playSel);if(mapUI.sheet!=='half')pmSheet('half');pmRefresh();
+  if(o&&mapUI.map){mapUI.map.setView(o.pos,Math.max(16.5,mapUI.map.getZoom()),{animate:false});pmCenter(o.pos);const el=document.getElementById('pxp-'+o.id);if(el)el.scrollIntoView({block:'nearest'});}
+}
+/* 不寫起點，Google 地圖會自己用手機現在的位置 */
+function pmPlayNav(o,min){return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(o.ja+' 北海道')+'&travelmode='+(min!=null&&min<=30?'walking':'transit');}
+function pmPlayHTML(){
+  const me=pmOrigin().me,list=pmPlaySorted();let gs=[...new Set(list.map(o=>o.g))];if(!me){const f=pmPlayGroup();gs=[f,...gs.filter(x=>x!==f)];}
+  const row=o=>{const org=pmOriginFor(o),m=pmPlayMin(o),on=mapUI.playSel===o.key,far=m>30;
+    const air=o.g==='cts'&&(!org.me||m>90),t=air&&!org.me?'在機場裡':m>90?'很遠，要搭車':!org.me&&o.nk&&pmIsNikko(org.pos)?`約 ${o.nk} 分`:`${m} 分`;
+    return `<div class="px-play${on?' on':''}" id="pxp-${o.id}"><button type="button" class="px-play-m" onclick="pmPlayPick('${o.key}')"><b>${escHtml(o.name)}</b><small>${escHtml(o.at)}</small><em>${o.hours?openChip(o)+`<span>${escHtml(o.hours)}</span>`:'<span>時間待確認</span>'}</em><small>${escHtml(o.tip)}</small></button>
+    <div class="px-play-s"><strong>${t}</strong><small>${air&&!org.me?'':`從${escHtml(org.label)}${m<=90?(far?'走路，建議搭車':'走路'):''}`}</small><a href="${escAttr(pmPlayNav(o,m))}" target="_blank" rel="noopener" aria-label="用 Google 地圖導航到${escAttr(o.name)}">導航</a></div>${on&&m<=90?`<div class="px-play-r">${pmRouteHTML(o)}</div>`:''}</div>`;};
+  return `<div class="px-head px-play-h"><img src="images/frienda-bird.webp" alt="" width="52" height="52"><span><b>寶可夢機台在哪裡</b><small>ポケモンフレンダ・${list.length} 家・${me?'從你現在的位置走':myLoc?'你離行程很遠，先從飯店算':'還沒定位，先從飯店算'}</small></span></div>
+  ${me?'':`<button type="button" class="px-wide" onclick="pmLocate()">用我現在的位置算</button>`}
+  ${gs.map(g=>`<h4 class="px-play-g" id="pxg-${g}">${PM_PLAY_G[g]}</h4>${list.filter(o=>o.g===g).map(row).join('')}`).join('')}
+  <p class="pm-hint">分鐘數用距離估算，不含商場裡上下樓和排隊；從日航札幌出發的分鐘數已含館內移動。雪地請多留時間。機台和時間可能會換，出發前再確認一次。</p>`;
+}
 /* ---- 地圖 ---- */
 async function initPlaceMap(){
   try{await loadLeaflet();}catch(e){const el=document.getElementById('placeMapLoading');if(el)el.textContent='地圖元件載入失敗，請重新整理再試。';return;}
@@ -491,14 +545,14 @@ async function initPlaceMap(){
   map.on('zoomend',()=>{drawPlaceMap();drawUnderground();});
   map.on('click',e=>{
     const p=mapUI.pick;
-    if(!p){if(mapUI.sel)placeMapDeselect();else if(mapUI.panel)pmPanel(mapUI.panel);else pmSheet('min');return;}
+    if(!p){if(mapUI.play){if(mapUI.playSel){mapUI.playSel=null;pmRefresh();}else pmSheet('min');return;}if(mapUI.sel)placeMapDeselect();else if(mapUI.panel)pmPanel(mapUI.panel);else pmSheet('min');return;}
     mapUI.pick=null;
     if(p.type==='set'){setPlacePos(p.key,e.latlng.lat,e.latlng.lng);mapUI.sel=p.key;_pmAll=null;showToast('已標好位置');pmSheet('half');pmRefresh();}
     else addEatShopAt(p.kind||null,e.latlng.lat,e.latlng.lng);
     updatePickBar();
   });
   const ld=document.getElementById('placeMapLoading');if(ld)ld.hidden=true;
-  setTimeout(()=>{try{map.invalidateSize();if(first&&pmDayOn()){pmDayRegion();pmRefresh();pmFitDay();}else if(s&&s.pos)pmCenter(s.pos);}catch(e){}},120);
+  setTimeout(()=>{try{map.invalidateSize();if(mapUI.play)pmPlayFit();else if(first&&pmDayOn()){pmDayRegion();pmRefresh();pmFitDay();}else if(s&&s.pos)pmCenter(s.pos);}catch(e){}},120);
   updatePickBar();pmRefresh();
   if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&mapUI.map===map){startWatch();}}).catch(()=>{});
 }
@@ -553,6 +607,12 @@ function pmCluster(list){
 function drawPlaceMap(){
   const map=mapUI.map;if(!map||!window.L||!mapUI.layer)return;
   mapUI.layer.clearLayers();pmLandmarks();
+  if(mapUI.play){
+    placeAll().filter(o=>o.kind==='stay'&&o.pos).forEach(o=>L.marker(o.pos,{icon:pmPin(o,false,false,0),zIndexOffset:300,title:o.name,alt:o.name}).addTo(mapUI.layer));
+    const z=map.getZoom(),seen=[];
+    PM_PLAY.slice().sort((a,b)=>(b.key===mapUI.playSel)-(a.key===mapUI.playSel)).forEach(o=>{const p=map.project(o.pos,z),hit=seen.some(q=>Math.abs(q.x-p.x)<110&&Math.abs(q.y-p.y)<50);seen.push(p);const on=o.key===mapUI.playSel;
+      L.marker(o.pos,{zIndexOffset:on?2000:1500,title:o.name,alt:o.name,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[44,44],iconAnchor:[22,22],html:`<div class="px-pp${on?' sel':''}"><img src="images/frienda-bird.webp" alt=""></div>${(z>=14&&!hit)||on?`<span class="px-lab">${escHtml(o.name)}</span>`:''}`})}).on('click',()=>{if(mapUI.playSel!==o.key)pmPlayPick(o.key);}).addTo(mapUI.layer);});
+    return;}
   const edit=currentUiMode()==='edit',dOn=pmDayOn(),stops=dOn?dayStopsOf(pmDay()):[],num=new Map();let n=0;
   stops.forEach(s=>{s.n=s.loose?0:++n;if(s.key&&!num.has(s.key))num.set(s.key,s.n);});
   const items=placeAll().filter(o=>o.pos&&pmPass(o)),solo=[],rest=[];
@@ -585,7 +645,7 @@ function drawUnderground(){
   UG_LIFTS.forEach(([a,b,t])=>L.marker([a,b],{zIndexOffset:-400,title:t,alt:t,icon:L.divIcon({className:'pm-pin-wrap',iconSize:[34,20],iconAnchor:[17,10],html:'<div class="px-ex ev lift">電梯</div>'})}).bindPopup(escHtml(t)).addTo(g));
 }
 function drawRoute(){
-  const g=mapUI.routeL;if(!g)return;g.clearLayers();const o=mapUI.sel&&placeByKey(mapUI.sel);if(!o||!o.pos)return;
+  const g=mapUI.routeL;if(!g)return;g.clearLayers();const o=mapUI.play?PM_PLAY.find(x=>x.key===mapUI.playSel):mapUI.sel&&placeByKey(mapUI.sel);if(!o||!o.pos)return;
   const r=pmRouteFor(o);if(!r||r.far)return;
   const surf=pts=>L.polyline(pts,{pane:'pmRoute',color:'#D9480F',weight:5,dashArray:'2 9',lineCap:'round',interactive:false}).addTo(g);
   if(!r.exit||r.useSurface){surf([r.org.pos,o.pos]);return;}
@@ -601,7 +661,7 @@ function selectPlace(key){
   pmRefresh();if(o&&o.pos&&mapUI.map){if(mapUI.map.getZoom()<15)mapUI.map.setZoom(15.5,{animate:false});pmCenter(o.pos);}
 }
 function placeMapDeselect(){mapUI.sel=null;pmSheet('min');pmRefresh();}
-function pmGoHotel(){const h=pmHotel();mapUI.from='home';mapUI.sel=null;mapUI.panel=null;pmSheet('min');if(mapUI.map){mapUI.map.setView(h.pos,16);pmCenter(h.pos);}pmRefresh();}
+function pmGoHotel(){mapUI.play=false;const h=pmHotel();mapUI.from='home';mapUI.sel=null;mapUI.panel=null;pmSheet('min');if(mapUI.map){mapUI.map.setView(h.pos,16);pmCenter(h.pos);}pmRefresh();}
 function pmRefresh(){if(!document.getElementById('pmFull'))return;renderPmChips();renderPmSheet();if(mapUI.map){drawPlaceMap();drawUnderground();drawRoute();drawMe();}}
 function placeMapRefresh(){_pmAll=null;pmRefresh();}
 /* ---- 編輯：標位置、新增地點 ---- */
@@ -645,6 +705,7 @@ function onLoc(first){
   if(c&&!near)showToast('你現在離行程地點很遠，先用飯店當起點');
   if(!document.getElementById('pmFull'))return;
   if(first||c)pmRefresh();else{drawMe();drawRoute();renderPmSheet();}
+  if(mapUI.play){if(c&&mapUI.map){mapUI.playSel=null;pmRefresh();pmPlayFit();}return;}
   if(c&&mapUI.map&&near){mapUI.sel=null;mapUI.panel=null;pmSheet('min');pmRefresh();const b=L.latLng(myLoc).toBounds(1150);pmFit([b.getSouthWest(),b.getNorthEast()],16);}
 }
 function pmLocate(){document.getElementById('pxLoc')?.classList.add('busy');startWatch(true);}
