@@ -196,7 +196,7 @@ function openState(text,when){
   const nx=rs.filter(r=>r[0]>now).sort((x,y)=>x[0]-y[0])[0];
   return {s:'closed',t:nx?`${f(nx[0])} 開`:'今天已打烊'};
 }
-function openChip(o){if(o.kind==='stay'||!o.hours)return '';const r=openState(o.hours);if(r.s==='?')return '';return `<i class="px-open ${r.s}${r.soon?' soon':''}">${r.s==='open'?(r.soon?'快打烊':'營業中'):'現在沒開'}・${escHtml(r.t)}</i>`;}
+function openChip(o){if(o.kind==='stay'||!o.hours)return '';const r=openState(o.hours);if(r.s==='?')return '';return `<i class="px-open ${r.s}${r.soon?' soon':''}">${r.s==='open'?(r.soon?'快打烊':'營業中'):(r.t==='停駛'?'這次搭不到':'現在沒開')}・${escHtml(r.t)}</i>`;}
 
 /* ---------- 地下判斷 ---------- */
 const UG_SEED={'寿司と炉端焼 四季花まる 北口店':{level:'direct',note:'店家公告：札幌站北口地下道 16 號出口直結（NCO札幌 B1）。'}};
