@@ -41,8 +41,8 @@ const PLACE_SEED={
 };
 /* 景點、住宿與其他店：用名稱關鍵字對應（前面的優先） */
 const PM_GEO=[
-  [/日航札幌/,43.06823,141.35249],[/水[之の][謌歌]/,42.77429,141.40344],[/湖の栖/,42.56527,140.83511],[/山鄉|山郷/,43.14675,141.13563,1],[/OMO5/i,43.19835,141.00053],
-  [/冰濤|氷濤/,42.77290,141.40140,1],[/支笏湖.*(散步|溫泉街|散策)|遊客中心/,42.77287,141.40395],
+  [/日航札幌/,43.06823,141.35249],[/水[之の][謌歌]/,42.77429,141.40344],[/湖の栖/,42.56564,140.83326],[/山鄉|山郷/,43.14675,141.13563,1],[/OMO5/i,43.19835,141.00053],
+  [/冰濤|氷濤/,42.77265,141.40275,1],[/支笏湖.*(散步|溫泉街|散策)|遊客中心/,42.77287,141.40395],
   [/紅磚廳舍|舊本廳舍|旧本庁舎/,43.06397,141.34805],[/薄野.*(冰雕|會場)|すすきの会場/,43.05515,141.35330],[/雪祭|雪まつり|大通公園/,43.06062,141.35330],[/カナモトホール/,43.06228,141.35554],
   [/花火/,42.56690,140.81810,1],[/燈光隧道/,42.56560,140.81740,1],[/足湯/,42.56548,140.81578],[/有珠山/,42.54121,140.85921,1],[/昭和新山|熊牧場/,42.54082,140.85897],[/サイロ|Silo/i,42.62602,140.79949],[/岡田屋/,42.56523,140.81878],[/洞爺湖溫泉街|溫泉街散步/,42.56475,140.81780],
   [/白い恋人|白色戀人/,43.08870,141.27160],[/三上商店/,43.07154,141.32284],[/場外市場/,43.07062,141.32080],[/大丸/,43.06759,141.34960],
@@ -321,7 +321,7 @@ function loadLeaflet(){
   });
   return window._leafletP;
 }
-function loadMapBase(){return window._mapBaseP||(window._mapBaseP=fetch('map-base.json?v=hk90').then(r=>{if(!r.ok)throw 0;return r.json();}).catch(()=>{window._mapBaseP=null;return null;}));}
+function loadMapBase(){return window._mapBaseP||(window._mapBaseP=fetch('map-base.json?v=hk94').then(r=>{if(!r.ok)throw 0;return r.json();}).catch(()=>{window._mapBaseP=null;return null;}));}
 function pmVisible(){return activeDay==='map'&&!!document.getElementById('view-itinerary')?.classList.contains('active');}
 /* 換頁、換日期都會呼叫：離開地圖頁就收起全螢幕 */
 function pmSync(){
@@ -486,7 +486,7 @@ async function initPlaceMap(){
   else if(mapUI.view)map.setView([mapUI.view.lat,mapUI.view.lng],mapUI.view.z);
   else map.setView(PM_REGION[mapUI.region][1],PM_REGION[mapUI.region][2]);
   const first=!mapUI.view&&!mapUI.focusSel;mapUI.focusSel=false;
-  loadMapBase().then(d=>{if(mapUI.map!==map)return;mapUI.baseTried=true;if(d){mapUI.baseB=d.r.map(r=>r.b);pmDrawBase(d,map);}pmTiles();});
+  loadMapBase().then(d=>{if(mapUI.map!==map)return;mapUI.baseTried=true;if(d){mapUI.baseB=d.r.filter(r=>r.id!=='over').map(r=>r.b);pmDrawBase(d,map);}pmTiles();});
   map.on('moveend',()=>{pmTiles();pmFollow();});
   map.on('zoomend',()=>{drawPlaceMap();drawUnderground();});
   map.on('click',e=>{
@@ -504,7 +504,7 @@ async function initPlaceMap(){
 }
 const PM_OSM='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 /* 內建地圖沒畫到的地方（機場、山鄉等）自動接線上地圖 */
-function pmCovered(){const b=mapUI.baseB,c=mapUI.map.getCenter();return !!b&&b.some(x=>c.lat>x[0]&&c.lat<x[2]&&c.lng>x[1]&&c.lng<x[3]);}
+function pmCovered(){const b=mapUI.baseB,c=mapUI.map.getCenter();return !!b&&mapUI.map.getZoom()<=12.5&&c.lat>42.1&&c.lat<43.75&&c.lng>140.1&&c.lng<142.2||!!b&&b.some(x=>c.lat>x[0]&&c.lat<x[2]&&c.lng>x[1]&&c.lng<x[3]);}
 function pmTiles(){
   const map=mapUI.map;if(!map)return;const need=mapUI.tiles||(!pmCovered()&&!!mapUI.baseTried);
   if(!need&&mapUI.tile){map.removeLayer(mapUI.tile);mapUI.tile=null;}
@@ -513,22 +513,30 @@ function pmTiles(){
 }
 window.addEventListener('online',()=>{if(mapUI.map&&mapUI.tile){mapUI.tile.redraw();pmLandmarks();}});
 window.addEventListener('offline',()=>{if(mapUI.map)pmLandmarks();});
-const PM_MARKS=[[43.0612,141.35645,'電視塔'],[43.0605,141.3493,'大通公園'],[43.06256,141.35359,'時計台'],[43.06397,141.34805,'紅磚廳舍'],[43.0676,141.3491,'大丸'],[43.0683,141.3515,'JR 札幌站'],[43.0594,141.3531,'三越'],[43.0586,141.3532,'PARCO'],[43.05508,141.35264,'COCONO'],[43.0556,141.3536,'薄野十字路口'],[43.0576,141.3535,'モユク'],[43.0580,141.3580,'二條市場'],[43.0453,141.3548,'中島公園'],[43.19812,140.9938,'JR 小樽站'],[43.1869,141.0078,'JR 南小樽站'],[42.56475,140.8178,'洞爺湖溫泉 巴士總站']];
+const PM_MARKS=[[43.0612,141.35645,'電視塔'],[43.0605,141.3493,'大通公園'],[43.06256,141.35359,'時計台'],[43.06397,141.34805,'紅磚廳舍'],[43.0676,141.3491,'大丸'],[43.0683,141.3515,'JR 札幌站'],[43.0594,141.3531,'三越'],[43.0586,141.3532,'PARCO'],[43.05508,141.35264,'COCONO'],[43.0556,141.3536,'薄野十字路口'],[43.0576,141.3535,'モユク'],[43.0580,141.3580,'二條市場'],[43.0453,141.3548,'中島公園'],[43.19812,140.9938,'JR 小樽站'],[43.1869,141.0078,'JR 南小樽站'],[42.56475,140.8178,'洞爺湖溫泉 巴士總站'],[42.56389,140.8146,'遊客中心・火山科學館'],[42.77722,141.40067,'散星湖寮',15.5],
+  /* 後兩個數字：從哪個縮放大小開始、到哪裡為止；w＝水域字、m＝山 */
+  [42.6180,140.8850,'洞爺湖',9.5,15,'w'],[42.5745,140.8250,'洞爺湖',14,19,'w'],[42.6010,140.8480,'中島',11.5,16],[42.5437,140.8390,'有珠山',11.5,17,'m'],[42.5425,140.8645,'昭和新山',13,18,'m'],[42.5120,140.7600,'噴火灣',10,15,'w'],[42.7550,141.3300,'支笏湖',9.5,14,'w'],[42.7705,141.3960,'支笏湖',14,19,'w'],[43.2050,141.0300,'小樽港',12,17,'w'],[43.2300,141.1500,'石狩灣',9,13.5,'w'],[43.1630,141.1700,'石狩灣',13,16,'w'],[43.0621,141.3544,'札幌',8,12,'c'],[43.1907,140.9947,'小樽',8,12.5,'c'],[42.5640,140.8170,'洞爺湖溫泉',9.5,13.5,'c'],[42.7740,141.4040,'支笏湖溫泉',9.5,13.5,'c'],[42.7877,141.6800,'新千歲機場',9,15,'c'],[42.8230,141.6510,'千歲',9,12.5,'c'],[43.1412,141.1555,'JR 錢函站',12,17]];
 function pmLandmarks(){
   const map=mapUI.map;if(!map)return;if(mapUI.lmL){map.removeLayer(mapUI.lmL);mapUI.lmL=null;}
-  if((mapUI.tile&&navigator.onLine)||map.getZoom()<14.5)return;
-  mapUI.lmL=L.layerGroup(PM_MARKS.map(([a,b,t])=>L.marker([a,b],{interactive:false,keyboard:false,pane:'pmUg',icon:L.divIcon({className:'px-lm',html:`<span>${t}</span>`,iconSize:[0,0]})}))).addTo(map);
+  if(mapUI.tile&&navigator.onLine)return;const z=map.getZoom(),vis=PM_MARKS.filter(([,,,lo=14.5,hi=19])=>z>=lo&&z<=hi);
+  mapUI.lmL=L.layerGroup(vis.map(([a,b,t,,,c])=>L.marker([a,b],{interactive:false,keyboard:false,pane:'pmUg',icon:L.divIcon({className:'px-lm'+(c?' '+c:''),html:`<span>${t}</span>`,iconSize:[0,0]})}))).addTo(map);
 }
 function pmDrawBase(d,map){
-  const rd=L.canvas({pane:'pmBase',padding:.3}),g=L.layerGroup();
+  const rd=L.canvas({pane:'pmBase',padding:.3}),g=L.layerGroup(),W=[];
   const dec=a=>{const o=[];let y=0,x=0;for(let i=0;i<a.length;i+=2){y+=a[i];x+=a[i+1];o.push([y/1e5,x/1e5]);}return o;};
-  const line=(arr,o)=>{if(arr.length)L.polyline(arr.map(dec),{renderer:rd,pane:'pmBase',interactive:false,lineCap:'round',lineJoin:'round',smoothFactor:1,...o}).addTo(g);};
-  const poly=(arr,o)=>{arr.forEach(a=>L.polygon(dec(a),{renderer:rd,pane:'pmBase',interactive:false,stroke:false,fillOpacity:1,...o}).addTo(g));};
+  /* w＝放到 16 時的粗細；lo＝縮到比這更小就不畫 */
+  const line=(arr,color,w,lo=0)=>{if(arr&&arr.length){const l=L.polyline(arr.map(dec),{renderer:rd,pane:'pmBase',interactive:false,lineCap:'round',lineJoin:'round',smoothFactor:1,color,weight:w});W.push([l,w,lo]);}};
+  const poly=(arr,o)=>{(arr||[]).forEach(a=>L.polygon(Array.isArray(a[0])?a.map(dec):dec(a),{renderer:rd,pane:'pmBase',interactive:false,stroke:false,fillOpacity:1,...o}).addTo(g));};
   const R=d.r;
-  R.forEach(r=>{poly(r.pk,{fillColor:'#D9EBCF'});poly(r.wa,{fillColor:'#B9D6EE'});line(r.wl,{color:'#B9D6EE',weight:3});});
-  R.forEach(r=>poly(r.bd,{fillColor:'#E0DCD6'}));
-  R.forEach(r=>{line(r.mi,{color:'#fff',weight:3});line(r.se,{color:'#fff',weight:5});line(r.ma,{color:'#F6D9A6',weight:6});line(r.ra,{color:'#8A8F99',weight:2});line(r.tr,{color:'#A8ADB6',weight:1.5});});
-  g.addTo(map);mapUI.baseL=g;map.attributionControl.addAttribution(PM_OSM).addAttribution('Overture Maps');
+  R.forEach(r=>poly(r.pk,{fillColor:'#DCEBD2'}));
+  R.forEach(r=>{poly(r.wa,{fillColor:'#A9CFEC'});line(r.wl,'#A9CFEC',3,11);});
+  R.forEach(r=>{line(r.sv,'#fff',1.6,14.5);line(r.mi,'#fff',3.4,12.5);line(r.se,'#E0D9CB',7,12.5);line(r.se,'#fff',5,11);line(r.ma,'#E2BE82',8,12.5);line(r.ma,'#F6D9A6',6);line(r.ra,'#8A8F99',2);line(r.tr,'#A8ADB6',1.5,13);});
+  R.forEach(r=>poly(r.bd,{fillColor:'#DAD5CD'}));
+  /* 線的粗細跟著縮放走，縮小看全景才不會糊成一團 */
+  const fit=()=>{const z=map.getZoom(),k=Math.min(1.5,Math.max(.22,Math.pow(1.42,z-16)));W.forEach(([l,w,lo])=>{if(z<lo){if(g.hasLayer(l))g.removeLayer(l);}else{l.setStyle({weight:Math.max(.8,w*k)});if(!g.hasLayer(l))g.addLayer(l);}});
+    W.forEach(([l])=>{if(g.hasLayer(l))l.bringToFront();});};
+  fit();g.addTo(map);map.on('zoomend',fit);
+  mapUI.baseL=g;map.attributionControl.addAttribution(PM_OSM).addAttribution('Overture Maps');
 }
 function pmPin(o,sel,dim,num){
   const v=isVisited(o.key),z=mapUI.map.getZoom(),lab=sel||z>=17||(o.kind==='stay'&&z>=14)||num;
