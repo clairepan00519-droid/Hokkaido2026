@@ -873,6 +873,13 @@ function fixBreakfast119(){
     const n=l.join('\n');if(n!==t){timelineStore[k]=n;ch=true;}});
   if(ch)persistTimeline();fieldOverrideStore[FLAG]='1';persistFieldOverrides();return ch;
 }
+/* hk124：2/12 早餐加三角市場。家人存過的時間表只換「07:30 飯店早餐」那一行，做一次 */
+function addSankaku124(){
+  const FLAG='mig::hk124';if(fieldOverrideStore[FLAG])return false;let ch=false;
+  ['8','8_A','8_B'].forEach(k=>{const t=timelineStore[k];if(typeof t!=='string'||/三角市場/.test(t))return;
+    const n=t.replace(/^07:30 飯店早餐.*$/m,()=>timelineSeed(8).split('\n').slice(0,3).join('\n'));if(n!==t){timelineStore[k]=n;ch=true;}});
+  if(ch)persistTimeline();fieldOverrideStore[FLAG]='1';persistFieldOverrides();return ch;
+}
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
   try{
@@ -886,6 +893,7 @@ async function initCloudSync(){
     try{if(fixCheckout101())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixTimes105())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixBreakfast119())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(addSankaku124())safeRenderDayContent();}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
@@ -1359,6 +1367,8 @@ OLD_BUILTIN_TEXTS.add('小樽在地人買菜的市場，早餐到場內的「ま
 days[8].spots.push(S("南樽市場","attraction","小樽在地人買菜的市場，可以逛一逛、買點小吃。",{tags:["在地市場"],dur:"約1小時",hours:"約 9:00–18:00；週日休（まんまる食堂約 9:00–16:30）",note:"9:00 才開門，不能太早去。有店家賣完就提早收。資料是 2026/12 從網路查到的，出發前可打 0134-23-0722（市場）或 0134-24-8212（まんまる食堂）確認。",fullDesc:"被稱為「小樽市民的廚房」的市場，有鮮魚、乾物和熟食。場內的「市場のめしや まんまる食堂」有海鮮丼、生魚片定食和拉麵；在市場買的海膽或生魚片，也可以帶去請店家做成丼（有資料寫加 500 圓）。離 JR 南小樽站走路約 5–15 分。我們去的 2/12 是週五，有開。",mapQuery:"南樽市場 小樽市新富町12-1",img:SCENE.market}));
 /* hk107：一定要排在南樽市場後面（編號 d8-m3）。hk105 放在前面，南樽市場的照片筆記就跑到這張來了 */
 days[8].spots.push(S("北一硝子三號館 煤油燈點燈","attraction","早上開門時，店員把 167 盞煤油燈一盞一盞點亮。",{tags:["煤油燈","早上限定"],mapQuery:"北一ホール 小樽",dur:"約1小時",hours:"9:00–17:30（L.O. 17:00）",note:"8:40 前到門口等。約 8:45 開門開始點燈，到 9:00–9:30 之間點完。一般客人可以進去看，不用門票也不能訂位，看完點杯飲料就好；拍照不要開閃光燈。地址：堺町 7-26。這是 2/12 早上的 B 計畫，和先去志ん古二選一，前一天再決定。",fullDesc:"點燈的地方是館內的喫茶廳「北一ホール」，由石造倉庫改成。點燈後可以坐下來喝飲料，甜點推薦栗子蒙布朗。"}));
+/* hk124：三角市場排進 2/12 早餐；家人自己改過日期的優先 */
+days[2].moreSpots.find(sp=>sp&&sp.name==='小樽 三角市場').planDay=8;
 days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
 /* hk123：二條市場（2/6、2/9 都出現同一張卡）。五家店是它的副景點：不列在吃·北海道，但編號不變，照片、筆記、地圖都照舊 */
 days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[5],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/scene-crab.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
@@ -4141,7 +4151,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk123-2026-12-31';
+const APP_VERSION='hk124-2026-12-31';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5006,6 +5016,11 @@ function accountKey(){
 /* (v54 已改寫) */
 const SURPRISE_LABEL={tip:'小知識',joke:'笑話',photo:'旅程照片'};
 function closeSurprise(){document.getElementById('surpriseCard')?.remove();}
+/* hk124：點小驚喜卡片以外的地方就關掉；滑動頁面不算 */
+(()=>{let d=null;const c=()=>document.getElementById('surpriseCard');
+  document.addEventListener('pointerdown',e=>{const k=c();d=k&&!k.contains(e.target)?[e.clientX,e.clientY]:null;},true);
+  document.addEventListener('pointercancel',()=>{d=null;},true);
+  document.addEventListener('pointerup',e=>{const p=d;d=null;if(p&&Math.hypot(e.clientX-p[0],e.clientY-p[1])<10)closeSurprise();},true);})();
 /* (v54 已改寫) */
 /* 內容庫管理（指南頁，只在編輯模式出現） */
 /* hk37：小驚喜管理改成全螢幕頁（⚙️ 與指南頁都能打開），可依類型、日子、關鍵字篩選 */
@@ -5243,7 +5258,7 @@ function planOf(key){
   const v=eatPlanStore[key];
   if(v==='none')return null;
   if(typeof v==='number'&&days[v])return v;
-  const pooled=spotByKey(key); if(pooled&&pooled.pool)return null; /* 吃·札幌名單：預設不排入任何一天 */
+  const pooled=spotByKey(key); if(pooled&&pooled.pool)return pooled.planDay??null; /* 吃·札幌名單：預設不排入任何一天 */
   const m=String(key).match(/^d(\d+)-/);
   return m&&days[Number(m[1])]?Number(m[1]):null;
 }
@@ -6888,7 +6903,9 @@ const DAY_TIMELINE=[
 16:00 入住 OMO5小樽
 17:30 小樽雪あかりの路｜運河、手宮線點燈
 19:30 晚餐`,
-`07:30 飯店早餐｜6:30–10:00 供應，吃飽再出門
+`07:00 飯店早餐｜6:30–10:00 供應；先吃一點，留肚子吃海鮮丼
+07:40 走路往三角市場｜約 10 分，路滑慢慢走
+07:50 小樽 三角市場 早餐｜海鮮丼；武田約 7:00 開、滝波食堂 8:00 開
 08:30 計程車往元祖雷除志ん古｜先去買，賣完就收
 08:45 元祖雷除志ん古｜麻糬、和菓子
 09:05 往南樽市場｜都在南小樽這一帶，路滑就搭計程車
@@ -6954,7 +6971,9 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 19:00 晚餐｜札幌吃逛地圖「只看不用走雪地」
 20:30 札幌雪祭 薄野會場冰雕（可選）｜南 4–6 條，點燈到 23:00；大通到 22:00。風雪大就不去`}],
 8:[
-  {id:'A',name:'先去志ん古',sub:'飯店吃完早餐，先買麻糬，再去南樽市場、住吉神社，中午逛堺町通',level:'麻糬最買得到',tl:`07:30 飯店早餐｜6:30–10:00 供應，吃飽再出門
+  {id:'A',name:'先去志ん古',sub:'飯店和三角市場吃早餐，先買麻糬，再去南樽市場、住吉神社，中午逛堺町通',level:'麻糬最買得到',tl:`07:00 飯店早餐｜6:30–10:00 供應；先吃一點，留肚子吃海鮮丼
+07:40 走路往三角市場｜約 10 分，路滑慢慢走
+07:50 小樽 三角市場 早餐｜海鮮丼；武田約 7:00 開、滝波食堂 8:00 開
 08:30 計程車往元祖雷除志ん古｜先去買，賣完就收
 08:45 元祖雷除志ん古｜麻糬、和菓子
 09:05 往南樽市場｜都在南小樽這一帶，路滑就搭計程車
@@ -6967,7 +6986,9 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 14:30 回飯店休息
 17:30 雪あかりの路再逛一次（可選）
 19:00 晚餐`},
-  {id:'B',name:'先看煤油燈點燈',sub:'開門時看北一硝子三號館點燈，再去志ん古、南樽市場',level:'志ん古可能賣完',tl:`07:30 飯店早餐｜6:30–10:00 供應，吃飽再出門
+  {id:'B',name:'先看煤油燈點燈',sub:'三角市場吃早餐，開門時看北一硝子三號館點燈，再去志ん古、南樽市場',level:'志ん古可能賣完',tl:`07:00 飯店早餐｜6:30–10:00 供應；先吃一點，留肚子吃海鮮丼
+07:40 走路往三角市場｜約 10 分，路滑慢慢走
+07:50 小樽 三角市場 早餐｜海鮮丼；武田約 7:00 開、滝波食堂 8:00 開
 08:25 計程車往北一硝子三號館｜約 5–10 分
 08:40 北一硝子三號館 門口等開門
 08:45 北一硝子三號館 煤油燈點燈｜約 8:45 開門開始點，167 盞燈一盞一盞點亮；坐下來喝飲料、吃栗子蒙布朗
@@ -7503,7 +7524,7 @@ const BACK_PRESET={
   5:{place:'湖の栖 早餐',target:'08:00',travel:0,wait:0,checkout:0,bf:0,tip:'這天在飯店待到退房時間，不用早起；退房後逛溫泉街，12:40 在東町搭巴士'},
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'場外市場是可選的，不去就不用早起。地下鐵＋走路約 25 分；計程車約 15 分'},
   7:{place:'錢函站（搭 JR 往小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
-  8:{place:'元祖雷除志ん古',target:'08:45',travel:15,wait:0,checkout:0,bf:60,tip:'早餐先在飯店吃（6:30 開始）；計程車約 10 分；南樽市場 9:00 才開。選 B（先看煤油燈）的話，目標改成 08:40 北一硝子三號館'},
+  8:{place:'元祖雷除志ん古',target:'08:45',travel:15,wait:0,checkout:0,bf:90,tip:'早餐先在飯店吃一點（6:30 開始），7:40 走去三角市場吃海鮮丼；計程車約 10 分；南樽市場 9:00 才開。選 B（先看煤油燈）的話，目標改成 08:40 北一硝子三號館'},
   9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'飯店這天沒有含早餐，前一晚先買好；OMO5 走到小樽站約 15 分，下雪路滑'},
   10:{place:'飯店大門（計程車往莫埃來沼公園）',target:'08:25',travel:0,wait:5,checkout:15,tip:'莫埃來沼公園玻璃金字塔 9:00 開；最晚 11:30 要搭 JR 去機場，下大雪就不去'}
 };
