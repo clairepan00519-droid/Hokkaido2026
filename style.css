@@ -3614,3 +3614,7 @@ body.large-text .gl-row{grid-template-columns:64px minmax(0,1fr);gap:9px;}body.l
 #curryBird .cb-x{flex:none;width:48px;height:48px;font-size:17px;color:#3F4C70;}
 @keyframes cbIn{from{transform:translate(60px,120px) rotate(6deg);opacity:0;}to{transform:none;opacity:1;}}
 @media (prefers-reduced-motion:reduce){#curryBird{animation:none;}}
+
+/* hk122 */
+#curryBird i{display:inline-block;font-style:normal;white-space:nowrap;}
+.book-chip.backup{background:#E3E7EF;color:#3F4654;}

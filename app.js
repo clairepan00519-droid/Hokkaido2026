@@ -1338,6 +1338,11 @@ days[5].spots.push(S("AEON Mall 札幌發寒店","shopping","白色戀人公園�
 days[9].spots.push(S("北海道神宮頓宮","attraction","市區裡的小神社，以求良緣、求子出名。",{tags:["神社","良緣"],mapQuery:"北海道神宮頓宮",dur:"約20分",note:"南 2 條東 3 丁目，離二條市場走路約 5 分，和圓山的北海道神宮不在同一個地方。",fullDesc:"北海道神宮的分社，1878 年設在現在的位置。門口有兩對狛犬：新的一對求戀愛，舊的一對是札幌最古老的狛犬，求安產和得子。逛二條市場時順路。"}));
 /* hk107：大丸。家人自己加過大丸就用那一張（照片、日期都在），沒有才用這張 */
 days[2].moreSpots.push(S('大丸札幌店','shopping','和札幌站相連的百貨公司，地下樓買甜點、便當和伴手禮最方便。',{tags:['百貨','伴手禮','不用走雪地'],pool:true,eatArea:'札幌站～大通',builtinDaimaru:true,hours:'10:00–20:00；8 樓餐廳街 11:00–22:00',mapQuery:'大丸札幌店',fullDesc:'就在 JR 札幌站南口旁，離日航札幌很近，下雪天也方便。地下 1 樓是食品樓層，可以一次買齊甜點、熟食和伴手禮；8 樓有餐廳街和寶可夢中心。',note:'想買免稅的話記得帶護照。'+TAX_NOTE}));
+/* hk122：一定要接在大丸後面，前面的編號才不會變 */
+days[2].moreSpots.push(S('スープカレーKING セントラル店','food','濃厚湯頭的代表店，動物系與海鮮系雙湯頭，在地下 1 樓。',{tags:['湯咖哩'],pool:true,eatArea:'狸小路・二條市場',hours:'午 11:30–15:30、晚 17:30–21:30',mapQuery:'SOUP CURRY KING セントラル店 札幌',fullDesc:'濃厚湯頭的代表店，用動物系與海鮮系的雙湯頭，雞腿、角煮、蔬菜都穩，第一次吃可以選這家。\nGoogle 4.5／食べログ 3.67，百名店（2026/12 的分數）。',note:'只收現金，不接受預約。南 2 條西 3 丁目 13-4 カタオカビル 地下 1 樓。電話 011-213-1230。'}));
+/* hk122：湯咖哩的備選店：卡片標「備選」，「幫我選」排在核心店後面 */
+const BACKUP_SHOPS=new Set(['Rojiura Curry SAMURAI. アピア店','Tiger Curry 赤れんがテラス店','Soup Curry SHO-RIN','Hiri hiri 2號店','スープカレーGARAKU 札幌本店']);
+function isBackupShop(key){const s=spotByKey(key);return !!s&&BACKUP_SHOPS.has(s.name);}
 function hasOwnDaimaru(){
   const hit=(n,k)=>/大丸/.test(currentFieldValue(k,'name',n)||n||'')&&eatAreaStore[k]!=='none';
   return Object.entries(customSpotsStore||{}).some(([i,a])=>(Array.isArray(a)?a:[]).some((s,j)=>s&&!s.deleted&&s.cat==='shopping'&&hit(s.name,`d${i}-c${j}`)&&!(hiddenFixedSpotsStore[i]||[]).includes(`d${i}-c${j}`)))||eatShopStore.some(c=>c&&!c.deleted&&c.kind==='shop'&&hit(c.name,'es:'+c.id));
@@ -2281,7 +2286,7 @@ function sn(t){return String(t||'').normalize('NFKC').toLocaleLowerCase('zh-Hant
 const SEARCH_ALIAS=[
   ['世壱屋','世一屋','世壹屋','海膽 世一'],['だるま','達磨','達摩'],['ドン・キホーテ','唐吉訶德','唐吉軻德','唐吉柯德','驚安殿堂','donki','激安'],['白い恋人','shiroi koibito','shiroikoibito','石屋製菓','ishiya','白色戀人','白之戀人','白色恋人'],['大丸','大玩'],
   ['奥芝','奧芝','okushiba'],['春楡','春榆','harunire'],['森彦','森彥','morihiko','morihico'],['六花亭','rokkatei'],['北菓楼','北菓樓','北果樓','kitakaro'],['ルタオ','LeTAO','小樽洋菓子舖'],['四季花まる','根室花まる','花丸','花まる','hanamaru'],
-  ['GARAKU','ガラク'],['ラマイ','ramai','拉麥'],['KUJIRA','クジラ','鯨魚'],['JÉLI','モンジェリ','mont jeli','蒙杰利'],['La Giostra','ジョストラ'],['White Cosy','ホワイトコージ','四葉','よつ葉','yotsuba'],['佐々木','佐佐木','sasaki'],['檍','あおき','aoki'],['一粒庵','ichiryuan'],['おだし食堂','odashi'],
+  ['GARAKU','ガラク'],['スープカレーKING','soup curry king','キング','セントラル'],['ラマイ','ramai','拉麥'],['KUJIRA','クジラ','鯨魚'],['JÉLI','モンジェリ','mont jeli','蒙杰利'],['La Giostra','ジョストラ'],['White Cosy','ホワイトコージ','四葉','よつ葉','yotsuba'],['佐々木','佐佐木','sasaki'],['檍','あおき','aoki'],['一粒庵','ichiryuan'],['おだし食堂','odashi'],
   ['AEON','永旺','イオン'],['Stellar Place','ステラプレイス','史黛拉'],['Seicomart','セイコーマート','小七以外'],['狸小路','tanukikoji','貍小路'],['薄野','すすきの','susukino'],['煤油燈','北一硝子','kitaichi'],['志ん古','しんこ','shinko'],['まんまる','manmaru'],['味覺園','味覚園'],
   ['モエレ沼','莫埃來沼','莫埃來','moere'],['藻岩山','もいわ','moiwa'],['中島公園','nakajima'],['紅磚','赤れんが','赤煉瓦','道廳','道庁'],['雪まつり','雪祭','snow festival'],['二條市場','二条市場','nijo'],['場外市場','jogai'],['有珠山','usuzan'],['レイクスイート','湖の栖','湖之栖'],['水の謌','水之謌','mizu no uta'],['寶可夢','ポケモン','pokemon'],['ジンギスカン','成吉思汗','羊肉燒烤','蒙古烤肉'],['スープカレー','soup curry','湯咖哩','湯咖喱']
 ].map(g=>g.map(sn));
@@ -4129,7 +4134,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk121-2026-12-31';
+const APP_VERSION='hk122-2026-12-31';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4167,7 +4172,7 @@ function cancelledHTML(i){
   return `<div class="cancel-box"><h4>這次去不了</h4>${list.map(o=>`<div class="cancel-card" id="spot-card-${o.key}"><img src="${escAttr(coverUrlFor(o.key,o.spot)||FALLBACK_IMAGE)}" alt="" loading="lazy" onerror="imageErrorFallback(this)"><div><b>已取消</b><h5>${escHtml(currentFieldValue(o.key,'name',o.spot.name)||o.spot.name)}</h5><p>${wrapWords(currentFieldValue(o.key,'hours',o.spot.hours)||'')}</p></div></div>`).join('')}</div>`;
 }
 function closedChipHTML(key){const o=typeof spotByKey==='function'?spotByKey(key):null;return o&&/有珠山(纜車|ロープウェイ)/.test(o.name||'')?'<span class="book-chip stop">停駛</span>':'';}
-function statusChipHTML(key){const m=marksFor(key),s=BOOK_STATUS[m.status];return closedChipHTML(key)+(s?`<span class="book-chip ${s.cls}">${s.label}</span>`:'');}
+function statusChipHTML(key){const m=marksFor(key),s=BOOK_STATUS[m.status];return closedChipHTML(key)+(isBackupShop(key)?'<span class="book-chip backup">備選</span>':'')+(s?`<span class="book-chip ${s.cls}">${s.label}</span>`:'');}
 function marksBoxHTML(key){
   const m=marksFor(key),s=BOOK_STATUS[m.status];
   const has=!!(s||m.info||m.remind);
@@ -6100,6 +6105,7 @@ const TABELOG={
  "パフェ、珈琲、酒、佐々木": "A0101/A010102/1057627",
  "MÓNT・JÉLI. CAKE SHOP": "A0101/A010104/1010297",
  "スープカレーGARAKU 札幌本店": "A0101/A010102/1082918",
+ "スープカレーKING セントラル店": "A0101/A010102/1055662",
  "奥芝商店 実家店": "A0101/A010102/1074595",
  "奥芝商店 おくしばぁちゃん": "A0101/A010105/1047363",
  "Hiri hiri 2號店": "A0101/A010101/1004285",
@@ -6263,10 +6269,10 @@ function openPick(kind,day){
 function curryBird(on){
   document.getElementById('curryBird')?.remove();const h=document.getElementById('pickSheet');if(!on||!h)return;
   const el=document.createElement('div');el.id='curryBird';el.setAttribute('role','dialog');el.setAttribute('aria-label','聰明的雪雀');
-  el.innerHTML=`<button type="button" class="cb-ask" onclick="askCurryBird()"><img src="images/mood-excited.webp" alt=""><span>你要問問聰明的雪雀嗎？<small>點我看湯咖哩指南</small></span></button><button type="button" class="cb-x" aria-label="不用了" onclick="curryBird(false)">✕</button>`;
+  el.innerHTML=`<button type="button" class="cb-ask" onclick="askCurryBird()"><img src="images/mood-excited.webp" alt=""><span><i>你要問問</i><i>聰明的雪雀嗎？</i><small>點我看湯咖哩指南</small></span></button><button type="button" class="cb-x" aria-label="不用了" onclick="curryBird(false)">✕</button>`;
   document.body.appendChild(el);
 }
-function askCurryBird(){curryBird(false);openAttachModal('images/soupcurry-guide.webp');document.getElementById('attachModalImg').alt='札幌湯咖哩雪雀美食指南';}
+function askCurryBird(){curryBird(false);openAttachModal('images/soupcurry-guide-v2.webp');document.getElementById('attachModalImg').alt='札幌湯咖哩雪雀美食指南';}
 function closePick(){curryBird(false);document.getElementById('pickSheet')?.remove();document.body.classList.remove('pick-on');}
 function pickSet(k,v){pick[k]=v;pick.page=0;if(k==='day')pick.area=pickAreaOf(v);renderPick();if(k==='cat')curryBird(v==='湯咖哩');}
 function pickWhen(){const [m,d]=days[pick.day].date.split('/').map(Number),[h,mi]=PICK_T[pick.kind].find(x=>x[0]===pick.slot)[1].split(':').map(Number);return new Date(Date.UTC(2027,m-1,d,h,mi));}
@@ -6277,7 +6283,7 @@ function pickList(){
     const cat=gallCat(o);if(pick.cat&&cat!==pick.cat)return;const s=openState(o.hours||'',w);if(s.s==='closed')return;
     const x=gallExitT(o),m=/直達/.test(x)?0:(+(/地面 (?:約 )?(?:\d+–)?(\d+) 分/.exec(x)||[])[1]||(a==='小樽'?6:20));if(pick.less&&m>5)return;
     const p=planOf(o.key),fav=!!marksFor(o.key).fav;
-    out.push({...o,cat,when:1,pickDay:pick.day,why:s.s==='?'?'時間要先確認':(s.t==='24 小時'?'24 小時':`${pick.slot}有開，${s.t}`),sc:(s.s==='?'?40:0)+(s.soon?12:0)+m-(fav?15:0)+(p!=null&&p!==pick.day?30:0)+(K==='eat'&&(cat==='甜點咖啡')!==(pick.slot==='下午茶')?60:0)});});
+    out.push({...o,cat,when:1,pickDay:pick.day,why:s.s==='?'?'時間要先確認':(s.t==='24 小時'?'24 小時':`${pick.slot}有開，${s.t}`),sc:(s.s==='?'?40:0)+(s.soon?12:0)+m-(fav?15:0)+(isBackupShop(o.key)?25:0)+(p!=null&&p!==pick.day?30:0)+(K==='eat'&&(cat==='甜點咖啡')!==(pick.slot==='下午茶')?60:0)});});
   out.sort((a,b)=>a.sc-b.sc);
   if(!pick.cat){const c={};out.forEach(o=>{c[o.cat]=(c[o.cat]||0)+1;o.rk=Math.floor((c[o.cat]-1)/2);});out.sort((a,b)=>(a.sc>=60)-(b.sc>=60)||a.rk-b.rk||a.sc-b.sc);}   /* 沒指定種類時，同一種最多兩家排在前面 */
   return out;
