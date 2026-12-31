@@ -16,9 +16,8 @@
     const label=document.createElement('small'), text=document.createElement('p'), source=document.createElement('a');
     source.textContent='看看來源'; source.target='_blank'; source.rel='noopener noreferrer';
     const next=document.createElement('button'); next.textContent='再說一句'; next.type='button';
-    const close=document.createElement('button'); close.textContent='等等再來'; close.type='button';
     const mute=document.createElement('button'); mute.textContent='今天先別出現'; mute.type='button';
-    const controls=document.createElement('div'); controls.className='snowbird-controls'; controls.append(next,close,mute);
+    const controls=document.createElement('div'); controls.className='snowbird-controls'; controls.append(next,mute);
     panel.append(label,text,source,controls);
     const birdButton=document.createElement('button'); birdButton.type='button'; birdButton.className='snowbird-bird';
     birdButton.setAttribute('aria-expanded','false');
@@ -59,7 +58,12 @@
     }
     function open() {clearTimeout(hideTimer); pickMessage(); panel.hidden=false; birdButton.setAttribute('aria-expanded','true');}
     birdButton.addEventListener('click',()=>{if(panel.hidden)open();else hide();});
-    next.addEventListener('click',pickMessage); close.addEventListener('click',hide);
+    next.addEventListener('click',pickMessage);
+    /* 點對話框以外的地方就收起來；滑動頁面不算 */
+    let down=null;
+    document.addEventListener('pointerdown',e=>{down=!panel.hidden&&!root.contains(e.target)?[e.clientX,e.clientY]:null;},true);
+    document.addEventListener('pointercancel',()=>{down=null;},true);
+    document.addEventListener('pointerup',e=>{const d=down;down=null;if(d&&!panel.hidden&&Math.hypot(e.clientX-d[0],e.clientY-d[1])<10)hide();},true);
     mute.addEventListener('click',()=>{try{localStorage.setItem('snowbird_muted_day',new Date().toDateString())}catch(e){};stopped=true;clearTimeout(scheduleTimer);clearTimeout(hideTimer);root.hidden=true;});
     root.addEventListener('keydown',e=>{if(e.key==='Escape'){hide();}});
     window.snowbird={show,hide,open(i){show(i);open();},stop(){stopped=true;clearTimeout(scheduleTimer);clearTimeout(hideTimer);root.hidden=true;},resume(){stopped=false;schedule(config.firstDelay);}};
