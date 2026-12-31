@@ -3604,3 +3604,13 @@ body.large-text .gl-row{grid-template-columns:64px minmax(0,1fr);gap:9px;}body.l
 #tripPv :is(select,input,button){min-width:0;min-height:44px;box-sizing:border-box;border:1.5px solid #C3D1EC;border-radius:12px;background:#fff;color:#27478C;font:inherit;font-size:16px;text-align:center;}
 #tripPv .end{padding:0 18px;border:0;background:#27478C;color:#fff;font-weight:700;}
 .search-result-copy strong{font-size:15px;}.search-result-copy small{font-size:13px;}
+
+/* hk120 雪雀問湯咖哩 */
+#curryBird{position:fixed;left:12px;right:12px;max-width:460px;margin:0 auto;bottom:calc(16px + env(safe-area-inset-bottom,0px) + var(--sys-bottom,0px));z-index:10050;display:flex;align-items:center;border-radius:20px;background:#fff;border:2px solid #9DB6E6;box-shadow:0 8px 24px rgba(20,40,90,.32);animation:cbIn .55s cubic-bezier(.2,1.3,.4,1);}
+#curryBird button{border:0;background:none;color:#1E2E5C;font:inherit;cursor:pointer;}
+#curryBird .cb-ask{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:8px 0 8px 10px;text-align:left;font-size:17px;font-weight:700;line-height:1.4;}
+#curryBird img{flex:none;width:92px;height:92px;object-fit:contain;margin-top:-26px;}
+#curryBird small{display:block;margin-top:2px;font-size:14px;font-weight:400;color:#27478C;}
+#curryBird .cb-x{flex:none;width:48px;height:48px;font-size:17px;color:#3F4C70;}
+@keyframes cbIn{from{transform:translate(60px,120px) rotate(6deg);opacity:0;}to{transform:none;opacity:1;}}
+@media (prefers-reduced-motion:reduce){#curryBird{animation:none;}}

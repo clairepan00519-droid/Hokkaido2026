@@ -4129,7 +4129,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk119-2026-12-31';
+const APP_VERSION='hk120-2026-12-31';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6256,8 +6256,16 @@ function openPick(kind,day){
   const slot=kind==='eat'?(live?(h<10?'早餐':h<14?'午餐':h<17?'下午茶':h<21?'晚餐':'宵夜'):'晚餐'):(live?(h<12?'上午':h<18?'下午':'晚上'):'下午');
   Object.assign(pick,{kind,day:d,slot,cat:'',area:pickAreaOf(d),less:false,page:0});gallOpen.clear();renderPick(true);
 }
-function closePick(){document.getElementById('pickSheet')?.remove();document.body.classList.remove('pick-on');}
-function pickSet(k,v){pick[k]=v;pick.page=0;if(k==='day')pick.area=pickAreaOf(v);renderPick();}
+/* hk120：「幫我選」點到湯咖哩，雪雀飛出來問要不要看美食指南圖 */
+function curryBird(on){
+  document.getElementById('curryBird')?.remove();const h=document.getElementById('pickSheet');if(!on||!h)return;
+  const el=document.createElement('div');el.id='curryBird';el.setAttribute('role','dialog');el.setAttribute('aria-label','聰明的雪雀');
+  el.innerHTML=`<button type="button" class="cb-ask" onclick="askCurryBird()"><img src="images/mood-excited.webp" alt=""><span>你要問問聰明的雪雀嗎？<small>點我看湯咖哩指南</small></span></button><button type="button" class="cb-x" aria-label="不用了" onclick="curryBird(false)">✕</button>`;
+  document.body.appendChild(el);
+}
+function askCurryBird(){curryBird(false);openAttachModal('images/soupcurry-guide.webp');document.getElementById('attachModalImg').alt='札幌湯咖哩雪雀美食指南';}
+function closePick(){curryBird(false);document.getElementById('pickSheet')?.remove();document.body.classList.remove('pick-on');}
+function pickSet(k,v){pick[k]=v;pick.page=0;if(k==='day')pick.area=pickAreaOf(v);renderPick();if(k==='cat')curryBird(v==='湯咖哩');}
 function pickWhen(){const [m,d]=days[pick.day].date.split('/').map(Number),[h,mi]=PICK_T[pick.kind].find(x=>x[0]===pick.slot)[1].split(':').map(Number);return new Date(Date.UTC(2027,m-1,d,h,mi));}
 function pickList(){
   const w=pickWhen(),K=pick.kind,all=[...collectEatShop(K),...eatShopStore.filter(c=>c.kind===K).map(c=>({...esCardData(c),area:customArea(c),hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',editId:c.id}))].map(o=>({...o,kind:K}));
