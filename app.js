@@ -1351,11 +1351,11 @@ days.forEach(d=>{applySpotFacts(d.spots);applySpotFacts(d.moreSpots);});
  [/札幌雪祭）大通會場/,'各丁目看什麼：4・5・7・8・10 丁目是大型雪雕，2・9 丁目是市民做的雪雕，11 丁目是國際比賽，1 丁目有體驗活動。2 丁目還有札幌國際藝術祭 2027。'],
  [/日航札幌/,'大廳對面的停車場電梯可以直接上到 Stellar Place 的餐廳樓層，要注意兩邊的樓層數字不一樣。22 樓大浴池住客 ¥2,150：當天 12:00–23:00、隔天 6:00–9:00 可以重複進出，不用預約，滿 18 歲才能進。'],
  [/湖の栖/,'早餐、晚餐在隔壁的洞爺 Sun Palace，走室內通道過去；那邊的大浴場、露天風呂和泳池，住客可以免費用。每人 ¥500 館內券可能是一休鑽石會員的特典，入住時問櫃台有沒有。'],
- [/OMO5小樽/,'早餐 6:30–10:00。館內有免費飲料和微波爐可以用。'],
+ [/OMO5小樽/,'早餐只有第一晚有含：2/12 早上 6:30–10:00 可以吃；2/13 早上沒有，前一晚先買好。館內有免費飲料和微波爐可以用。'],
  [/LeTAO 運河店/,'堺町通的 LeTAO 本店有展望塔，可以上去看小樽街景。'],
  [/^北海道神宮$/,'神宮茶屋可以吃「福かしわ」和福餅；六花亭的店有現烤「判官さま」，附免費熱茶。'],
  [/^新千歲機場 國內線伴手禮區$/,'「かま栄」在 2 樓（8:00–20:00），魚板可以當點心。3 樓拉麵道場的「えびそば一幻」（9:00–21:00，L.O. 20:30）是濃厚蝦味拉麵。還有時間可以看大空博物館和機場歷史館。']
-].forEach(([re,t])=>days.forEach(d=>[...d.spots,...(d.moreSpots||[])].forEach(sp=>{if(!sp||!re.test(sp.name))return;const o=sp.fullDesc||'';if(o)OLD_BUILTIN_TEXTS.add(o.trim());sp.fullDesc=o?o+'\n'+t:t;})));
+].forEach(([re,t])=>days.forEach(d=>[...d.spots,...(d.moreSpots||[])].forEach(sp=>{if(!sp||!re.test(sp.name))return;const o=sp.fullDesc||'';if(o)OLD_BUILTIN_TEXTS.add(o.trim());if(/OMO5/.test(sp.name))OLD_BUILTIN_TEXTS.add(o+'\n早餐 6:30–10:00。館內有免費飲料和微波爐可以用。');sp.fullDesc=o?o+'\n'+t:t;})));
 /* 每日交通速查（有時間的段落先填入，其餘可在「🚉 交通」自行新增） */
 const transportPlans = [
   {summary:'CI130 抵達新千歲，機場逛逛後 16:30 前往支笏湖。', alert:'入境與領行李時間不一定，16:30 出發前先確認集合地點。', routes:[
@@ -1512,6 +1512,7 @@ function openSpotEditModal(event, idx){
   document.getElementById('editSpotHours').value = currentFieldValue(idx, 'hours', orig.hours) || '';
   document.getElementById('editSpotDur').value = currentFieldValue(idx, 'dur', orig.dur) || '';
   document.getElementById('hotelAmenityFields').style.display = orig.cat === 'hotel' ? 'block' : 'none';
+  {const e=document.getElementById('editAmen_breakfast');(e.closest('label')||e.parentElement).style.display=isOmoStay(idx)?'none':'';}   /* OMO5 的早餐分兩天，用卡片上的按鈕改 */
   HOTEL_AMENITIES.forEach(a => { document.getElementById('editAmen_'+a.id).value = currentFieldValue(idx, 'amen_'+a.id, null) || ''; });
   document.getElementById('editSpotNote').value = currentFieldValue(idx, 'note', orig.note) || '';
   document.getElementById('editSpotInfo').value = currentBuiltInInfo(idx, infoOrig) || '';
@@ -1552,7 +1553,7 @@ function resetSpotEditModal(){
   const idx = _spotEditModalIdx;
   if(!idx) return;
   if(!confirm('確定要把這個景點的名稱、簡介、營業時間、提點、評論、導航地點全部還原成預設嗎？')) return;
-  ['name','desc','fullDesc','hours','dur','note','mapQuery','resv','amen_bath','amen_laundry','amen_breakfast','amen_dinner','cin','cout'].forEach(f => delete fieldOverrideStore[fieldOverrideKey(idx, f)]);
+  ['name','desc','fullDesc','hours','dur','note','mapQuery','resv','amen_bath','amen_laundry','amen_breakfast','amen_bf_n1','amen_bf_n2','amen_dinner','cin','cout'].forEach(f => delete fieldOverrideStore[fieldOverrideKey(idx, f)]);
   persistFieldOverrides();
   delete infoOverrideStore[idx];
   persistInfoOverrides();
@@ -3562,6 +3563,11 @@ const HOTEL_AMENITIES=[
 ];
 /* hk98：洗衣機分 付費／免費／無。舊資料 yes＝免費；舊的 no 是「無免費洗衣機」，分不出付費還是沒有，照原意顯示，等家人重選 */
 const AMEN_LAUNDRY={paid:['yes','付費','付費'],yes:['yes','免費','免費'],none:['no','無','無'],no:['no','✕','無免費']};
+/* hk118：OMO5 兩晚共用一張旅館資料，但只有第一晚含早餐，所以早餐拆成兩個早上各記一格；家人可在編輯模式改 */
+const BF_NIGHTS=[{id:'bf_n1',icon:'breakfast',label:'2/12 早餐',day:7,def:'yes'},{id:'bf_n2',icon:'breakfast',label:'2/13 早餐',day:8,def:'no'}];
+function isOmoStay(key){return canonSpotKey(key)===canonSpotKey('d7-s0');}
+function amenList(key){return isOmoStay(key)?HOTEL_AMENITIES.flatMap(a=>a.id==='breakfast'?BF_NIGHTS:[a]):HOTEL_AMENITIES;}
+function amenVal(key,a){const k=fieldOverrideKey(key,'amen_'+a.id);return Object.prototype.hasOwnProperty.call(fieldOverrideStore,k)?fieldOverrideStore[k]:a.def||null;}
 function amenState(a,v){
   if(a.id==='laundry')return AMEN_LAUNDRY[v]||['ask','？','待確認'];
   return v==='yes'?['yes','✓','有']:v==='no'?['no','✕','無']:['ask','？','待確認'];
@@ -3575,12 +3581,12 @@ const AMEN_ICON={
   breakfast:amenSvg('<path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11.5h1.5a2.3 2.3 0 0 1 0 4.6H17M8 3.5c-1 1.3 1 2.200 0 3.5M12.500 3.500c-1 1.300 1 2.200 0 3.500"/>'),
   dinner:amenSvg('<path d="M7 3v18M4.500 3v4.500a2.500 2.500 0 0 0 5 0V3M17 21V3c-2.300 1.200-3.500 4-3.500 7.500V13H17"/>')};
 function hotelAmenityMini(key,btns){
-  const ic=HOTEL_AMENITIES.map(a=>{const t=amenState(a,currentFieldValue(key,'amen_'+a.id,null));return `<span class="am-ic am-${t[0]}${t[1].length>1?' am-w':''}${t[1]==='付費'?' am-paid':''}" role="img" aria-label="${a.label}：${t[2]}">${AMEN_ICON[a.id]}<b>${t[1]}</b></span>`;}).join('');
+  const all=amenList(key),one=all.some(a=>a.day===activeDay),ic=all.filter(a=>!one||a.day==null||a.day===activeDay).map(a=>{const t=amenState(a,amenVal(key,a));return `<span class="am-ic am-${t[0]}${t[1].length>1?' am-w':''}${t[1]==='付費'?' am-paid':''}" role="img" aria-label="${a.label}：${t[2]}">${AMEN_ICON[a.icon||a.id]}<b>${t[1]}</b></span>`;}).join('');
   return `<details class="amen-mini"${_amenOpen?' open':''} ontoggle="_amenOpen=this.open"><summary>${ic}<i class="fold-lb"></i></summary><div class="amen-row">${hotelAmenityChips(key)}</div></details>${btns||''}`;
 }
 function hotelAmenityChips(key){
-  return HOTEL_AMENITIES.map(a=>{
-    const [cls,,txt]=amenState(a,currentFieldValue(key,'amen_'+a.id,null));
+  return amenList(key).map(a=>{
+    const [cls,,txt]=amenState(a,amenVal(key,a));
     return `<button type="button" class="amen-chip amen-${cls}" onclick="cycleAmenity(event,'${key}','${a.id}')"><i></i><span>${a.label}</span><b>${txt}</b></button>`;
   }).join('');
 }
@@ -3590,7 +3596,7 @@ function hotelAmenityBlock(key){
 function cycleAmenity(event,key,id){
   event.stopPropagation();
   if(!document.body.classList.contains('mode-edit'))return;   /* 旅行模式只顯示，不誤觸更動 */
-  const cur=currentFieldValue(key,'amen_'+id,null);
+  const cur=amenVal(key,amenList(key).find(a=>a.id===id)||{id});
   const next=id==='laundry'?(cur==='paid'?'yes':cur==='yes'?'none':cur==='none'?null:'paid'):cur==null?'yes':cur==='yes'?'no':null;
   fieldOverrideStore[fieldOverrideKey(key,'amen_'+id)]=next;
   persistFieldOverrides();
@@ -4018,7 +4024,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk117-2026-12-31';
+const APP_VERSION='hk118-2026-12-31';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6751,7 +6757,7 @@ const DAY_TIMELINE=[
 16:00 入住 OMO5小樽
 17:30 小樽雪あかりの路｜運河、手宮線點燈
 19:30 晚餐`,
-`08:30 計程車往元祖雷除志ん古｜先去買，賣完就收；還沒吃早餐，麻糬可以先墊肚子
+`08:30 計程車往元祖雷除志ん古｜先去買，賣完就收；飯店早餐 6:30 開始，想先吃一點再出門也可以
 08:45 元祖雷除志ん古｜麻糬、和菓子
 09:05 往南樽市場｜都在南小樽這一帶，路滑就搭計程車
 09:15 南樽市場｜9:00 開；到まんまる食堂吃海鮮早餐，再逛市場
@@ -6816,7 +6822,7 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 19:00 晚餐｜札幌吃逛地圖「只看不用走雪地」
 20:30 札幌雪祭 薄野會場冰雕（可選）｜南 4–6 條，點燈到 23:00；大通到 22:00。風雪大就不去`}],
 8:[
-  {id:'A',name:'先去志ん古',sub:'先買麻糬，再到南樽市場吃早餐、住吉神社，中午逛堺町通',level:'麻糬最買得到',tl:`08:30 計程車往元祖雷除志ん古｜先去買，賣完就收；還沒吃早餐，麻糬可以先墊肚子
+  {id:'A',name:'先去志ん古',sub:'先買麻糬，再到南樽市場吃早餐、住吉神社，中午逛堺町通',level:'麻糬最買得到',tl:`08:30 計程車往元祖雷除志ん古｜先去買，賣完就收；飯店早餐 6:30 開始，想先吃一點再出門也可以
 08:45 元祖雷除志ん古｜麻糬、和菓子
 09:05 往南樽市場｜都在南小樽這一帶，路滑就搭計程車
 09:15 南樽市場｜9:00 開；到まんまる食堂吃海鮮早餐，再逛市場
@@ -6842,7 +6848,7 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 17:30 雪あかりの路再逛一次（可選）
 19:00 晚餐`}],
 9:[
-  {id:'A',name:'晴天・藻岩山',sub:'圓山公園、北海道神宮、中島公園、藻岩山夜景',level:'纜車要天氣好',tl:`09:00 早餐、退房
+  {id:'A',name:'晴天・藻岩山',sub:'圓山公園、北海道神宮、中島公園、藻岩山夜景',level:'纜車要天氣好',tl:`09:00 早餐、退房｜飯店這天沒有含早餐，前一晚先買好
 10:00 JR 小樽 → 札幌｜約 40 分
 11:00 日航札幌寄放行李
 12:00 午餐
@@ -6852,7 +6858,7 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 17:00 藻岩山 山頂展望台｜纜車＋迷你纜車，看夜景
 19:30 晚餐
 21:00 回飯店`},
-  {id:'B',name:'風雪・JR塔',sub:'纜車停駛時：北海道神宮＋JR塔 T38 展望室夜景',level:'室內為主',tl:`09:00 早餐、退房
+  {id:'B',name:'風雪・JR塔',sub:'纜車停駛時：北海道神宮＋JR塔 T38 展望室夜景',level:'室內為主',tl:`09:00 早餐、退房｜飯店這天沒有含早餐，前一晚先買好
 10:00 JR 小樽 → 札幌｜大雪時可能延誤，出發前查運行
 11:00 日航札幌寄放行李
 12:00 午餐
@@ -7364,7 +7370,7 @@ const BACK_PRESET={
   6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'場外市場是可選的，不去就不用早起。地下鐵＋走路約 25 分；計程車約 15 分'},
   7:{place:'錢函站（搭 JR 往小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'元祖雷除志ん古（早餐在南樽市場吃）',target:'08:45',travel:15,wait:0,checkout:0,bf:0,tip:'計程車約 10 分；南樽市場 9:00 才開。選 B（先看煤油燈）的話，目標改成 08:40 北一硝子三號館'},
-  9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'OMO5 走到小樽站約 15 分，下雪路滑'},
+  9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'飯店這天沒有含早餐，前一晚先買好；OMO5 走到小樽站約 15 分，下雪路滑'},
   10:{place:'飯店大門（計程車往莫埃來沼公園）',target:'08:25',travel:0,wait:5,checkout:15,tip:'莫埃來沼公園玻璃金字塔 9:00 開；最晚 11:30 要搭 JR 去機場，下大雪就不去'}
 };
 var backplanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_backplan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
