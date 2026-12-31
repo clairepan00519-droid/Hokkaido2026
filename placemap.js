@@ -61,6 +61,7 @@ const PLACE_SEED={
   "小樽 若鶏時代なると 本店":[43.19947,140.99453],
   "moyuk SAPPORO":[43.05756,141.35317],
   "TNOC THE STORE SAPPORO T4":[43.05714,141.35229],
+  'スープカレーKING セントラル店':[43.05765,141.35400,1],
   'スープカレーGARAKU sitatte sapporo店':[43.06422,141.35166],
   '寿司と炉端焼 四季花まる 北口店':[43.06965,141.35346],
   'シハチ鮮魚店 狸COMICHI店':[43.05791,141.35527],
@@ -271,6 +272,7 @@ const UG_FIX=[
   [/sitatte/i,{ex:'チ・カ・ホ3',direct:true}],
   [/KINOTOYA cafe 大通公園/i,{ex:'チ・カ・ホ13',direct:true}],
   [/一粒庵|奥芝商店 駅前/,{ex:'札幌站23',direct:true}],
+  [/カレー ?KING/i,{ex:'ポールタウン南2西3側（モユク）',s:'1–2'}],
   [/檍/,{ex:'ポールタウン南3西3側',s:'2'}],
   [/六花亭 札幌本店/,{ex:'札幌站3',s:'5'}],
   [/紅磚廳舍|舊本廳舍|旧本庁舎/,{ex:'札幌站10',s:'4–5'}],
@@ -801,13 +803,13 @@ function drawUnderground(){
   const ro=mapUI.sel&&!mapUI.play&&placeByKey(mapUI.sel),rt=ro&&ro.pos?pmRouteFor(ro):null,use=new Set(rt&&rt.exit&&!rt.useSurface?[rt.exit.id,rt.enter&&rt.enter.id]:[]);
   /* hk112：行程會用到的出口一定要看得到；被地點圖示壓住就挪到旁邊，用細線連回真正的位置 */
   if(ro&&ro.pos){const f=ugFix(ro);if(f&&f.exit)use.add(f.exit.id);}
-  const need=pmNeedExits(),rank=e=>use.has(e.id)?0:PM_ALWAYS.has(e.id)?.5:need.has(e.id)?1:e.n&&e.ev?2:e.n?3:e.ev?4:5,seen=[],gx=z>=17.5?34:z>=16?42:48,gy=z>=17.5?20:26;
+  const need=pmNeedExits(),rank=e=>use.has(e.id)?0:PM_ALWAYS.has(e.id)?.5:need.has(e.id)?(e.n?1:1.5):e.n&&e.ev?2:e.n?3:e.ev?4:5,seen=[],gx=z>=17.5?34:z>=16?42:48,gy=z>=17.5?20:26;
   const pins=[];if(mapUI.layer)mapUI.layer.eachLayer(m=>{if(m.getLatLng&&!m.getRadius)pins.push(map.project(m.getLatLng(),z));});
   const OFF=[[0,0],[0,-34],[0,34],[38,0],[-38,0],[34,-28],[-34,-28],[34,28],[-34,28],[0,-52],[0,52],[54,0],[-54,0]],FAR=[[-60,-26],[-60,26],[60,-26],[60,26],[-78,0],[78,0],[0,-72],[0,72]];
   const free=(x,y)=>!pins.some(q=>Math.abs(q.x-x)<34&&Math.abs(q.y-y)<28)&&!seen.some(q=>Math.abs(q.x-x)<gx&&Math.abs(q.y-y)<gy);
   [...UG_EXITS,...ST_EXITS].filter(e=>z<15?PM_ALWAYS.has(e.id)||use.has(e.id):z>=16||e.n||use.has(e.id)||need.has(e.id)).sort((a,b)=>rank(a)-rank(b)).forEach(e=>{
     const p=map.project(e.pos,z),on=use.has(e.id),al=PM_ALWAYS.has(e.id),must=on||need.has(e.id);
-    let d=(al?[...OFF,...FAR]:must?OFF:OFF.slice(0,1)).find(([x,y])=>free(p.x+x,p.y+y));if(!d){if(!on&&!al)return;d=[0,0];}
+    let d=(al||(must&&e.n)?[...OFF,...FAR]:must?OFF:OFF.slice(0,1)).find(([x,y])=>free(p.x+x,p.y+y));if(!d){if(!on&&!al)return;d=[0,0];}
     const q=L.point(p.x+d[0],p.y+d[1]),ll=map.unproject(q,z);seen.push(q);
     if(d[0]||d[1]){L.polyline([e.pos,ll],{pane:'pmUg',color:'#2A1D5C',weight:2,interactive:false}).addTo(g);L.circleMarker(e.pos,{pane:'pmUg',radius:4,color:'#2A1D5C',weight:2,fillColor:'#FFD43B',fillOpacity:1,interactive:false}).addTo(g);}
     L.marker(ll,{zIndexOffset:on?900:al?700:must?100:-500,title:exitName(e),alt:exitName(e),icon:L.divIcon({className:'pm-pin-wrap',iconSize:[e.n?40:24,22],iconAnchor:[e.n?20:12,11],html:`<div class="px-ex${e.ev?' ev':''}${e.n?'':' no'}${on?' use':''}" data-ex="${escAttr(e.id)}"><small>出</small>${e.n}</div>`})}).bindPopup(`<b>${escHtml(exitName(e))}</b><br>${e.n||e.w!==exitShort(e)?escHtml(e.w)+'<br>':''}${e.ev?'有電梯':e.es?'有手扶梯':'沒查到電梯'}`).addTo(g);});
