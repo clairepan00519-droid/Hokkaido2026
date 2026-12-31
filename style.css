@@ -3618,3 +3618,13 @@ body.large-text .gl-row{grid-template-columns:64px minmax(0,1fr);gap:9px;}body.l
 /* hk122 */
 #curryBird i{display:inline-block;font-style:normal;white-space:nowrap;}
 .book-chip.backup{background:#E3E7EF;color:#3F4654;}
+
+/* hk123 */
+.sub-shops{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+.gl-desc{margin:0 0 8px;font-size:14px;line-height:1.6;color:#3F4C70;}
+body.large-text .gl-desc{font-size:16px;}
+.sub-shops .gl .gl-row{grid-template-columns:56px minmax(0,1fr);gap:9px;padding-right:40px;}
+.sub-shops .gl .gall-img{width:56px;height:56px;}.sub-shops .gl .gall-img img.ph{padding:4px;}
+.sub-shops .gl .gall-exit br{display:inline;}.sub-shops .gl-st{white-space:nowrap;}
+.sub-shops .gl-chev{right:17px;}
+body.large-text .sub-shops .gl .gall-img{width:56px;height:56px;}body.large-text .sub-shops .gl-row{padding-right:36px;}body.large-text .sub-shops .gl .gall-exit{font-size:15.5px!important;}

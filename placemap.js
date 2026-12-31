@@ -35,6 +35,7 @@ const PLACE_SEED={
   "根室花まる Stellar Place店":[43.06795,141.35110],
   "札幌かに家 本店":[43.05616,141.35537],
   "スープカレーGARAKU 札幌本店":[43.05750,141.35970,1],
+  "二條市場":[43.05805,141.35885,1],
   "二條市場 大磯":[43.05855,141.35906],
   "二條市場 丼兵衛":[43.05878,141.35925],
   "二條市場 DONBURI茶屋":[43.05830,141.35863],
@@ -189,7 +190,7 @@ function placeItems(kind){
   const seen=new Set(),out=[];
   const push=o=>{if(seen.has(o.key))return;seen.add(o.key);const p=placePos(o.key,o.name);out.push({...o,kind,pos:p.pos,approx:p.approx});};
   if(kind==='eat'||kind==='shop'){
-    collectEatShop(kind).forEach(o=>push({key:o.key,name:o.name,area:o.area,hours:o.hours,nav:o.nav}));
+    collectEatShop(kind,true).forEach(o=>push({key:o.key,name:o.name,area:o.area,hours:o.hours,nav:o.nav}));
     eatShopStore.filter(c=>c.kind===kind).forEach(c=>push({...esCardData(c),area:customArea(c),hours:esCardData(c).hours,custom:true}));
   }
   const cats={eat:['food'],shop:['shopping'],spot:['attraction','activity'],stay:['hotel']}[kind]||[];
@@ -273,6 +274,7 @@ const UG_FIX=[
   [/KINOTOYA cafe 大通公園/i,{ex:'チ・カ・ホ13',direct:true}],
   [/一粒庵|奥芝商店 駅前/,{ex:'札幌站23',direct:true}],
   [/カレー ?KING/i,{ex:'ポールタウン南2西3側（モユク）',s:'1–2'}],
+  [/^二條市場$/,{ex:'大通站34',s:'3–5'}],
   [/檍/,{ex:'ポールタウン南3西3側',s:'2'}],
   [/六花亭 札幌本店/,{ex:'札幌站3',s:'5'}],
   [/紅磚廳舍|舊本廳舍|旧本庁舎/,{ex:'札幌站10',s:'4–5'}],
