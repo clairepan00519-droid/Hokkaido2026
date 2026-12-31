@@ -189,7 +189,7 @@ function placeItems(kind){
   const push=o=>{if(seen.has(o.key))return;seen.add(o.key);const p=placePos(o.key,o.name);out.push({...o,kind,pos:p.pos,approx:p.approx});};
   if(kind==='eat'||kind==='shop'){
     collectEatShop(kind).forEach(o=>push({key:o.key,name:o.name,area:o.area,hours:o.hours,nav:o.nav}));
-    eatShopStore.filter(c=>c.kind===kind).forEach(c=>push({...esCardData(c),area:customArea(c),hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',custom:true}));
+    eatShopStore.filter(c=>c.kind===kind).forEach(c=>push({...esCardData(c),area:customArea(c),hours:esCardData(c).hours,custom:true}));
   }
   const cats={eat:['food'],shop:['shopping'],spot:['attraction','activity'],stay:['hotel']}[kind]||[];
   const names=new Set(out.map(o=>o.name));
@@ -326,6 +326,8 @@ const near2=t=>({t,sub:(/^市電/.test(t)?'路面電車站，沒有出口編號�
 function placeExitInfo(key,name,pos){
   let o=key?placeByKey(key):null;const none={t:''};if(/Seicomart/i.test(name))return {t:'各分店不同，找最近的一家'};
   const near=near2;
+  if(/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i.test(name))return {t:'ポールタウン・地下直達',sub:'店就在地下街裡'};
+  if(/baristart/i.test(name))return {t:'大通站',sub:'店在南 1 條西 4 丁目，要走一小段地面；最近的出口沒查到官方說明・'+SNOW_ADD};
   if(!o||!o.pos){const n=nearSt({name});if(n)return near(n);const p=pos||(geoOf(name)||{}).pos;if(!p)return none;o={key:key||'',name,kind:'spot',pos:p};}
   if(/日航札幌/.test(name))return {t:'札幌站・地下直達',sub:'飯店就在車站正上方'};
   if(/機場/.test(name))return {t:'機場航廈室內，不用走地面'};

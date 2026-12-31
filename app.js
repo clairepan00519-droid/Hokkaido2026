@@ -2295,7 +2295,7 @@ function sxExitText(x){
   if(/^transport/.test(x.key)||x.cat==='transport')return '';
   if(Date.now()-_sxAt>30000){_sxExit.clear();_sxAt=Date.now();}
   if(!_sxExit.has(x.key)){let e='';try{e=placeExitText(x.key,x.name);}catch(_){}
-    if(/號出口|無編號|待查|地下直達/.test(e)){const a=sn(e).replace(SX_NUM,'$1号出口');e=a+' '+a.replace(/\s+/g,'')+' 出口';}else e='';
+    if(/號出口|無編號|待查|地下直達|^大通站/.test(e)){const a=sn(e).replace(SX_NUM,'$1号出口');e=a+' '+a.replace(/\s+/g,'')+' 出口';}else e='';
     _sxExit.set(x.key,e);}
   return _sxExit.get(x.key);
 }
@@ -2333,7 +2333,7 @@ function searchDayOf(x,sched){
   const on=(sched||schedDayMap()).get(x.key)||[];
   return on.includes(x.dayIdx)?{}:on.length?{day:on[0]}:{label:'備選'};
 }
-function searchExit(x){let e='';try{e=placeExitText(x.key,x.name);}catch(_){}return /號出口|無編號|待查|地下直達/.test(e)?e:'';}
+function searchExit(x){let e='';try{e=placeExitText(x.key,x.name);}catch(_){}return /號出口|無編號|待查|地下直達|^大通站/.test(e)?e:'';}
 function stayDatesText(x){
   if(/Seicomart/i.test(x.name))return '各地都有分店，哪天都可以';
   const o=placeByKey(x.key),pos=(o&&o.pos)||(geoOf(x.name)||{}).pos,air=/機場/.test(x.name),rg=pos&&pmRegionAt(pos),ck=air?'Chitose':{sapporo:'Sapporo',otaru:'Otaru'}[rg];
@@ -4129,7 +4129,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk120-2026-12-31';
+const APP_VERSION='hk121-2026-12-31';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4800,7 +4800,10 @@ function areaByPos(pos){
 }
 /* 舊區名：先看地點在哪，看不出來才用對照表 */
 function areaNow(a,key,name){if(!a||!EAT_AREA_OLD[a])return a||'';return areaByPos(placePos(key,name).pos)||EAT_AREA_OLD[a];}
-function customArea(c){return areaNow(c.area,'es:'+c.id,c.name);}
+/* hk121：家人自己加、沒選區域也沒填時間的店，先用這裡的；家人自己選過、填過的優先 */
+const MY_SHOP=[[/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i,'大通・狸小路','10:00–21:00'],[/baristart/i,'大通・狸小路','10:00–18:00']];
+function myShop(name){return MY_SHOP.find(x=>x[0].test(name||''))||[];}
+function customArea(c){const a=c.area||myShop(currentFieldValue('es:'+c.id,'name',c.name)||c.name)[1]||'';return !c.area&&a?EAT_AREA_OLD[a]||a:areaNow(a,'es:'+c.id,c.name);}
 let eatAreaCustom=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_area_custom'));return Array.isArray(v)?v:[];}catch(e){return [];}})();
 function persistEatAreaCustom(){safeSetItem('hokkaido_eat_area_custom',eatAreaCustom);}
 /* v76：區域順序可以自己調整（編輯模式的 ▲▼），同步給家人 */
@@ -5170,12 +5173,12 @@ function toggleNoteDone(key,ni){
 /* ---------- 吃逛資料本體與「排入日期」 ---------- */
 let eatPlanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_plan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistEatPlan(){safeSetItem('hokkaido_eat_plan',eatPlanStore);}
-function eatCustomSpot(c){return S(c.name,c.kind==='shop'?'shopping':'food',c.note||'',{mapQuery:c.mapQuery||null,fullDesc:c.fullDesc||null,hours:c.hours||null});}
+function eatCustomSpot(c){return S(c.name,c.kind==='shop'?'shopping':'food',c.note||'',{mapQuery:c.mapQuery||null,fullDesc:c.fullDesc||null,hours:c.hours||myShop(c.name)[2]||null});}
 /* hk15（移植 v78）：自己新增的吃逛項目，卡片用詳情頁上傳的照片當封面，名稱／簡介以詳情頁修改後的為準 */
 function esCardData(c){
   const key='es:'+c.id,spot=eatCustomSpot(c);
   const name=currentFieldValue(key,'name',c.name)||c.name;
-  return {key,name,desc:currentFieldValue(key,'desc',c.note)||c.note,nav:currentFieldValue(key,'mapQuery',null)||c.mapQuery||name,img:spotCoverFor(key,spot)};
+  return {key,name,desc:currentFieldValue(key,'desc',c.note)||c.note,nav:currentFieldValue(key,'mapQuery',null)||c.mapQuery||name,img:spotCoverFor(key,spot),hours:currentFieldValue(key,'hours',c.hours)||myShop(name)[2]||''};
 }
 /* hk52：同一間住宿出現在好幾天時共用一份資料（說明、照片、筆記、評論）。
    以第一次出現的那天為準；在任何一天改，其他天一起變。 */
@@ -5288,7 +5291,7 @@ function renderEatShopView(kind){
   const isEat=kind==='eat',word=isEat?'吃':'逛';
   const F=gallF[kind],on=x=>gallPass(x,F);
   const items=collectEatShop(kind).filter(o=>on({...o,kind}));
-  const custom=eatShopStore.filter(x=>x.kind===kind&&on({...esCardData(x),kind,hours:currentFieldValue('es:'+x.id,'hours',x.hours)||''}));
+  const custom=eatShopStore.filter(x=>x.kind===kind&&on({...esCardData(x),kind,hours:esCardData(x).hours}));
   const filtered=gallFOn(F),nShow=items.length+custom.length;
   const used=new Set();
   const sections=allEatAreas().map((a,gi)=>{
@@ -6157,7 +6160,7 @@ const GALL_IC=d=>`<svg class="gall-ic" viewBox="0 0 24 24" width="18" height="18
 const GALL_CLOCK=GALL_IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),GALL_EXIT=GALL_IC('<path d="M4 20h5v-5h5v-5h5V5"/><path d="M4 12l6-6M10 10V6H6"/>');
 /* hk111：以「詞」為單位換行（配合 CSS keep-all），不會把 打烊、出口、咖哩 拆成兩行 */
 const _seg=(()=>{try{return new Intl.Segmenter('zh-Hant',{granularity:'word'});}catch(e){return null;}})();
-const WRAP_WORDS=/（[^（）]{1,6}）|南\d+西\d+(?:側|条店)?|佐々木|商店|狸小路|走地面|中島公園站|幌平橋站|札幌站前|站前|宮之森|成吉思汗|迴轉壽司|壽司店|海鮮丼|燒肉店|咖啡店|義式|一定要|人氣店|名店|湯咖哩|打烊|公休|不定休|無休|[^\s，。、；：（）]{0,3}店|北海道|札幌站|小樽站|地下街|地下直達|(?:約 ?)?\d+(?:[–-]\d+)?[ \u00a0]?(?:號出口|分|條|樓|丁目|點|個|盞|月|日)|\d{1,2}:\d\d(?:–\d{1,2}:\d\d)?/g;
+const WRAP_WORDS=/（[^（）]{1,6}）|南\d+西\d+(?:側|条店)?|佐々木|ポールタウン|オーロラタウン|チ・カ・ホ|商店|狸小路|走地面|中島公園站|幌平橋站|札幌站前|站前|宮之森|成吉思汗|迴轉壽司|壽司店|海鮮丼|燒肉店|咖啡店|義式|一定要|人氣店|名店|湯咖哩|打烊|公休|不定休|無休|[^\s，。、；：（）]{0,3}店|北海道|札幌站|小樽站|地下街|地下直達|(?:約 ?)?\d+(?:[–-]\d+)?[ \u00a0]?(?:號出口|分|條|樓|丁目|點|個|盞|月|日)|\d{1,2}:\d\d(?:–\d{1,2}:\d\d)?/g;
 function wrapWords(t){
   t=String(t||'');if(!_seg)return `<span class="wb">${escHtml(t)}</span>`;
   const cut=new Set([..._seg.segment(t)].map(x=>x.index));
@@ -6185,7 +6188,7 @@ function hoursRowsHTML(text){
   return `<div class="gall-hours">${GALL_CLOCK}<div>${fold?all[0]+`<details><summary>其他日子</summary>${all.slice(1).join('')}</details>`:all.join('')}${off.map(x=>`<u>${wrapWords(x)}</u>`).join('')}</div></div>`;
 }
 /* hk110：每張卡片都寫走哪個地下出口；沒有地下街的地方寫最近的車站 */
-function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${t.replace(/(\d+) 號出口/,'$1\u00a0號出口').replace(/ (?=南側|4丁目|[東西]側|[南北]口)/,'\u00a0').split(/・(?=地面|地下直達)/).map(wrapWords).join('<br>')}</div></div>`:'';}
+function cardExitHTML(o){let t='';try{t=placeExitText(o.key,o.name);}catch(e){console.warn(e);}return t?`<div class="gall-exit">${GALL_EXIT}<div>${t.replace(/(\d+) 號出口/,'$1\u00a0號出口').replace(/ (?=南側|4丁目|[東西]側|[南北]口)/,'\u00a0').split(/・(?=地面|地下直達)/).map(wrapWords).join('<br><wbr>')}</div></div>`:'';}
 /* hk112：詳情、展開的卡片、地圖小卡最上面固定一塊「出口＋地面幾分」 */
 function exitFixHTML(key,name,info){
   let x=info;try{if(!x)x=placeExitInfo(key,name);}catch(e){console.warn(e);}
@@ -6268,7 +6271,7 @@ function closePick(){curryBird(false);document.getElementById('pickSheet')?.remo
 function pickSet(k,v){pick[k]=v;pick.page=0;if(k==='day')pick.area=pickAreaOf(v);renderPick();if(k==='cat')curryBird(v==='湯咖哩');}
 function pickWhen(){const [m,d]=days[pick.day].date.split('/').map(Number),[h,mi]=PICK_T[pick.kind].find(x=>x[0]===pick.slot)[1].split(':').map(Number);return new Date(Date.UTC(2027,m-1,d,h,mi));}
 function pickList(){
-  const w=pickWhen(),K=pick.kind,all=[...collectEatShop(K),...eatShopStore.filter(c=>c.kind===K).map(c=>({...esCardData(c),area:customArea(c),hours:currentFieldValue('es:'+c.id,'hours',c.hours)||'',editId:c.id}))].map(o=>({...o,kind:K}));
+  const w=pickWhen(),K=pick.kind,all=[...collectEatShop(K),...eatShopStore.filter(c=>c.kind===K).map(c=>({...esCardData(c),area:customArea(c),hours:esCardData(c).hours,editId:c.id}))].map(o=>({...o,kind:K}));
   const out=[];all.forEach(o=>{
     const a=o.area||'';if(pick.area==='sap'?/小樽|機場/.test(a):pick.area&&a!==pick.area)return;
     const cat=gallCat(o);if(pick.cat&&cat!==pick.cat)return;const s=openState(o.hours||'',w);if(s.s==='closed')return;
