@@ -85,8 +85,10 @@ const PLACE_SEED={
 };
 /* 景點、住宿與其他店：用名稱關鍵字對應（前面的優先） */
 const PM_GEO=[
+  /* hk129：家人自己加的店也有位置（對照 OpenStreetMap）。第四格 1＝約略 */
+  [/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i,43.05735,141.35280,1],
   [/baristart/i,43.05685,141.35125,1],[/檍.*大通|大通.*檍/,43.0584,141.3504,1],
-  [/神宮頓宮/,43.05932,141.36084],[/AEON.*發寒/,43.08955,141.28266],
+  [/神宮頓宮/,43.05932,141.36084],[/(AEON|イオン|永旺).*(發寒|発寒)/i,43.08955,141.28266],
   [/日航札幌/,43.06823,141.35249],[/水[之の][謌歌]/,42.77429,141.40344],[/湖の栖/,42.56564,140.83326],[/山鄉|山郷/,43.14675,141.13563,1],[/OMO5/i,43.19835,141.00053],
   [/冰濤|氷濤/,42.77265,141.40275,1],[/支笏湖.*(散步|溫泉街|散策)|遊客中心/,42.77287,141.40395],
   [/紅磚廳舍|舊本廳舍|旧本庁舎/,43.06397,141.34805],[/薄野.*(冰雕|會場)|すすきの会場/,43.05515,141.35330],[/雪祭|雪まつり|大通公園/,43.06062,141.35330],[/カナモトホール/,43.06228,141.35554],
@@ -95,7 +97,11 @@ const PM_GEO=[
   [/花窗玻璃|ステンド/,43.19794,141.00243],[/雪あかり|雪燈/,43.19794,141.00300],[/LeTAO.*運河|ルタオ.*運河/i,43.19989,141.00085],[/志ん古|雷除/,43.18475,141.00768],[/南樽市場/,43.18237,141.00997],[/住吉神社/,43.18295,141.00323],[/音樂盒堂|オルゴール堂/,43.19040,141.00695],[/北一硝子/,43.19240,141.00710,1],[/堺町/,43.19350,141.00670,1],[/小樽運河/,43.19900,141.00200,1],
   [/北海道神宮/,43.05430,141.30780],[/圓山公園|円山公園/,43.05488,141.31399],[/中島公園/,43.04520,141.35480],[/藻岩山|もいわ山/,43.03254,141.33323],[/モエレ|莫埃來/,43.12249,141.43049],
   [/新千歲機場|新千歳/,42.78765,141.68050],
-  [/狸小路商店街/,43.05715,141.35120],[/唐吉訶德.*狸小路/,43.05697,141.35258],[/Stellar Place|ステラプレイス/,43.06810,141.35150],[/六花亭/,43.06618,141.34650],[/北菓樓|北菓楼/,43.06188,141.34893]
+  [/狸小路商店街/,43.05715,141.35120],[/唐吉訶德.*狸小路/,43.05697,141.35258],[/Stellar Place|ステラプレイス/,43.06810,141.35150],[/六花亭/,43.06618,141.34650],[/北菓樓|北菓楼/,43.06188,141.34893],
+  [/東急(百貨|$)|東急ハンズ/,43.06640,141.35285],[/三越/,43.05940,141.35310],[/PARCO|パルコ/i,43.05870,141.35310],[/丸井今井/,43.05970,141.35470],[/ビッセ|BISSE/i,43.06120,141.35270],[/アピア|^APIA/i,43.06720,141.35040],
+  [/サツドラ.*(狸小路|[5５五]丁目)|^サツドラ$/,43.05685,141.35074],[/(札幌)?電視塔|テレビ塔/,43.06115,141.35640],[/T38|JR ?(Tower|タワー|塔).*展望/i,43.06810,141.35250],
+  [/オーロラタウン|Aurora ?Town/i,43.06068,141.35377,1],[/ポールタウン|Pole ?Town/i,43.05820,141.35253,1],[/チ・?カ・?ホ|地下歩行空間|地下步行空間/,43.06355,141.35115,1],
+  [/諏訪神社/,43.07590,141.35390,1],[/味[覺覚]園.*北口/,43.07180,141.34840,1],[/二[條条]市場/,43.05805,141.35885,1]
 ];
 function geoOf(name){const n=String(name||'');const h=PM_GEO.find(g=>g[0].test(n));return h?{pos:{lat:h[1],lng:h[2]},approx:!!h[3]}:null;}
 
@@ -185,13 +191,15 @@ function placePos(key,name){
   const u=placePosStore[key];
   if(u&&isFinite(u.lat)&&isFinite(u.lng))return {pos:{lat:+u.lat,lng:+u.lng},approx:false};
   const sd=PLACE_SEED[name];if(sd)return {pos:{lat:sd[0],lng:sd[1]},approx:!!sd[2]};
-  return geoOf(name)||{pos:null,approx:false};
+  /* 名稱寫法不同、但總表認得是同一家的，用同一個位置 */
+  const g=geoOf(name);if(g)return g;const f=shopFact(name),k=f&&Object.keys(PLACE_SEED).find(n=>shopFact(n)===f);
+  return k?{pos:{lat:PLACE_SEED[k][0],lng:PLACE_SEED[k][1]},approx:!!PLACE_SEED[k][2]}:{pos:null,approx:false};
 }
 function setPlacePos(key,lat,lng){placePosStore[key]={lat:Math.round(lat*1e6)/1e6,lng:Math.round(lng*1e6)/1e6};persistPlacePos();}
 function clearPlacePos(key){delete placePosStore[key];persistPlacePos();}
 function placeItems(kind){
   const seen=new Set(),out=[];
-  const push=o=>{if(seen.has(o.key))return;seen.add(o.key);const p=placePos(o.key,o.name);out.push({...o,kind,pos:p.pos,approx:p.approx});};
+  const push=o=>{if(seen.has(o.key))return;seen.add(o.key);let p=placePos(o.key,o.name);if(!p.pos&&o.nav){let q=null;try{q=parseLatLng(o.nav);}catch(e){}if(q)p={pos:q,approx:false};}out.push({...o,kind,pos:p.pos,approx:p.approx});};
   if(kind==='eat'||kind==='shop'){
     collectEatShop(kind,true).forEach(o=>push({key:o.key,name:o.name,area:o.area,hours:o.hours,nav:o.nav}));
     eatShopStore.filter(c=>c.kind===kind).forEach(c=>push({...esCardData(c),area:customArea(c),hours:esCardData(c).hours,custom:true}));
@@ -277,7 +285,10 @@ const UG_FIX=[
   [/KINOTOYA cafe 大通公園/i,{ex:'チ・カ・ホ13',direct:true}],
   [/一粒庵|奥芝商店 駅前/,{ex:'札幌站23',direct:true}],
   [/カレー ?KING/i,{ex:'ポールタウン南2西3側（モユク）',s:'1–2'}],
-  [/^二條市場$/,{ex:'大通站34',s:'3–5'}],
+  [/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)|ポールタウン$|Pole ?Town$/i,{ex:'ポールタウン狸小路 4丁目',direct:true}],
+  [/三越$/,{ex:'大通站12',direct:true}],[/(PARCO|パルコ)$/i,{ex:'ポールタウンPARCO 前',direct:true}],[/丸井今井/,{ex:'大通站20',direct:true}],[/^(大通|ODORI)?\s*(ビッセ|BISSE)/i,{ex:'チ・カ・ホ13',direct:true}],
+  [/電視塔|テレビ塔/,{ex:'大通站27',direct:true}],[/オーロラタウン$|Aurora ?Town$/i,{ex:'大通站17',direct:true}],[/東急(百貨|$)|^(札幌)?(アピア|APIA)$|T38/i,{inside:true}],
+  [/^(札幌)?二[條条]市場$/,{ex:'大通站34',s:'3–5'}],
   [/檍(?!.*大通)/,{ex:'ポールタウン南3西3側',s:'2'}],
   [/六花亭 札幌本店/,{ex:'札幌站3',s:'5'}],
   [/紅磚廳舍|舊本廳舍|旧本庁舎/,{ex:'札幌站10',s:'4–5'}],
