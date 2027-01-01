@@ -4151,7 +4151,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk124-2026-12-31';
+const APP_VERSION='hk125-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -7772,19 +7772,21 @@ function memoriesFor(d,seen=new Set()){
   return {reviews,photos};
 }
 function memoriesAll(){const seen=new Set();return days.map((_,d)=>memoriesFor(d,seen));}
+/* 只在標點後面換行，地名不會被切開 */
+function memPh(t){return (String(t||'').match(/[^，、・。]+[，、・。]*/g)||[]).map(x=>`<i class="mem-ph">${escHtml(x)}</i>`).join('');}
 function memDayHTML(d,mem){
   const day=days[d],{reviews,photos}=mem;
   const has=reviews.length||photos.length;
   const rv=reviews.map(r=>{const ms=moodList(r.mood).map(moodInfo).filter(Boolean);
     return `<div class="mem-rv"><div class="mem-rv-head">${ms.length?ms.map(mi=>`<img src="${mi.img}" alt="${escAttr(mi.label)}" title="${escAttr(mi.label)}">`).join(''):''}<b>${escHtml(r.name||'家人')}</b>${ms.length?`<small>${ms.map(mi=>escHtml(mi.label)).join('、')}</small>`:''}</div>${r.text?`<p>${escHtml(r.text)}</p>`:''}${r.img?`<img class="mem-rv-img" src="${escAttr(r.img)}" alt="" loading="lazy" onclick="openAttachModal('${escAttr(r.img)}')">`:''}</div>`;}).join('');
   const ph=photos.length?`<div class="mem-grid">${photos.map(x=>`<figure><img src="${escAttr(x.url)}" alt="${escAttr(x.cap)}" loading="lazy" onclick="openAttachModal('${escAttr(x.url)}')">${x.cap?`<figcaption>${escHtml(x.cap)}</figcaption>`:''}</figure>`).join('')}</div>`:'';
-  return `<section class="mem-day${has?'':' empty'}"><div class="mem-day-head"><img src="${DAY_ICON_IMG[d]}" alt="" loading="lazy"><div><small>DAY ${String(day.dayNum).padStart(2,'0')}・${day.date}（${day.weekday}）</small><b>${escHtml(day.title||'')}</b>${day.dayDesc?`<span>${escHtml(day.dayDesc)}</span>`:''}</div></div>${has?rv+ph:'<p class="mem-none">這天還沒有回顧或照片。</p>'}</section>`;
+  return `<section class="mem-day${has?'':' empty'}"><div class="mem-day-head"><img src="${DAY_ICON_IMG[d]}" alt="" loading="lazy"><div><small>DAY ${String(day.dayNum).padStart(2,'0')}・${day.date}（${day.weekday}）</small><b>${memPh(day.title)}</b>${day.dayDesc?`<span>${memPh(day.dayDesc)}</span>`:''}${has?'':'<em class="mem-none">還沒有回顧或照片</em>'}</div></div>${has?rv+ph:''}</section>`;
 }
 function openMemories(){
   closeMemories();
   const w=document.createElement('div');w.id='memoriesPage';w.className='board-page mem-page';
   const mems=memoriesAll();let nR=0,nP=0;mems.forEach(m=>{nR+=m.reviews.length;nP+=m.photos.length;});
-  w.innerHTML=`<div class="bd-top"><button type="button" class="bd-back" onclick="closeMemories()" aria-label="關閉">‹ 返回</button><b>📸 旅行回憶</b><button type="button" class="mem-print" onclick="printMemories()">🖨️ 列印／存 PDF</button></div>
+  w.innerHTML=`<div class="bd-top"><button type="button" class="bd-back" onclick="closeMemories()" aria-label="關閉">‹ 返回</button><b>📸 旅行回憶</b><button type="button" class="mem-print" onclick="printMemories()">🖨️ <span class="mem-pl">列印／</span>存 PDF</button></div>
   <div class="bd-scroll"><div class="mem-cover"><img src="images/logo.webp" alt="" onerror="this.remove()"><h2>雪羽慢旅・北海道 2027</h2><p>2/4 – 2/14・${nR} 篇回顧・${nP} 張照片</p>${(nR||nP)?'':'<p class="mem-hint">'+(new Date()<new Date(2027,1,4)?'還沒出發，所以這裡先空著。':'')+'2/4 開始，每天寫的「今日回顧」、旅途中上傳的照片和留言板的照片，都會自動整理到這裡。出發前放在景點卡上的參考圖不會算進來。</p>'}<label class="mem-toggle"><input type="checkbox" id="memHideEmpty" ${nR||nP?'checked':''}> 只顯示有內容的日子</label></div>
   <div class="mem-days">${days.map((_,d)=>memDayHTML(d,mems[d])).join('')}</div></div>`;
   document.body.appendChild(w);document.body.classList.add('board-open','mem-open');

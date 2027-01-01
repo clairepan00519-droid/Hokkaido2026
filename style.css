@@ -3628,3 +3628,15 @@ body.large-text .gl-desc{font-size:16px;}
 .sub-shops .gl .gall-exit br{display:inline;}.sub-shops .gl-st{white-space:nowrap;}
 .sub-shops .gl-chev{right:17px;}
 body.large-text .sub-shops .gl .gall-img{width:56px;height:56px;}body.large-text .sub-shops .gl-row{padding-right:36px;}body.large-text .sub-shops .gl .gall-exit{font-size:15.5px!important;}
+
+/* hk125：旅行回憶每天的卡片，圖在左、文字一律靠左 */
+#memoriesPage .mem-days,#memoriesPage .mem-days *{text-align:left;}
+.mem-day-head{gap:14px;}.mem-day-head>div{flex:1;min-width:0;}
+.mem-day-head img{width:96px;height:64px;}
+.mem-day-head b{margin:2px 0;line-height:1.35;text-wrap:balance;}.mem-day-head span{line-height:1.5;text-wrap:balance;}
+.mem-day.empty .mem-day-head{margin-bottom:0;}
+em.mem-none{display:block;margin:4px 0 0;font-size:13px;font-style:normal;color:#5B6784;}
+.mem-hint{text-wrap:balance;}
+.mem-ph{display:inline-block;max-width:100%;font-style:normal;}
+#memoriesPage .bd-top :is(.bd-back,b){white-space:nowrap;flex:none;}
+body.large-text .mem-pl{display:none;}@media(max-width:359px){.mem-pl{display:none;}}
