@@ -8,6 +8,7 @@ const PM_KIND={eat:{name:'美食',color:'#E2701F'},shop:{name:'逛街',color:'#2
 const PM_REGION={sapporo:['札幌',[43.0615,141.3526],15],otaru:['小樽',[43.1915,141.0045],14.5],toya:['洞爺湖',[42.5655,140.8230],14],shiko:['支笏湖',[42.7737,141.4030],16],zeni:['錢函',[43.14675,141.13563],14]};
 const PM_SVG=(d,w=20)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PM_IC={
+  snow:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
   find:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
   eat:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/>',
   shop:'<path d="M5 8h14l1 13H4L5 8zM9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -492,7 +493,7 @@ function openPlaceOnMap(key,pick){
 }
 function destroyPlaceMap(){
   if(mapUI.map){try{const c=mapUI.map.getCenter();mapUI.view={lat:c.lat,lng:c.lng,z:mapUI.map.getZoom()};mapUI.map.remove();}catch(e){}}
-  mapUI.map=null;mapUI.layer=mapUI.ug=mapUI.ugL=mapUI.routeL=mapUI.meL=mapUI.tile=mapUI.baseL=null;
+  mapUI.map=null;mapUI.layer=mapUI.ug=mapUI.ugL=mapUI.routeL=mapUI.meL=mapUI.tile=mapUI.baseL=mapUI.festL=null;
 }
 /* ---- 抽屜 ---- */
 function pmSheet(s){mapUI.sheet=s;const el=document.getElementById('pxSheet');if(!el)return;el.classList.remove('min','half','full');el.classList.add(s);el.style.height='';clearTimeout(mapUI.lbT);mapUI.lbT=setTimeout(pmUgLabels,260);}
@@ -625,6 +626,7 @@ function pmLayersHTML(){
   const sw=(on,fn,t,s)=>`<label class="px-sw"><span><b>${t}</b><small>${s}</small></span><input type="checkbox" ${on?'checked':''} onchange="${fn}"></label>`;
   return `<div class="px-head"><b>圖層</b><button type="button" class="pm-close" onclick="pmPanel('layers')" aria-label="關閉">✕</button></div>
   ${sw(mapUI.ugOn,'mapUI.ugOn=this.checked;pmRefresh()','札幌地下街','紫線是地下通道，黃色方牌「出 36」是地下出口（綠框有電梯），圓圈裡的數字是那一帶有幾個地點。チ・カ・ホ 通行 5:45–24:30')}
+  ${sw(mapUI.festOn!==false,'mapUI.festOn=this.checked;pmRefresh()','雪祭、雪燈路','綠色帶是會場範圍，點一下看時間。札幌雪祭 2/4–2/11、小樽雪燈路 2/6–2/13，結束後會自動消失')}
   ${sw(pmDayOn(),'mapUI.dayOn=this.checked;pmRefresh()','一天的行程','要去的點用編號連線，其他店變淡')}
   <div class="px-days">${days.map((d,i)=>`<button type="button" class="${i===pmDay()?'on':''}" onclick="pmSetDay(${i})">${d.date}</button>`).join('')}</div>
   ${sw(mapUI.tiles,'mapUI.tiles=this.checked;pmTiles()','線上詳細地圖','平常用內建地圖，沒網路也看得到；想看街名、店名時再打開（要網路）')}
@@ -690,7 +692,7 @@ async function initPlaceMap(){
   const host=document.getElementById('placeMap');if(!host||mapUI.map)return;
   const map=L.map(host,{zoomControl:false,attributionControl:true,scrollWheelZoom:true,boxZoom:false,zoomSnap:.5,minZoom:8,maxZoom:19});
   mapUI.map=map;map.attributionControl.setPrefix(false);
-  map.createPane('pmBase').style.zIndex=150;map.createPane('pmUg').style.zIndex=420;map.createPane('pmRoute').style.zIndex=430;map.createPane('pmUgName').style.zIndex=640;map.getPane('pmUgName').style.pointerEvents='none';
+  map.createPane('pmBase').style.zIndex=150;map.createPane('pmUg').style.zIndex=420;map.createPane('pmFest').style.zIndex=410;map.createPane('pmFestName').style.zIndex=635;map.createPane('pmRoute').style.zIndex=430;map.createPane('pmUgName').style.zIndex=640;map.getPane('pmUgName').style.pointerEvents='none';
   mapUI.ug=L.layerGroup().addTo(map);mapUI.routeL=L.layerGroup().addTo(map);mapUI.meL=L.layerGroup().addTo(map);mapUI.ugL=L.layerGroup().addTo(map);mapUI.layer=L.layerGroup().addTo(map);
   const s=mapUI.sel&&placeByKey(mapUI.sel);
   if(mapUI.focusSel&&s&&s.pos)map.setView(s.pos,16.5);
@@ -732,6 +734,63 @@ function pmLandmarks(){
   if(mapUI.tile&&navigator.onLine)return;const z=map.getZoom(),vis=PM_MARKS.filter(([,,,lo=14.5,hi=19])=>z>=lo&&z<=hi);
   mapUI.lmL=L.layerGroup(vis.map(([a,b,t,,,c])=>L.marker([a,b],{interactive:false,keyboard:false,pane:'pmUg',icon:L.divIcon({className:'px-lm'+(c?' '+c:''),html:`<span>${t}</span>`,iconSize:[0,0]})}))).addTo(map);
 }
+/* ---- hk128：冬季祭典的範圍。會期結束就不畫；開著「一天的行程」時只畫那天有在辦的 ----
+   範圍：札幌雪祭官網（大通西1–11、薄野南4–6條通）、小樽雪燈路主會場 4 處；座標對照 OpenStreetMap。
+   p＝帶狀範圍（線）、at＝標籤位置、lo＝縮到比這更小就不寫名字 */
+const PM_FEST=[
+  {id:'odori',ev:'雪祭',n:'大通會場',d:[204,211],w:[10,46],p:[[43.0589,141.3398],[43.06112,141.3567]],at:[43.05962,141.3447],t:'點燈到 22:00',s:'大通公園西 1–11 丁目。大雪像在西 4、5、7、8、10 丁目，西 11 丁目是國際雪像比賽。',re:/雪まつり.*大通/},
+  {id:'susukino',ev:'雪祭',n:'薄野冰雕',d:[204,211],w:[7,22],p:[[43.0557,141.3533],[43.05442,141.35363],[43.05326,141.35393]],at:[43.0542,141.35369],t:'點燈到 23:00，最後一天到 22:00',s:'站前通，南 4 條通到南 6 條通，中間是冰雕。',re:/薄野.*冰雕|すすきの.*(会場|アイス)/},
+  {id:'tsudome',ev:'雪祭',n:'つどーむ會場',d:[204,211],at:[43.1157,141.3752],t:'白天開放，時間出發前看官網',s:'玩雪滑梯的會場，離市中心遠。地下鐵東豐線「栄町」站走路約 15 分，也有接駁巴士。'},
+  {id:'canal',ev:'雪燈路',n:'運河會場',d:[206,213],w:[9,26],p:[[43.19775,141.0034],[43.19804,141.00305],[43.19862,141.00253],[43.19977,141.00172],[43.2,141.0015]],at:[43.1991,141.00219],t:'約 17:00–21:00，出發前看官網',s:'淺草橋到中央橋，水面上漂著玻璃浮球蠟燭。',re:/雪あかり|雪燈/},
+  {id:'temiya',ev:'雪燈路',n:'手宮線會場',d:[206,213],w:[7,18],p:[[43.199,140.99877],[43.1977,140.99917],[43.19653,140.99954],[43.19457,141.00019]],at:[43.1965,140.99955],t:'約 17:00–21:00，出發前看官網',s:'舊鐵道散步道，中央通到壽司屋通，約 500 公尺。',re:/雪あかり|雪燈/},
+  {id:'geijutsu',ev:'雪燈路',n:'藝術村會場',d:[206,213],at:[43.19805,141.0014],lo:15.5,t:'約 17:00–21:00，出發前看官網',s:'小樽藝術村一帶。',re:/雪あかり|雪燈/},
+  {id:'port',ev:'雪燈路',n:'Port Square 會場',d:[206,213],at:[43.201,141.0034],lo:15.5,t:'約 17:00–21:00，出發前看官網',s:'2027 年新增的會場，在第 3 號碼頭旁（おたるポートスクエア，港町 4-2）。圖上是大約位置。',re:/雪あかり|雪燈/}
+];
+const pmFestDate=([a,b])=>`2/${a%100}–2/${b%100}`;
+function pmFestNow(now=new Date()){
+  const day=pmDayOn()?days[pmDay()].date.split('/').map(Number):null,t=day?day[0]*100+day[1]:now.getFullYear()<2027?0:now.getFullYear()>2027?9999:(now.getMonth()+1)*100+now.getDate();
+  return PM_FEST.filter(f=>t<=f.d[1]&&(!day||t>=f.d[0]));
+}
+function pmFestKey(f){if(!f.re)return '';const o=placeAll().find(x=>x.kind==='spot'&&f.re.test(x.name));return o?o.key:'';}
+function pmFestPop(f){
+  const k=pmFestKey(f);mapUI.map.closePopup();
+  L.popup({offset:[0,-8],maxWidth:250,className:'px-fpop',autoPanPaddingTopLeft:[12,pmTopH()+8],autoPanPaddingBottomRight:[70,(document.getElementById('pxSheet')?.offsetHeight||0)+12]}).setLatLng(f.at)
+    .setContent(`<b>${f.ev==='雪祭'?'札幌雪祭':'小樽雪燈路'} ${f.n}</b><p>${pmFestDate(f.d)}・免費<br>${f.t}</p><p>${f.s}</p>${k?`<button type="button" onclick="mapUI.map.closePopup();selectPlace('${jsQuote(k)}')">看景點卡</button>`:''}`).openOn(mapUI.map);
+}
+function drawFest(){
+  const map=mapUI.map;if(!map)return;if(mapUI.festL){map.removeLayer(mapUI.festL);mapUI.festL=null;}
+  if(mapUI.festOn===false||mapUI.play)return;const z=map.getZoom();if(z<11)return;const g=L.layerGroup();
+  pmFestNow().forEach(f=>{
+    const tap=x=>x.on('click',e=>{L.DomEvent.stopPropagation(e);pmFestPop(f);});
+    /* 帶子的寬度照實際公尺數，跟著縮放 */
+    if(f.p&&z>=13){const w=Math.max(f.w[0],f.w[1]*2/(156543*Math.cos(f.at[0]*Math.PI/180)/Math.pow(2,z)));
+      const o={pane:'pmFest',lineCap:'round',lineJoin:'round'};
+      tap(L.polyline(f.p,{...o,color:'#0B7F73',weight:w+4,opacity:.8})).addTo(g);tap(L.polyline(f.p,{...o,color:'#9DEBDD',weight:w,opacity:.85})).addTo(g);}
+    /* 沒有帶狀範圍的會場畫一個點 */
+    if(!f.p&&z>=(f.lo||12.5))tap(L.circleMarker(f.at,{pane:'pmFest',radius:9,color:'#fff',weight:2,fillColor:'#0B7F73',fillOpacity:1})).addTo(g);
+  });
+  mapUI.festL=g.addTo(map);
+}
+/* 名稱放在會場旁邊看得到、不壓到圖釘和出口的位置；縮小時每個祭典只留一個 */
+function pmFestLabels(g,E){
+  const map=mapUI.map,z=map.getZoom(),f0=document.body.classList.contains('large-text')?15:13;if(mapUI.festOn===false||mapUI.play||z<11)return;
+  const len=t=>[...t].reduce((s,c)=>s+(c.charCodeAt(0)<256?.58:1),0),labs=[...document.querySelectorAll('#placeMap .px-lab')].map(x=>{const r=x.getBoundingClientRect();return [r.left-E.box.left,r.top-E.box.top,r.right-E.box.left,r.bottom-E.box.top];});
+  const cut=(a,q)=>a[0]<q[2]&&a[2]>q[0]&&a[1]<q[3]&&a[3]>q[1];
+  pmFestNow().forEach(f=>{
+    const far=z<14;if(far?!['odori','canal','tsudome'].includes(f.id)||(f.id==='tsudome'&&z<12.5):z<(f.lo||0))return;
+    const t=far&&f.id!=='tsudome'?'':f.n.replace(/ ?會場$/,''),w=Math.max(len(f.ev+t)*f0+(t?6:0)+18,0)+18,h=far?26:42,line=[];
+    if(f.p)for(let i=0;i<f.p.length-1;i++)for(let k=0;k<=12;k++)line.push([f.p[i][0]+(f.p[i+1][0]-f.p[i][0])*k/12,f.p[i][1]+(f.p[i+1][1]-f.p[i][1])*k/12]);else line.push(f.at);
+    const O=[[w/2+14,0],[-w/2-14,0],[0,-h/2-13],[0,h/2+13]];if(f.p)O.unshift([0,0]);else O.push([w/2,-h/2-12],[-w/2,-h/2-12],[w/2,h/2+12],[-w/2,h/2+12]);
+    let best=null;
+    line.forEach((ll,i)=>{const p=map.latLngToContainerPoint(ll);if(p.x<0||p.x>E.sz.x||p.y<E.top-20||p.y>E.bot)return;
+      O.forEach(([dx,dy],d)=>{const cx=p.x+dx,cy=p.y+dy,b=[cx-w/2,cy-h/2,cx+w/2,cy+h/2];
+        if(b[0]<4||b[2]>E.sz.x-4||b[1]<E.top-20||b[3]>E.bot||E.taken.some(q=>cut(b,q)))return;
+        const c=E.pts.filter(q=>q.x>b[0]-20&&q.x<b[2]+20&&q.y>b[1]-17&&q.y<b[3]+17).length*50+labs.filter(q=>cut(b,q)).length*40+Math.abs(i/line.length-.5)*20+d*3;
+        if(!best||c<best.c)best={c,cx,cy,b};});});
+    if(!best||best.c>=(['odori','canal','temiya'].includes(f.id)?250:50))return;E.taken.push(best.b);
+    L.marker(map.containerPointToLatLng([best.cx,best.cy]),{pane:'pmFestName',title:f.ev+' '+f.n,alt:f.ev+' '+f.n,icon:L.divIcon({className:'px-fest-w',iconSize:[0,0],html:`<div class="px-fest"><b>${PM_SVG(PM_IC.snow,f0)}${f.ev}${t?' '+t:''}</b>${far?'':`<small>${pmFestDate(f.d)}</small>`}</div>`})}).on('click',()=>pmFestPop(f)).addTo(g);
+  });
+}
 function pmDrawBase(d,map){
   const rd=L.canvas({pane:'pmBase',padding:.3}),g=L.layerGroup(),W=[];
   const dec=a=>{const o=[];let y=0,x=0;for(let i=0;i<a.length;i+=2){y+=a[i];x+=a[i+1];o.push([y/1e5,x/1e5]);}return o;};
@@ -763,7 +822,7 @@ function pmCluster(list){
 }
 function drawPlaceMap(){
   const map=mapUI.map;if(!map||!window.L||!mapUI.layer)return;
-  mapUI.layer.clearLayers();pmLandmarks();
+  mapUI.layer.clearLayers();pmLandmarks();drawFest();
   if(mapUI.play){
     placeAll().filter(o=>o.kind==='stay'&&o.pos).forEach(o=>L.marker(o.pos,{icon:pmPin(o,false,false,0),zIndexOffset:300,title:o.name,alt:o.name}).addTo(mapUI.layer));
     const z=map.getZoom(),seen=[];
@@ -824,14 +883,14 @@ function drawUnderground(){
 /* hk100：地下街名稱沿著那條線找「畫面裡看得到、不被按鈕和抽屜擋住」的位置放，移動地圖會跟著換，不會被裁掉 */
 const UG_LABELS=[['ck','チ・カ・ホ','5:45–24:30'],['pl','ポールタウン',''],['au','オーロラタウン',''],['bc','往バスセンター前站','']];
 function pmUgLabels(){
-  const g=mapUI.ugL,map=mapUI.map;if(!g||!map)return;g.clearLayers();const z=map.getZoom();if(!mapUI.ugOn||z<14.5)return;
+  const g=mapUI.ugL,map=mapUI.map;if(!g||!map)return;g.clearLayers();const z=map.getZoom();
   const sz=map.getSize(),sh=document.getElementById('pxSheet'),side=document.querySelector('#pmFull .px-side'),box=map.getContainer().getBoundingClientRect();
   const sr=sh&&sh.getBoundingClientRect(),wide=sr&&sr.width<sz.x*.8,top=pmTopH()+22,bot=(sh&&!wide?sz.y-sh.offsetHeight:sz.y)-8,sd=side&&side.getBoundingClientRect();
   const big=document.body.classList.contains('large-text'),taken=[],pts=[];
   if(sd)taken.push([sd.left-box.left-4,sd.top-box.top-4,sd.right-box.left+20,sd.bottom-box.top+4]);
   if(wide)taken.push([sr.left-box.left,sr.top-box.top,sr.right-box.left,sr.bottom-box.top]);
   [mapUI.layer,mapUI.ug].forEach(l=>l&&l.eachLayer(m=>{if(m.getLatLng&&!m.getRadius)pts.push(map.latLngToContainerPoint(m.getLatLng()));}));
-  UG_LABELS.forEach(([n,t,s])=>{
+  if(mapUI.ugOn&&z>=14.5)UG_LABELS.forEach(([n,t,s])=>{
     if(n==='bc'&&z<16)return;
     const w=[...t].length*(big?15:13)+18,h=s?38:24,line=[];
     UG_NET.filter(x=>x[0]===n).forEach(([,...p])=>{for(let i=0;i<p.length-1;i++)for(let k=0;k<4;k++)line.push([p[i][0]+(p[i+1][0]-p[i][0])*k/4,p[i][1]+(p[i+1][1]-p[i][1])*k/4]);line.push(p[p.length-1]);});
@@ -846,6 +905,7 @@ function pmUgLabels(){
     if(!best||(n==='bc'&&best.c>=50))return;taken.push(best.b);
     L.marker(map.containerPointToLatLng([best.cx,best.cy]),{pane:'pmUgName',interactive:false,keyboard:false,icon:L.divIcon({className:'px-ugt',html:`<span>${t}${s?`<small>${s}</small>`:''}</span>`,iconSize:[0,0]})}).addTo(g);
   });
+  pmFestLabels(g,{sz,box,top,bot,taken,pts});
 }
 function drawRoute(){
   const g=mapUI.routeL;if(!g)return;g.clearLayers();const o=mapUI.play?PM_PLAY.find(x=>x.key===mapUI.playSel):mapUI.sel&&placeByKey(mapUI.sel);if(!o||!o.pos)return;

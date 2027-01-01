@@ -3664,3 +3664,10 @@ body.large-text .mem-pl{display:none;}@media(max-width:359px){.mem-pl{display:no
 body.large-text .pf-row b,body.large-text .pf-all,body.large-text .pf-tips button,body.large-text .pf-bar button{font-size:17px;}body.large-text .pf-bar input{font-size:18px;}body.large-text .pf-row small,body.large-text .pf-row em,body.large-text .pf-list p{font-size:15px;}
 @media (min-width:700px){.px-find{right:auto;width:440px;}}
 .px-r1.has-q .px-sbtn{flex:0 0 44px!important;padding:0!important;}.px-r1.has-q .px-sbtn span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}.px-r1.has-q .px-sbtn svg{margin:0;}
+
+/* hk128：地圖上的雪祭、雪燈路 */
+.px-fest-w{width:0!important;height:0!important;}
+.px-fest{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:4px 9px;border-radius:10px;background:#0B6B61;border:2px solid #fff;color:#fff;font-size:13px;line-height:1.3;text-align:center;box-shadow:0 2px 6px rgba(20,30,60,.35);cursor:pointer;}
+.px-fest b{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;}.px-fest small{display:block;white-space:nowrap;font-size:12px;color:#D9FBF5;}
+body.large-text .px-fest{font-size:15px;}body.large-text .px-fest small{font-size:13.5px;}
+.px-fpop p{margin:6px 0 0!important;font-size:13.5px;line-height:1.5;}.px-fpop b{font-size:15px;}.px-fpop .leaflet-popup-content button{margin-top:10px;min-height:44px;width:100%;border:0;border-radius:10px;background:#27478C;color:#fff;font-size:14.5px;font-weight:700;}
