@@ -623,7 +623,7 @@ const CUSTOM_INTRO={
   '大丸札幌店':{desc:'和札幌站相連的百貨公司，地下樓買甜點、便當和伴手禮最方便。',hours:'10:00–20:00；8 樓餐廳街 11:00–22:00',fullDesc:'就在 JR 札幌站南口旁，離日航札幌很近，下雪天也方便。地下 1 樓是食品樓層，可以一次買齊甜點、熟食和伴手禮；8 樓有餐廳街，走累了可以直接上去吃飯。',note:'2/10 很適合排在 12:00 回飯店拿行李、13:30 搭 JR 往錢函之間，順便買晚上在 Villa 吃的東西。想買免稅的話記得帶護照。'},
   '小樽住吉神社':{desc:'小樽的總鎮守，穿過一座座紅色鳥居上坡，可以回頭看港口和海。',hours:'參拜全天可以；社務所約 9:00–17:30（各來源不一）',fullDesc:'小樽最具代表性的神社，參道上連著朱紅色鳥居，下雪時紅白對比很漂亮，往上走可以看到海港。社務所是小樽市指定的歷史建築，可以求御朱印，也有鯡魚造型的北海道限定籤。',note:'離 JR 南小樽站走路約 8–15 分，2/12 早上去完雷除志ん古可以順路過去。有坡道和石階，結冰很滑，長輩可以搭計程車到上面。有名的花手水只有 4–10 月，冬天看不到。',mapQuery:'住吉神社 小樽市住ノ江'},
   'KINOTOYA BAKE ポールタウン店':{desc:'札幌甜點店 KINOTOYA 的現烤起司塔，在地下街裡，不用走雪地。',hours:'10:00–21:00',fullDesc:'招牌是現烤起司塔，趁熱吃外皮酥脆、內餡濃郁；牛奶霜淇淋也很受歡迎。店在大通站和薄野站之間的地下街「ポールタウン」，逛街時可以當點心。電話 011-219-6161。'},
-  'Baristart coffee':{desc:'可以挑北海道牛奶的拿鐵小店，不同牛奶喝起來味道不一樣。',hours:'10:00–18:00',fullDesc:'特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店不大，在南 1 條西 4 丁目，大通站附近。⚠️ 多數資料寫無休，但有網站寫週二休，2/9（二）想去的話先打 011-215-1775 確認。 店曾經臨時搬遷，出發前確認地址。'}
+  'Baristart coffee':{desc:'可以挑北海道牛奶的拿鐵小店，不同牛奶喝起來味道不一樣。',hours:'10:00–18:00',fullDesc:'特色是拿鐵可以選北海道產的牛奶和咖啡豆，例如味道濃厚的娟姍牛奶（ジャージー），適合喜歡喝牛奶咖啡的人。店在南 3 條西 5 丁目 三条美松ビル 2 樓，狸小路旁。電話 011-211-1784。'}
 };
 /* hk119：家人提供的查證版簡介 */
 Object.assign(CUSTOM_INTRO,{
@@ -894,6 +894,7 @@ async function initCloudSync(){
     try{if(fixTimes105())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixBreakfast119())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(addSankaku124())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(fixFacts126())safeRenderDayContent();}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
@@ -2150,24 +2151,90 @@ const OLD_CLOUD_IMG='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg
 function imageErrorFallback(img){if(!img||img.dataset.fallbackApplied||img.classList.contains('leaflet-tile'))return;if(img.id==='handDrawnMapImg'&&!img.dataset.retry)return;img.dataset.fallbackApplied='1';
   /* hk73：舊雲端（額度用完暫停）的照片：顯示說明，不是壞掉；照片紀錄都還在 */
   const src=img.getAttribute('src')||'';img.src=/ieiiqpscadmgyaupnbsn\.supabase\.co/.test(src)?OLD_CLOUD_IMG:FALLBACK_IMAGE;}
+/* hk126：分店全名、完整地址、時間、出口的總表。卡片、導航、地下出口都讀這份；前面的優先。
+   h＝家人指定的時間（h 有值才會換掉家人裝置裡存的舊時間，做一次） */
+const SHOP_FACTS=[
+  {re:/baristart/i,n:'BARISTART COFFEE',a:'札幌市中央区南3条西5丁目14 三条美松ビル 2F',h:'10:00–18:00'},
+  {re:/白い恋人|白色戀人/,n:'白い恋人パーク',a:'札幌市西区宮の沢2条2丁目11-36',h:'依季節調整，出發前查官方；付費區最後入場 16:30',x:'宮の沢站 5 號出口・地面 7 分'},
+  {re:/(AEON|イオン|永旺).*(發寒|発寒)/i,n:'イオンモール札幌発寒',a:'札幌市西区発寒8条12丁目1-1',h:'專門店 10:00–21:00；1 樓餐廳 11:00–21:00；食品超市 8:00–23:00',x:'JR 發寒站・地面 4 分',xs:'或地下鐵宮の沢站 1 號出口 10 分'},
+  {re:/^(さっぽろ|札幌)?\s*東急(百貨店?)?$/,n:'さっぽろ東急百貨店',a:'札幌市中央区北4条西2丁目1',h:'10:00–20:00',x:'札幌站・地下直達'},
+  {re:/^(札幌)?\s*(アピア|APIA)\s*(地下街)?$/i,n:'札幌アピア',a:'札幌市中央区北5条西4丁目',h:'購物 10:00–20:00；餐廳 11:00–21:30',x:'札幌站・地下直達',xs:'札幌站南口的地下街'},
+  {re:/^(札幌)?\s*三越$/,n:'札幌三越',a:'札幌市中央区南1条西3丁目8',h:'10:00–19:00',x:'大通站 12 號出口・地下直達'},
+  {re:/^(札幌)?\s*(PARCO|パルコ)$/i,n:'札幌PARCO',a:'札幌市中央区南1条西3丁目3',h:'10:00–20:00；8 樓餐廳另計',x:'ポールタウン PARCO 前（無編號）・地下直達'},
+  {re:/^(大通|ODORI)?\s*(ビッセ|BISSE)$/i,n:'大通ビッセ（ODORI BISSE）',a:'札幌市中央区大通西3丁目7 北洋大通センター',h:'商店 10:00–20:00；餐廳各店不同',x:'チ・カ・ホ 13 號出口・地下直達'},
+  {re:/^(オーロラタウン|Aurora ?Town)/i,n:'さっぽろ地下街オーロラタウン',a:'札幌市中央区大通西1～3丁目 地下',x:'大通站・地下直達',xs:'大通站往電視塔方向'},
+  {re:/^(ポールタウン|Pole ?Town)/i,n:'さっぽろ地下街ポールタウン',a:'札幌市中央区南1条～南4条 西3・4丁目 地下',x:'大通站・地下直達',xs:'大通站往薄野方向'},
+  {re:/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i,n:'KINOTOYA BAKE ポールタウン店',a:'札幌市中央区南2条西3丁目 さっぽろ地下街ポールタウン内',h:'10:00–21:00',x:'ポールタウン 狸小路側・地下直達',xs:'店就在地下街裡'},
+  {re:/カレー ?KING|CURRY KING/i,n:'SOUP CURRY KING セントラル店',a:'札幌市中央区南2条西3丁目13-4 カタオカビル B1F',h:'平日 午 11:30–15:30、晚 17:30–21:30；週六、週日、假日 11:30–21:30'},
+  {re:/シハチ.*北24/,n:'シハチ鮮魚店 北24条本店',a:'札幌市北区北24条西2丁目1-13',h:'午 11:00–15:00、晚 16:00–23:00；無固定公休'},
+  {re:/シハチ.*COMICHI/i,n:'シハチ鮮魚店 狸COMICHI店',a:'札幌市中央区南2条西2丁目5 狸COMICHI'},
+  {re:/M[ÓO]NT.*J[ÉE]LI|モン・?ジェリ/i,n:'モン・ジェリ 中島店',a:'札幌市中央区南9条西4丁目1-1',h:'週一、週二、週五 11:00–21:00；週六、週日 12:00–21:00；週三、週四公休'},
+  {re:/諏訪神社/,n:'札幌諏訪神社',a:'札幌市東区北12条東1丁目1-10',h:'社務所 9:00–17:00',x:'北13条東站 2 號出口・地面 3 分'},
+  {re:/^(札幌)?\s*二[條条]市場$/,n:'札幌二条市場',a:'札幌市中央区南3条東1丁目',h:'約 7:00–18:00；各店不同，無固定公休'},
+  {re:/かに家/,n:'札幌かに家 本店',a:'札幌市中央区南4条西2丁目11'},
+  {re:/味[覺覚]園.*北口/,n:'味覚園 札幌駅北口店',a:'札幌市北区北9条西4丁目',x:'札幌站北口・地面 3 分'},
+  {re:/味[覺覚]園.*南3/,n:'個室焼肉 味覚園 南3条店',a:'札幌市中央区南3条西3丁目6 深井ビル 1F'},
+  {re:/Soul ?Store/i,n:'SOUP CURRY SOUL STORE',a:'札幌市中央区南3条西7丁目3-2 F-DRESS7 BLD 2F'},
+  {re:/La Giostra/i,n:'GELATERIA La Giostra',a:'札幌市中央区南3条西7丁目6-4'},
+  {re:/檍.*大通|大通.*檍/,n:'とんかつ檍 札幌大通店',a:'札幌市中央区南1条西5丁目5',x:'大通站 1 號出口・地面 2 分'},
+  {re:/檍/,n:'とんかつ檍 札幌すすきの店',a:'札幌市中央区南3条西2丁目7-1'},
+  {re:/GARAKU.*sitatte|sitatte.*GARAKU/i,n:'スープカレーGARAKU sitatte sapporo店',a:'札幌市中央区北2条西3丁目1-20 sitatte sapporo B1F'},
+  {re:/GARAKU.*本店/i,n:'スープカレーGARAKU 札幌本店',a:'札幌市中央区南3条東2丁目6-1 プレサント南3東2 B1F'},
+  {re:/奥芝商店.*駅前/,n:'スープカレー奥芝商店 駅前創成寺',a:'札幌市中央区北4条西1丁目1 ホクレンビル B1F'},
+  {re:/奥芝商店.*実家/,n:'スープカリー奥芝商店 実家',a:'札幌市中央区南1条西5丁目16 プレジデント松井ビル100'},
+  {re:/世[壱壹一]屋.*小樽|小樽.*世[壱壹一]屋/,n:'うに専門店 世壱屋 小樽運河店',a:'小樽市堺町5-1 道通ビル 1F'},
+  {re:/世[壱壹一]屋.*(札幌|南[二2])/,n:'うに専門店 世壱屋 札幌南二条店',a:'札幌市中央区南2条東1丁目1-5'}
+];
+/* 地址只在空格處換行，門牌不會被切開 */
+function factAddrHTML(f){return f.a.replace(/^(札幌市..?区|小樽市)/,'$1 ').split(' ').map(x=>`<span class="ad">${escHtml(x)}</span>`).join(' ');}
+function shopFact(name){const v=String(name||'').trim();return SHOP_FACTS.find(f=>f.re.test(v))||null;}
+/* 網站內建的卡片換成新時間、新說明；舊文字記下來，家人裝置裡一字不差的舊文字會跟著清掉 */
+const FACT_NOTES={
+  'スープカレーKING セントラル店':'只收現金，請先準備；不接受預約。電話 011-213-1230。',
+  'シハチ鮮魚店 北24条本店':'地下鐵「北24条」站附近。公休說法不一：有的寫無固定公休，業者另一頁寫週三休；2/10（三）想去先打 011-729-0066。',
+  '二條市場':'想看海產、挑螃蟹要早點去，海產店大多傍晚前就收；晚一點只剩部分餐廳有開。',
+  'AEON Mall 札幌發寒店':'從白色戀人公園過來，走路約 15 分，雪天抓 20 分；也可以搭中央巴士「西44」或「麻67」約 6–8 分（¥240），沒有接駁車。'+TAX_NOTE
+};
+days.forEach(d=>[...d.spots,...(d.moreSpots||[])].forEach(sp=>{
+  if(!sp||sp.cat==='transport'||sp.cat==='hotel')return;const f=shopFact(sp.name),set=(k,v)=>{if(v&&sp[k]!==v){if(sp[k])OLD_BUILTIN_TEXTS.add(sp[k]);sp[k]=v;}};
+  if(!f)return;set('hours',f.h);set('note',FACT_NOTES[sp.name]);
+}));
+/* 家人自己加的卡：時間換成這次指定的（做一次）；Baristart 的舊地址每次都檢查 */
+function fixFacts126(){
+  const FLAG='mig::hk126',first=!fieldOverrideStore[FLAG];let fo=false,cu=false,es=false,inf=false;
+  const A='南 3 條西 5 丁目 三条美松ビル 2 樓',bt=t=>typeof t==='string'?t.replace(/店不大，在南\s*1\s*[條条]西\s*4\s*丁目，大通站附近。?/g,'店在'+A+'，狸小路旁。').replace(/\s*⚠️?\s*多數資料寫無休，但有網站寫週二休[^。]*。/g,'').replace(/\s*店曾經臨時搬遷，出發前確認地址。/g,'').replace(/南\s*1\s*[條条]西\s*4\s*(丁目)?[-0-9]*/g,A).replace(/011-215-1775/g,'011-211-1784'):t;
+  const one=(key,name,item)=>{
+    const f=shopFact(name);if(!f)return 0;let c=0;
+    if(first&&f.h){const k=fieldOverrideKey(key,'hours');if(k in fieldOverrideStore){delete fieldOverrideStore[k];fo=true;}if(item&&item.hours!==f.h){item.hours=f.h;c=1;}}
+    if(/baristart/i.test(name)){
+      ['desc','fullDesc','note','mapQuery'].forEach(x=>{const k=fieldOverrideKey(key,x),v=fieldOverrideStore[k];if(typeof v==='string'&&bt(v)!==v){fieldOverrideStore[k]=bt(v);fo=true;}if(item&&bt(item[x])!==item[x]){item[x]=bt(item[x]);c=1;}});
+      const v=infoOverrideStore[key];if(typeof v==='string'&&bt(v)!==v){infoOverrideStore[key]=bt(v);inf=true;}
+    }
+    return c;
+  };
+  if(first)days.forEach((d,i)=>{(d.spots||[]).forEach((sp,j)=>sp&&one(`d${i}-m${j}`,sp.name));(d.moreSpots||[]).forEach((sp,j)=>sp&&one(`d${i}-s${j}`,sp.name));});
+  Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{const k=`d${i}-c${j}`;if(sp&&!sp.deleted&&one(k,currentFieldValue(k,'name',sp.name)||sp.name,sp))cu=true;}));
+  eatShopStore.forEach(c=>{const k='es:'+c.id;if(c&&one(k,currentFieldValue(k,'name',c.name)||c.name,c))es=true;});
+  if(first){fieldOverrideStore[FLAG]='1';fo=true;}
+  if(fo)persistFieldOverrides();if(cu)persistCustomSpots();if(es)persistEatShop();if(inf)persistInfoOverrides();
+  return fo||cu||es||inf;
+}
 /* hk88：卡片名稱直接拿去搜尋會找錯或找不到的，換成店名＋分店／城市。只換導航用的搜尋詞，卡片文字不變 */
 const NAV_FIX=[
   [/(TPE|桃園).*(→|->|－|~).*(CTS|新千歲)|(CTS|新千歲).*(→|->|－|~).*(TPE|桃園)/,'新千歳空港'],
   [/水[之の][謌歌].*(晚餐|夕食)/,'しこつ湖鶴雅リゾートスパ 水の謌 支笏湖温泉'],
-  [/檍/,'とんかつ檍 札幌すすきの店'],
   [/支笏湖.*散[策步]/,'支笏湖温泉 千歳市'],
   [/(薄野|すすきの).*(冰雕|會場|会場|アイスワールド)/,'すすきのアイスワールド 札幌'],
   [/洞爺湖.*花火/,'洞爺湖温泉 洞爺湖町'],
   [/山[鄉郷].*(Villa|SHUN)/i,'山郷 SANGO 小樽市春香町2-13'],
   [/^(圓山|円山)公園$/,'円山公園 札幌'],
   [/^中島公園$/,'中島公園 札幌'],
-  [/baristart/i,'BARISTART COFFEE 札幌市中央区南1条西4丁目'],
-  [/white\s*cosy/i,'ミルク&パフェ よつ葉ホワイトコージ 札幌駅'],
-  [/M[ÓO]NT.*J[ÉE]LI/i,'モン・ジェリ 中島店 札幌市中央区南9条西4丁目']
+  [/white\s*cosy/i,'ミルク&パフェ よつ葉ホワイトコージ 札幌駅']
 ];
 function navFix(value){
   const v=String(value||'').trim();
   if(/^https?:/i.test(v)||/^[-+]?\d{1,3}\.\d+\s*[,，]/.test(v))return v;
+  const f=shopFact(v);if(f)return f.n+' '+f.a;
   const hit=NAV_FIX.find(([r])=>r.test(v));return hit?hit[1]:v;
 }
 function mapsLink(value){
@@ -2315,7 +2382,7 @@ const _sxExit=new Map();let _sxAt=0;
 function sxExitText(x){
   if(/^transport/.test(x.key)||x.cat==='transport')return '';
   if(Date.now()-_sxAt>30000){_sxExit.clear();_sxAt=Date.now();}
-  if(!_sxExit.has(x.key)){let e='';try{e=placeExitText(x.key,x.name);}catch(_){}
+  if(!_sxExit.has(x.key)){let e='';try{e=placeExitText(x.key,x.name)+' '+((shopFact(x.name)||{}).xs||'');}catch(_){}
     if(/號出口|無編號|待查|地下直達|^大通站/.test(e)){const a=sn(e).replace(SX_NUM,'$1号出口');e=a+' '+a.replace(/\s+/g,'')+' 出口';}else e='';
     _sxExit.set(x.key,e);}
   return _sxExit.get(x.key);
@@ -2354,7 +2421,7 @@ function searchDayOf(x,sched){
   const on=(sched||schedDayMap()).get(x.key)||[];
   return on.includes(x.dayIdx)?{}:on.length?{day:on[0]}:{label:'備選'};
 }
-function searchExit(x){let e='';try{e=placeExitText(x.key,x.name);}catch(_){}return /號出口|無編號|待查|地下直達|^大通站/.test(e)?e:'';}
+function searchExit(x){let e='';try{e=placeExitText(x.key,x.name);}catch(_){}return /號出口|無編號|發寒站|地下直達|^大通站/.test(e)?e:'';}
 function stayDatesText(x){
   if(/Seicomart/i.test(x.name))return '各地都有分店，哪天都可以';
   const o=placeByKey(x.key),pos=(o&&o.pos)||(geoOf(x.name)||{}).pos,air=/機場/.test(x.name),rg=pos&&pmRegionAt(pos),ck=air?'Chitose':{sapporo:'Sapporo',otaru:'Otaru'}[rg];
@@ -2434,6 +2501,8 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
   const hoursVal = currentFieldValue(idx, 'hours', spot.hours);
   if(hoursVal) infoBits.push(`<div class="info-item"><div class="k field-k-row">營業／開放時間<span class="field-edit-actions"><button onclick="event.stopPropagation(); editSpotField(event,'${idx}','hours','營業／開放時間')" title="編輯">編輯</button><button onclick="event.stopPropagation(); clearSpotField(event,'${idx}','hours')" title="清空">✕</button></span></div><div class="v info-hours">${escHtml(hoursVal)}</div></div>`);
   else infoBits.push(`<div class="info-item is-empty"><div class="k">營業／開放時間</div><div class="v"><button class="field-add-btn" onclick="event.stopPropagation(); editSpotField(event,'${idx}','hours','營業／開放時間')">＋ 新增</button></div></div>`);
+  const fact=spot.cat!=='hotel'&&shopFact(currentFieldValue(idx,'name',spot.name)||spot.name);
+  if(fact)infoBits.push(`<div class="info-item full-w addr-info"><div class="k">地址</div><div class="v">${escHtml(fact.n)}<br>${factAddrHTML(fact)}</div></div>`);
   const noteVal = currentFieldValue(idx, 'note', spot.note);
   if(noteVal) infoBits.push(`<div class="info-item full-w important-info"><div class="k field-k-row">重要提點／門票<span class="field-edit-actions"><button onclick="event.stopPropagation(); editSpotField(event,'${idx}','note','重要提點／門票')" title="編輯">編輯</button><button onclick="event.stopPropagation(); clearSpotField(event,'${idx}','note')" title="清空">✕</button></span></div><div class="v">${brText(noteVal)}</div></div>`);
   else infoBits.push(`<div class="info-item full-w is-empty"><div class="k">重要提點／門票</div><div class="v"><button class="field-add-btn" onclick="event.stopPropagation(); editSpotField(event,'${idx}','note','重要提點／門票')">＋ 新增</button></div></div>`);
@@ -4151,7 +4220,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk125-2027-01-01';
+const APP_VERSION='hk126-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5201,12 +5270,12 @@ function toggleNoteDone(key,ni){
 /* ---------- 吃逛資料本體與「排入日期」 ---------- */
 let eatPlanStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_plan'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistEatPlan(){safeSetItem('hokkaido_eat_plan',eatPlanStore);}
-function eatCustomSpot(c){return S(c.name,c.kind==='shop'?'shopping':'food',c.note||'',{mapQuery:c.mapQuery||null,fullDesc:c.fullDesc||null,hours:c.hours||myShop(c.name)[2]||null});}
+function eatCustomSpot(c){return S(c.name,c.kind==='shop'?'shopping':'food',c.note||'',{mapQuery:c.mapQuery||null,fullDesc:c.fullDesc||null,hours:c.hours||myShop(c.name)[2]||(shopFact(c.name)||{}).h||null});}
 /* hk15（移植 v78）：自己新增的吃逛項目，卡片用詳情頁上傳的照片當封面，名稱／簡介以詳情頁修改後的為準 */
 function esCardData(c){
   const key='es:'+c.id,spot=eatCustomSpot(c);
   const name=currentFieldValue(key,'name',c.name)||c.name;
-  return {key,name,desc:currentFieldValue(key,'desc',c.note)||c.note,nav:currentFieldValue(key,'mapQuery',null)||c.mapQuery||name,img:spotCoverFor(key,spot),hours:currentFieldValue(key,'hours',c.hours)||myShop(name)[2]||''};
+  return {key,name,desc:currentFieldValue(key,'desc',c.note)||c.note,nav:currentFieldValue(key,'mapQuery',null)||c.mapQuery||name,img:spotCoverFor(key,spot),hours:currentFieldValue(key,'hours',c.hours)||myShop(name)[2]||(shopFact(name)||{}).h||''};
 }
 /* hk52：同一間住宿出現在好幾天時共用一份資料（說明、照片、筆記、評論）。
    以第一次出現的那天為準；在任何一天改，其他天一起變。 */
@@ -6346,7 +6415,7 @@ function gallCardHTML(o){
   let pickBtn='';if(o.pickDay!=null){planBtn='';pickBtn=`<button type="button" class="${p===o.pickDay?'on':'pri'}" onclick="pickPlan('${q}')">${p===o.pickDay?'移出':p!=null?`已排 ${days[p].date}，改到`:'排入'} ${days[o.pickDay].date}</button>`;}
   const open=gallOpen.has(o.key),cat=o.kind==='eat'||o.kind==='shop'?gallCat(o):'';
   const catBtn=`<button type="button" class="edit-only" onclick="editGallCat('${q}','${o.kind}')">種類</button>`;
-  return `<article class="gall-card gl${open?' open':''}" data-key="${escAttr(o.key)}"><div class="gl-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGall(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleGall(this)}"><div class="gall-img">${cover}</div><div class="gall-body"><strong>${wrapName(o.sub?o.name.replace(/^二條市場\s*/,''):o.name)}${statusChipHTML(o.key)}</strong><div class="gl-meta">${cat?`<em>${escHtml(cat)}</em>`:''}${state}${planTag}</div>${cardExitHTML(o)}</div><i class="gl-chev" aria-hidden="true"></i></div>${favBtnHTML(o.key,'gl-star')}<div class="gl-more">${o.sub&&o.desc?`<p class="gl-desc">${escHtml(o.desc)}</p>`:''}${bookPeekHTML(o.key)}${hoursHTML}<div class="gall-actions">${pickBtn}<a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}${catBtn}</div></div></article>`;
+  return `<article class="gall-card gl${open?' open':''}" data-key="${escAttr(o.key)}"><div class="gl-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGall(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleGall(this)}"><div class="gall-img">${cover}</div><div class="gall-body"><strong>${wrapName(o.sub?o.name.replace(/^二條市場\s*/,''):o.name)}${statusChipHTML(o.key)}</strong><div class="gl-meta">${cat?`<em>${escHtml(cat)}</em>`:''}${state}${planTag}</div>${cardExitHTML(o)}</div><i class="gl-chev" aria-hidden="true"></i></div>${favBtnHTML(o.key,'gl-star')}<div class="gl-more">${o.sub&&o.desc?`<p class="gl-desc">${escHtml(o.desc)}</p>`:''}${bookPeekHTML(o.key)}${hoursHTML}${shopFact(o.name)?`<p class="gl-addr">${factAddrHTML(shopFact(o.name))}</p>`:''}<div class="gall-actions">${pickBtn}<a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}${catBtn}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
@@ -6456,7 +6525,7 @@ const DRIVER_INFO=[
   ['住吉神社',{ja:'住吉神社（小樽市住ノ江）'}],
   ['志ん古',{ja:'雷除志ん古（小樽市若松1-5-13）'}],
   ['有珠山',{ja:'有珠山ロープウェイ 山麓駅'}],
-  ['白色戀人',{ja:'白い恋人パーク'}],
+  ['白色戀人',{ja:'白い恋人パーク',addr:'札幌市西区宮の沢2条2丁目11-36'}],
   ['洞爺湖溫泉',{ja:'洞爺湖温泉'}],
   ['札幌站',{ja:'JR札幌駅'}],
   ['南小樽',{ja:'JR南小樽駅'}],

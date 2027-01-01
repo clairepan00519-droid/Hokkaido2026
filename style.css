@@ -3640,3 +3640,7 @@ em.mem-none{display:block;margin:4px 0 0;font-size:13px;font-style:normal;color:
 .mem-ph{display:inline-block;max-width:100%;font-style:normal;}
 #memoriesPage .bd-top :is(.bd-back,b){white-space:nowrap;flex:none;}
 body.large-text .mem-pl{display:none;}@media(max-width:359px){.mem-pl{display:none;}}
+
+/* hk126 */
+.ad{display:inline-block;max-width:100%;}
+.gl-addr{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#3F4C70;}body.large-text .gl-addr{font-size:15.5px;}
