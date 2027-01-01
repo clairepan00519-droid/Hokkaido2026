@@ -1801,7 +1801,7 @@ function generateAutoDesc(name, catKey, keywordsStr, dur){
 
   const durSentence = dur ? `這裡建議停留${dur}左右。` : '';
   const full = `${pick(openers[catKey] || openers.attraction)}。${kwSentence}${durSentence}${pick(closers[catKey] || closers.attraction)}`;
-  const short = `您親自新增的私房${c.label}景點${kws.length ? '，以「'+kws.join('、')+'」最受期待' : ''}。`;
+  const short = `您親自新增的私房${c.label}${kws.length ? '，以「'+kws.join('、')+'」最受期待' : ''}。`;
   return {short, full};
 }
 
@@ -1842,6 +1842,9 @@ async function addCustomSpot(dayIdx){
   const statusEl = document.getElementById('addSpotStatus-'+dayIdx);
   const name = nameEl.value.trim();
   if(!name){ nameEl.focus(); return; }
+  /* hk129：同一天已經有同名的卡，先問一聲，免得出現兩張 */
+  const nk=sn(name).replace(/\s+/g,''),same=(customSpotsStore[dayIdx]||[]).some((x,i)=>x&&!x.deleted&&sn(currentFieldValue(`d${dayIdx}-c${i}`,'name',x.name)||x.name).replace(/\s+/g,'')===nk);
+  if(same&&!confirm(`這一天已經有「${name}」了，還要再新增一張嗎？`))return;
   const catKey = catEl.value;
   const kw = kwEl.value;
   const dur = durEl.value.trim();
@@ -4220,7 +4223,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk128-2027-01-01';
+const APP_VERSION='hk129-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
