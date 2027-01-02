@@ -939,17 +939,28 @@ function isDaimaru(name){
   const s=String(name||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'');if(!/大丸|daimaru/.test(s))return false;
   const r=s.replace(/大丸|daimaru|札幌|sapporo|百貨|公司|店|[\s・·\-]/g,'');return !r||/^(b?\d{1,2}[f樓]?|地下.{0,3}|食品.*|伴手禮.*|甜點.*|購物)$/.test(r);
 }
-/* hk134：大丸合併成一張（家人要求）。行程卡、吃逛卡、內建卡都算；照片、筆記搬到留下的那張，兩邊寫得不一樣的文字另存成筆記。做一次，可復原 */
-function mergeDaimaru134(){
-  const FLAG='mig::hk134daimaru';if(fieldOverrideStore[FLAG])return false;
+function isSumiyoshi(name){
+  const s=String(name||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'');
+  return /住吉神社|住吉大社|^(小樽)?\s*住吉$|sumiyoshi/.test(s)&&s.replace(/小樽|住吉|神社|大社|sumiyoshi|shrine|otaru|總鎮守|[\s・·\-]/g,'').length<=2;
+}
+/* hk134、hk135：同一個地方合併成一張（家人要求：大丸、住吉神社）。行程卡、吃逛卡、內建卡都算；照片、筆記搬到留下的那張，兩邊寫得不一樣的文字另存成筆記。做一次，可復原 */
+const MERGE_PLACES=[{label:'大丸',flag:'mig::hk134daimaru',match:isDaimaru,day:6,shop:true},{label:'住吉神社',flag:'mig::hk135sumiyoshi',match:isSumiyoshi,day:8}];
+function mergeDupPlaces(){
+  const done=MERGE_PLACES.map(m=>{try{const undo=mergeDupPlace(m);return undo&&{label:m.label,undo};}catch(e){console.warn(e);return null;}}).filter(Boolean);
+  if(!done.length)return false;
+  offerUndo(`${done.map(x=>x.label).join('、')}合併成一張，照片和筆記都搬過去了`,()=>{done.reverse().forEach(x=>x.undo());renderDayContent();updateSpotCount();});
+  return true;
+}
+function mergeDupPlace({flag:FLAG,match,day:DAY,shop}){
+  if(fieldOverrideStore[FLAG])return null;
   const nm=(k,n)=>currentFieldValue(k,'name',n)||n,own=[];
   Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
-    const key=`d${i}-c${j}`;if(!sp||sp.deleted||!isDaimaru(nm(key,sp.name)))return;const day=spotDayOf(key);
+    const key=`d${i}-c${j}`;if(!sp||sp.deleted||!match(nm(key,sp.name)))return;const day=spotDayOf(key);
     if((hiddenFixedSpotsStore[day]||[]).includes(key))return;
-    own.push({key,i,j,sp,score:(day===6?4:0)+(spotHasFamilyData(key,sp)?2:0)+10});}));
-  eatShopStore.forEach(c=>{const key='es:'+c.id;if(!c.deleted&&isDaimaru(nm(key,c.name)))own.push({key,c,score:planOf(key)===6?4:0});});
-  const b='d2-s'+days[2].moreSpots.findIndex(s=>s&&s.builtinDaimaru),builtin=!hasOwnDaimaru();
-  if(!own.length||(own.length===1&&!builtin))return false;
+    own.push({key,i,j,sp,score:(day===DAY?4:0)+(spotHasFamilyData(key,sp)?2:0)+10});}));
+  eatShopStore.forEach(c=>{const key='es:'+c.id;if(!c.deleted&&match(nm(key,c.name)))own.push({key,c,score:planOf(key)===DAY?4:0});});
+  const b='d2-s'+days[2].moreSpots.findIndex(s=>s&&s.builtinDaimaru),builtin=!!shop&&!hasOwnDaimaru();
+  if(!own.length||(own.length===1&&!builtin))return null;
   const keep=own.reduce((x,y)=>y.score>x.score?y:x),src=own.filter(x=>x!==keep),K=keep.key;
   /* 先記下留下的那張原本的內容，復原用 */
   const stores=[photoStore,coverStore,notesStore,infoOverrideStore,fieldOverrideStore,detailCoverStore,marksStore,mamaStore,subSpotStore,hiddenOrigStore,placePosStore,placeUgStore,blockOrderStore,eatAreaStore,eatPlanStore];
@@ -968,18 +979,18 @@ function mergeDaimaru134(){
   [photoStore,notesStore].forEach(s=>{if(Array.isArray(s[K]))s[K]=s[K].slice();});
   sources.forEach(k=>mergeAliasData({[k]:K}));
   if(say.length){const n=Array.isArray(notesStore[K])?notesStore[K]:[];say.forEach(x=>{if(!n.includes(x))n.push(x);});notesStore[K]=n;}
-  if(keep.sp)keep.sp.cat='shopping';else{keep.c.kind='shop';const p=src.map(x=>eatPlanStore[x.key]).find(v=>typeof v==='number');if(planOf(K)==null&&p!=null)eatPlanStore[K]=p;}
-  if(eatAreaStore[K]==='none')delete eatAreaStore[K];
+  if(shop){if(keep.sp)keep.sp.cat='shopping';else keep.c.kind='shop';}
+  if(keep.c){const p=src.map(x=>eatPlanStore[x.key]).find(v=>typeof v==='number');if(planOf(K)==null&&p!=null)eatPlanStore[K]=p;}
+  if(shop&&eatAreaStore[K]==='none')delete eatAreaStore[K];
   src.forEach(x=>{if(x.sp)customSpotsStore[x.i][x.j]={...customSpotsStore[x.i][x.j],deleted:true};});
   const drop=new Set(src.filter(x=>x.c).map(x=>x.c.id));if(drop.size)eatShopStore=eatShopStore.filter(c=>!drop.has(c.id));
   fieldOverrideStore[FLAG]='1';save();
-  offerUndo('大丸合併成一張，照片和筆記都搬過去了',()=>{
+  return ()=>{
     stores.forEach((s,n)=>{Object.keys(s||{}).forEach(k=>{if(re.test(k))delete s[k];});JSON.parse(snap[n]).forEach(([k,v])=>{s[k]=v;});});
     if(keep.sp)customSpotsStore[keep.i][keep.j]=JSON.parse(snapItem);
     src.forEach(x=>{if(x.sp){const r={...customSpotsStore[x.i][x.j]};delete r.deleted;customSpotsStore[x.i][x.j]=r;}});
     eatShopStore=snapEs.map(c=>keep.c&&c.id===keep.c.id?JSON.parse(snapItem):c);
-    save();renderDayContent();updateSpotCount();});
-  return true;
+    save();};
 }
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
@@ -998,7 +1009,7 @@ async function initCloudSync(){
     try{if(fixFacts126())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixHours130())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(addNijo131())safeRenderDayContent();}catch(e){console.warn(e);}
-    try{if(mergeDaimaru134()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
+    try{if(mergeDupPlaces()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
     try{if(dropBlankDups()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
     try{if(moveSuwa132())safeRenderDayContent();}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
@@ -1244,10 +1255,10 @@ function S(name, cat, desc, opts={}){
 /* ============ 北海道冬旅：每日行程（hk2，依正式行程） ============
    營業時間、交通班次與車程為規劃參考，出發前請再確認。 */
 const SCENE={
-  airport:'images/daily-01.webp', ice:'images/daily-02.webp', doucho:'images/daily-03.webp',
-  fireworks:'images/daily-04.webp', gondola:'images/daily-05.webp', moerenuma:'images/daily-11.webp',
-  crab:'images/daily-07.webp', cheesecake:'images/daily-08.webp', market:'images/daily-09.webp',
-  shrine:'images/daily-10.webp', koibito:'images/daily-06.webp'
+  airport:'images/daily-01-v2.webp', ice:'images/daily-02.webp', doucho:'images/daily-03.webp',
+  fireworks:'images/daily-04.webp', gondola:'images/daily-05.webp', moerenuma:'images/daily-11-v2.webp',
+  crab:'images/daily-07-v2.webp', cheesecake:'images/daily-08.webp', market:'images/daily-09.webp',
+  shrine:'images/daily-10.webp', koibito:'images/daily-06-v2.webp'
 };
 const H_MIZU='支笏湖 水之謌 MIZU NO UTA', H_NIKKO='JRタワーホテル 日航札幌', H_TOYA='洞爺湖 ザ・レイクスイート 湖の栖', H_SHUN='錢函 山鄉春 Villa -SHUN', H_OMO='OMO5小樽（星野リゾート）';
 const hotel=(name,desc,img,opts={})=>S(name,'hotel',desc,Object.assign({img},opts));
@@ -1478,7 +1489,7 @@ days[8].spots.push(S("北一硝子三號館 煤油燈點燈","attraction","早�
 days[2].moreSpots.find(sp=>sp&&sp.name==='小樽 三角市場').planDay=8;
 days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
 /* hk123：二條市場（hk132 起只放 2/10，見 SPOT_DAY_DEFAULT）。五家店是它的副景點：不列在吃·北海道，但編號不變，照片、筆記、地圖都照舊 */
-days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[6],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/scene-crab.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
+days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[6],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/daily-07-v2.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
 const SUB_SHOPS={'二條市場':['二條市場 大磯','二條市場 丼兵衛','二條市場 DONBURI茶屋','二條市場 寿司処けいらん','二條市場 蟹工船']};
 const NIJO_KEY='d2-m'+(days[2].spots.length-1),SUB_OF={};
 SUB_SHOPS['二條市場'].forEach(n=>{const x=days[2].moreSpots.findIndex(sp=>sp&&sp.name===n);if(x>=0)SUB_OF['d2-s'+x]=NIJO_KEY;});
@@ -4356,7 +4367,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk134-2027-01-01';
+const APP_VERSION='hk135-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
