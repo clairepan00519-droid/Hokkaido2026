@@ -970,6 +970,13 @@ function moveSuwa132(){
   }
   if(fo)persistFieldOverrides();return ch;
 }
+/* hk148：三家成吉思汗移出「吃·北海道」（家人要求）。資料都留著，頁面最下方「已移出的店家」可以加回；只做一次，加回後不會再被移走 */
+const HIDE148=['成吉思汗だるま 本店','極厚ジンギスカン 羊庭','ジンギスカン羊八 札幌本店'];
+function hideLamb148(){
+  const F='mig::hk148lamb';if(fieldOverrideStore[F])return false;
+  days[2].moreSpots.forEach((s,i)=>{if(s&&s.pool&&HIDE148.includes(s.name))eatAreaStore[`d2-s${i}`]='none';});
+  persistEatArea();fieldOverrideStore[F]='1';persistFieldOverrides();return true;
+}
 /* 名稱是不是「大丸百貨」本身；「寶可夢中心（大丸 8F）」這種不算 */
 function isDaimaru(name){
   const s=String(name||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'');if(!/大丸|daimaru/.test(s))return false;
@@ -1060,6 +1067,7 @@ async function initCloudSync(){
     try{if(addNijo131())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(mergeDupPlaces()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
     try{if(dropBlankDups()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
+    try{if(hideLamb148()){safeRenderDayContent();if(typeof placeMapRefresh==='function')placeMapRefresh();}}catch(e){console.warn(e);}
     try{if(moveSuwa132())safeRenderDayContent();}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
@@ -2569,7 +2577,7 @@ function allSearchableSpots(){
       out.push({dayIdx,key,listType,name,desc,cat:spot.cat,text:[name,desc,full,info,(spot.tags||[]).join(' '),day.region,day.title].join(' ').toLocaleLowerCase('zh-Hant'),own:[name,desc,full,info,(spot.tags||[]).join(' ')].join(' ').toLocaleLowerCase('zh-Hant')});
     };
     (day.spots||[]).forEach((spot,i)=>{if(!spot.removed)add(spot,`d${dayIdx}-m${i}`);});
-    (day.moreSpots||[]).forEach((spot,i)=>{const k=moreKey(dayIdx,i);if(spotGone(spot)||k!==`d${dayIdx}-s${i}`)return;add(spot,k);});
+    (day.moreSpots||[]).forEach((spot,i)=>{const k=moreKey(dayIdx,i);if(spotGone(spot)||k!==`d${dayIdx}-s${i}`||(spot.pool&&eatAreaStore[k]==='none'))return;add(spot,k);});
     (customSpotsStore[dayIdx]||[]).forEach((spot,i)=>{if(!spot.deleted)add(spot,`d${dayIdx}-c${i}`);});
     const plan=transportPlans[dayIdx];
     if(plan){
@@ -4443,7 +4451,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk147-2027-01-01';
+const APP_VERSION='hk148-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6999,7 +7007,7 @@ function spotsShownOnDay(dayIdx){
     d.spots.forEach((s,i)=>{const key=`d${di}-m${i}`;if(s.removed)return;const sd=spotDayOf(key);
       /* hk68：alsoDays＝同一張卡片也出現在別天（例如冰濤祭 2/4 晚＋2/5 上午），資料、照片、評論共用；被改日期的就只放新日期 */
       if(sd===dayIdx||(sd===naturalDayOf(key)&&Array.isArray(s.alsoDays)&&s.alsoDays.includes(dayIdx)))fixed.push({spot:s,key,fixedMeta:{dayIdx}});});
-    (d.moreSpots||[]).forEach((s,i)=>{const raw=`d${di}-s${i}`;if(spotGone(s)||spotDayOf(raw)!==dayIdx)return;const key=moreKey(di,i);if(fixed.some(o=>o.key===key))return;fixed.push({spot:spotByKey(key)||s,key,rawKey:raw,fixedMeta:{dayIdx}});});
+    (d.moreSpots||[]).forEach((s,i)=>{const raw=`d${di}-s${i}`;if(spotGone(s)||spotDayOf(raw)!==dayIdx)return;const key=moreKey(di,i);if(s.pool&&eatAreaStore[key]==='none')return;/* hk148：口袋名單移出後不要掉回當天 */if(fixed.some(o=>o.key===key))return;fixed.push({spot:spotByKey(key)||s,key,rawKey:raw,fixedMeta:{dayIdx}});});
     getCustomSpots(di).forEach((s,i)=>{const key=`d${di}-c${i}`;if(!s.deleted&&spotDayOf(key)===dayIdx)custom.push({spot:s,key,customMeta:{dayIdx:di,i}});});
   });
   return {fixed,custom};
