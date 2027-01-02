@@ -1313,7 +1313,7 @@ const days = [
     hotel(H_SHUN,"錢函海邊的獨棟別墅。",SCENE.crab)
   ]},
 {dayNum:"8",date:"2/11",weekday:"四",region:"錢函 → 小樽運河",enRegion:"錢函 → 小樽運河",drive:"🚆 錢函站搭 JR 往小樽",title:"光有顏色，冬天有甜",dayDesc:"小樽花窗、運河與甜點",wear:"坡道結冰，防滑鞋＋冰爪",weatherIco:"🏮",spots:[
-    S("元祖雷除志ん古","food","南小樽的麻糬、和菓子老店，一早開門、賣完就收。",{alsoDays:[8],tags:["和菓子","賣完為止"],dur:"約20分",hours:"約 5:30 起，賣完為止（有資料寫 7:30 起）；週日、國定假日休",note:"⚠️ 2/11 是日本國定假日，很可能休息，所以時間表排在 2/12（五）早上。地址 小樽市若松 1-5-13，離 JR 南小樽站約 200 公尺。資料是 2026/12 從旅遊網站查到的，出發前請再確認。",fullDesc:"小樽在地的老字號麻糬店，賣各式麻糬、和菓子，外帶為主。早點去選擇比較多。新光 2 丁目另有水果大福專門店（約 10:00–17:00，週四、五休），我們 2/11、2/12 剛好都遇到公休。",mapQuery:"雷除志ん古 小樽市若松1-5-13",img:SCENE.cheesecake}),
+    S("元祖雷除志ん古","food","南小樽的麻糬、和菓子老店，一早開門、賣完就收。",{alsoDays:[7],tags:["和菓子","賣完為止"],dur:"約20分",hours:"約 5:30 起，賣完為止（有資料寫 7:30 起）；週日、國定假日休",note:"⚠️ 2/11 是日本國定假日，很可能休息，所以時間表排在 2/12（五）早上。地址 小樽市若松 1-5-13，離 JR 南小樽站約 200 公尺。資料是 2026/12 從旅遊網站查到的，出發前請再確認。",fullDesc:"小樽在地的老字號麻糬店，賣各式麻糬、和菓子，外帶為主。早點去選擇比較多。新光 2 丁目另有水果大福專門店（約 10:00–17:00，週四、五休），我們 2/11、2/12 剛好都遇到公休。",mapQuery:"雷除志ん古 小樽市若松1-5-13",img:SCENE.cheesecake}),
     S("花窗玻璃美術館（舊高橋倉庫）","attraction","運河旁的舊倉庫裡，展示英國教堂的彩色花窗。",{dur:"約1小時",hours:"2 月 10:00–17:00；週三休",fullDesc:"屬於小樽藝術村，日文是 ステンドグラス美術館。位在色內大通、運河旁的舊高橋倉庫，室內光線透過花窗非常漂亮。小樽藝術村有多館套票，想多看幾館的話買套票較划算。",mapQuery:"小樽芸術村 ステンドグラス美術館",img:SCENE.cheesecake}),
     S("LeTAO 運河店","food","小樽代表性的起司蛋糕品牌。",{tags:["甜點"],fullDesc:"招牌是雙層起司蛋糕，可以內用也能買伴手禮。",img:SCENE.cheesecake})
   ],moreSpots:[
@@ -2045,7 +2045,8 @@ function moveSpot(dayIdx, listType, key, dir){
   const okey = getOrderKey(dayIdx, listType);
   const order = applyOrder(dayIdx, listType, natural).map(o=>o.key);
   const i = order.indexOf(key);
-  const j = i + dir;
+  let j = i + dir;
+  if(listType==='life'&&i>=0){const g=k=>lifeGroup((natural.find(o=>o.key===k)||{}).spot);while(order[j]!=null&&g(order[j])!==g(key))j+=dir;}   /* 只在同一段（吃／逛／住）裡換位置 */
   if(i < 0 || j < 0 || j >= order.length) return;
   [order[i], order[j]] = [order[j], order[i]];
   orderStore[okey] = order;
@@ -2161,7 +2162,7 @@ let activeDay = 0;
    重新整理、上一頁、從 Google Maps 回來都停在原本的地方；網址也可以直接分享。
    ===================================================================== */
 let _routing=false,_routePend=0,_routeRep=true;
-const ROUTE_SUB={weather:'weather',transport:'transport',routemap:'routemap',eat:'eat',more:'life'};
+const ROUTE_SUB={weather:'weather',transport:'transport',routemap:'routemap'};
 function routeNow(){
   const v=(document.querySelector('.view.active')||{}).id||'view-itinerary',tab=v.replace('view-','');
   if(tab!=='itinerary')return '#/tab/'+tab;
@@ -2253,12 +2254,12 @@ function navItinerary(){
   const plain=typeof activeDay==='number'&&!ROUTE_SUB[activeSubTabStore[activeDay]];
   setTab('itinerary',{keepScroll:true});
   if(typeof activeDay!=='number'){activeDay=lastNumericDay;renderDayChips();activeSubTabStore[activeDay]='main';renderDayContent();centerDayChip();}
-  else if(!plain&&activeSubTabStore[activeDay]!=='more')switchSubTab(activeDay,'main');
+  else if(!plain)switchSubTab(activeDay,'main');
   window.scrollTo({top:0,behavior:on&&plain?'smooth':'auto'});
 }
 /* 上方在看當日天氣／交通／路線圖／逛吃時，底部「行程」改成外框，表示在它底下的分頁 */
 function syncNavState(){
-  const sub=typeof activeDay!=='number'||['weather','transport','routemap','eat'].includes(activeSubTabStore[activeDay]);
+  const sub=typeof activeDay!=='number'||['weather','transport','routemap'].includes(activeSubTabStore[activeDay]);
   document.querySelector('.nav-btn[data-nav-tab="itinerary"]')?.classList.toggle('in-sub',sub);
   pmSync();
 }
@@ -2417,7 +2418,6 @@ function renderDayChips(){
   dayScroll.innerHTML = `<button class="today-chip" onclick="goToToday()">今日</button>`
     +`<div class="day-chip special-chip ${activeDay==='eat'?'active':''}" onclick="setActiveDay('eat')"><div class="d"><img class="chip-ic" src="images/nav-food.webp" alt=""></div><div class="m">吃·北海道</div></div>`
     +`<div class="day-chip special-chip ${activeDay==='shop'?'active':''}" onclick="setActiveDay('shop')"><div class="d"><img class="chip-ic" src="images/nav-shopping.webp" alt=""></div><div class="m">逛·北海道</div></div>`
-    +`<div class="day-chip special-chip map-chip ${activeDay==='map'?'active':''}" onclick="setActiveDay('map')"><div class="d"><img class="chip-ic" src="images/nav-route.webp" alt=""></div><div class="m">逛吃地圖</div></div>`
     +days.map((d,i)=>`
     <div class="day-chip ${i===activeDay?'active':''} ${i===today?'is-today':''}${daySnowy(i)?' snowy':''}" data-i="${i}"${daySnowy(i)?' title="預報大雪或強風"':''} onclick="setActiveDay(${i})">
       <div class="d">${d.date}</div>
@@ -2443,7 +2443,7 @@ function setActiveDay(i) {
   if(typeof closeSpotDetail==='function')closeSpotDetail();
   clearSearch();
   /* hk80：看某一種工具時換日期，新的一天也停在同一種；從別頁回來則先看行程 */
-  if(typeof i==='number'){const cur=typeof activeDay==='number'?activeSubTabStore[activeDay]:'';const isTool=x=>['weather','transport','routemap','eat'].includes(x);
+  if(typeof i==='number'){const cur=typeof activeDay==='number'?activeSubTabStore[activeDay]:'';const isTool=x=>['weather','transport','routemap'].includes(x);
     if(isTool(cur)){activeSubTabStore[i]=cur;}else if(isTool(activeSubTabStore[i]))activeSubTabStore[i]='main';}
   if(typeof mapUI!=='undefined'){mapUI.play=false;if(typeof i==='number')mapUI.wantDay=i;}
   closePick();closeGallFilter();
@@ -2579,7 +2579,7 @@ function jumpToSearchResult(dayIdx,key,listType){
   if(listType==='detail'){setTab('itinerary');setActiveDay(dayIdx);setTimeout(()=>{if(!spotByKey(key))return;window._detailFrom=null;window._detailKey=key;renderSpotDetail(true);},80);return;}
   if(typeof isMasterKey==='function'&&(isMasterKey(key)||key.startsWith('es:'))){
     const p=planOf(key);
-    if(p!=null){dayIdx=p;listType=highlightRank(p,key,spotByKey(key))>=0?'main':'more';}
+    if(p!=null){if(!((spotByKey(key)||{}).alsoDays||[]).includes(dayIdx))dayIdx=p;listType=highlightRank(p,key,spotByKey(key))>=0?'main':'more';}
     else if(parentOf(key)){gallOpen.add(key);jumpToSearchResult(naturalDayOf(parentOf(key)),parentOf(key),'main');setTimeout(()=>findAnchor(key)?.scrollIntoView({behavior:'instant',block:'center'}),420);return;}
     else{const sp=spotByKey(key);setTab('itinerary');setActiveDay(sp&&sp.cat==='shopping'?'shop':'eat');setTimeout(()=>openSpotDetail(key),80);return;}
   }
@@ -2657,7 +2657,7 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
   const userPhotos = photoStore[idx] || [];
   const thumbImgs = [];
   const thumbImgsAreUserPhotos = false;
-  const coverUrl = coverUrlFor(idx, spot);
+  const coverUrl = coverUrlFor(idx, spot) || (!isMainSpot&&orderInfo ? DAY_HERO_IMG[orderInfo.dayIdx] : '');   /* 還沒有照片的店，先用當天的插圖 */
   const bg = coverUrl || FALLBACK_IMAGE;
   const detailUrl = detailUrlFor(idx, spot);
 
@@ -2730,10 +2730,10 @@ function spotCardHTML(spot, key, isMainSpot, customMeta, orderInfo, fixedMeta){
     </div>` : '';
 
   if (!isMainSpot) {
-    return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${titleName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron"></div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${cardExitTop(idx,spot,displayName)}${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+    return `<div class="sub-spot-card sub-spot-${spot.cat || 'other'}" id="spot-card-${idx}"><div class="sub-spot-header${coverUrl?' has-thumb':''}" onclick="toggleSpotDetails('${idx}')">${coverUrl?`<div class="gh-thumb sm">${coverImgHTML('guide-cover-img',coverUrl)}</div>`:''}<div class="sub-spot-header-content"><h4>${titleName} ${statusChipHTML(idx)}</h4><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}${miniStripHTML}</div>${favBtnHTML(idx,"inline")}<div class="chevron"></div></div><div class="sub-spot-details-wrap"><div class="sub-spot-details" onclick="event.stopPropagation()">${cardExitTop(idx,spot,displayName)}${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${spot.recDishes ? `<div class="dish-tag">🍲 必點推薦：${escHtml(spot.recDishes)}</div>` : ''}${reorderableBlocksHTML}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a>${mapSpotBtn(idx,spot.name,'btn btn-photo')}<button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}${(eatAreaStore[idx]==='none'&&(spot.cat==='food'||spot.cat==='shopping'))?`<button class="btn btn-photo" onclick="event.stopPropagation();restoreEatShopItem('${idx}')">加回${spot.cat==='food'?'吃':'逛'}·北海道</button>`:''}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
   }
 
-  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${titleName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron"></div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${cardExitTop(idx,spot,displayName)}${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a><button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
+  return `<div class="guide-card" id="spot-card-${idx}"><div class="guide-header" style="--scrim:${CAT_SCRIM[spot.cat]||'22,34,70'}" onclick="toggleSpotDetails('${idx}')"><div class="gh-thumb"><img class="guide-cover-img" src="${escAttr(bg)}"${photoPosAttr(bg)} alt="" loading="lazy" onerror="imageErrorFallback(this)"><button class="photo-pos-btn edit-only" type="button" data-src="${escAttr(bg)}" onclick="openPhotoPosEditor(event,this)">調整位置</button></div><div class="guide-header-content"><div class="gh-meta"><span class="cat-label ${c.cls}">${c.emoji} ${c.label}</span>${statusChipHTML(idx)}</div><h3>${titleName}</h3><p class="short-desc">${safeDesc}</p>${bookPeekHTML(idx)}</div>${favBtnHTML(idx,"on-cover")}<div class="chevron"></div></div><div class="guide-details-wrap"><div class="guide-details" onclick="event.stopPropagation()">${cardExitTop(idx,spot,displayName)}${photoViewerHTML(idx,spot)}${customBar}${editSpotAreaHTML}<p class="full-desc">${safeFullDesc}</p>${marksBoxHTML(idx)}${reorderableBlocksHTML}${spot.tip?`<div class="tip-box"><b>📸 拍照與自駕小解密：</b>${escHtml(spot.tip)}</div>`:''}${spot.docMap?`<div class="tip-box" style="background: linear-gradient(120deg,#E8EDF8,#fff); border-color:#D7E1F5; color:#223551;"><b>🗺️ 官方步道地圖與狀態：</b><a href="${escAttr(spot.docMap)}" target="_blank" rel="noopener" style="color:var(--blue); font-weight:700; text-decoration:underline;">點此開啟</a></div>`:''}${spot.park?`<div class="park-box"><b>🅿️ 停車＆自駕補給：</b>${escHtml(spot.park)}</div>`:''}<div class="action-row" style="margin-top:10px;"><a class="btn btn-map" href="${escAttr(mapsLink(navQuery))}" target="_blank" rel="noopener">導航</a>${mapSpotBtn(idx,spot.name,'btn btn-photo')}<button class="btn btn-photo edit-only" onclick="event.stopPropagation(); editSpotField(event,'${idx}','mapQuery','導航位置（Google Maps 網址、地址、經緯度或關鍵字；留空＝用景點名稱）')">修正導航</button>${spot.link ? `<a class="btn btn-photo" href="${escAttr(spot.link)}" target="_blank" rel="noopener">${escHtml(spot.linkLabel)}</a>` : ''}<button class="btn btn-photo" onclick="document.getElementById('file-${idx}').click()">上傳照片</button>${resvButtonsHTML(idx,spot)}${mamaBtnHTML(idx)}</div><input type="file" accept="image/*" id="file-${idx}" style="display:none" multiple onchange="handlePhoto(event, '${idx}')">${subSpotsHTML(idx)}${pStrip}${collapseBtnHTML(idx)}</div></div></div>`;
 }
 
 /* 讀取檔案並自動壓縮：長邊限制在 1600px、轉存為 JPEG(品質0.82)，
@@ -2849,8 +2849,13 @@ function renderDayContent(){
   let mainSpotsHTML = mainList.map(o=>spotCardHTML(o.spot, o.key, true, o.customMeta, {dayIdx:activeDay, listType:'main'}, o.fixedMeta)).join('');
   if(!mainSpotsHTML) mainSpotsHTML = '<div class="empty">此區域今天暫無排定主要亮點。</div>';
 
-  let secondaryCardsHTML = lifeList.map(o=>spotCardHTML(o.spot, o.key, false, o.customMeta, {dayIdx:activeDay, listType:'life'}, o.fixedMeta)).join('');
-  if(!secondaryCardsHTML) secondaryCardsHTML = '<div class="empty">此區域今天暫無排定食衣住項目，歡迎在下方新增您的私房景點。</div>';
+  /* hk137：同一頁依序是今日亮點、吃、逛、住，不用切換 */
+  const secHead=(t,n)=>`<h4 class="day-sec"><span>${t}</span>${n?`<em>${n}</em>`:''}</h4>`;
+  const secondaryCardsHTML = LIFE_GROUPS.map(([g,label])=>{
+    const L=lifeList.filter(o=>lifeGroup(o.spot)===g);
+    if(!L.length&&g!=='food')return '';
+    return secHead(label,L.length)+L.map(o=>spotCardHTML(o.spot, o.key, false, o.customMeta, {dayIdx:activeDay, listType:'life'}, o.fixedMeta)).join('')+(g==='food'?dayPickHTML(activeDay):'');
+  }).join('');
 
   const addSpotFormHTML = `
     <div class="section-card edit-only" style="margin-top:4px;">
@@ -2892,15 +2897,13 @@ function renderDayContent(){
     ${dayTimelineHTML(activeDay)}
     ${typeof backupCardHTML==='function'?backupCardHTML(activeDay):''}
     <div id="day-card-${activeDay}">
-      <div class="subtab-content${['weather','transport','routemap','eat'].includes(curSubTab)?'':' active'}" data-type="spots">
-        <div class="spots-seg" role="tablist"><button type="button" role="tab" data-view="main" class="${curSubTab==='more'?'':'on'}" onclick="setSpotsView(${activeDay},'main')">今日亮點<em>${mainList.length}</em></button><button type="button" role="tab" data-view="life" class="${curSubTab==='more'?'on':''}" onclick="setSpotsView(${activeDay},'life')">食衣住<em>${lifeList.length}</em></button></div>
-        <div class="spots-pane${curSubTab==='more'?'':' active'}" data-view="main">${mainSpotsHTML}${cancelledHTML(activeDay)}<button onclick="setSpotsView(${activeDay},'life'); setTimeout(()=>document.getElementById('newSpotName-${activeDay}')?.focus(),200)" class="restore-default-btn">＋ 新增景點／食衣住項目</button></div>
-        <div class="spots-pane${curSubTab==='more'?' active':''}" data-view="life">${secondaryCardsHTML}${addSpotFormHTML}</div>
+      <div class="subtab-content${['weather','transport','routemap'].includes(curSubTab)?'':' active'}" data-type="spots">
+        <div class="spots-pane active" data-view="main">${secHead('今日亮點',mainList.length)}${mainSpotsHTML}${cancelledHTML(activeDay)}</div>
+        <div class="spots-pane active" data-view="life">${secondaryCardsHTML}${addSpotFormHTML}</div>
       </div>
       <div class="subtab-content${curSubTab==='weather'?' active':''}" data-type="weather">${curSubTab==='weather'?dayWeatherPanelHTML(activeDay):''}</div>
       <div class="subtab-content${curSubTab==='transport'?' active':''}" data-type="transport">${transportHTML}</div>
       <div class="subtab-content${curSubTab==='routemap'?' active':''}" data-type="routemap" style="background:#EFF2F7; border-radius:var(--r-lg); padding:12px; margin-bottom:16px;">${routeMapHTML}</div>
-      <div class="subtab-content${curSubTab==='eat'?' active':''}" data-type="eat">${curSubTab==='eat'?dayEatPanelHTML(activeDay):''}</div>
     </div>
   `;
   if(typeof dayReviewHTML==='function')dayContent.insertAdjacentHTML('beforeend',dayReviewHTML(activeDay));
@@ -4367,7 +4370,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk135-2027-01-01';
+const APP_VERSION='hk137-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4721,19 +4724,14 @@ async function refreshDayWeather(){
 /* (v52 已改寫) */
 /* (v51 已改寫) */
 /* (v51 已改寫) */
-function applySpotsView(container,view){
-  container.querySelectorAll('.spots-seg button').forEach(b=>b.classList.toggle('on',b.dataset.view===view));
-  container.querySelectorAll('.spots-pane').forEach(p=>p.classList.toggle('active',p.dataset.view===view));
-  equalizeSoon();
-}
+/* hk137：亮點和食衣住合併成同一頁；這裡只捲到那一段 */
 function setSpotsView(dayIdx,view){
-  routeTouch(true);
-  activeSubTabStore[dayIdx]=view==='life'?'more':'main';
-  const c=document.getElementById(`day-card-${dayIdx}`);if(c)applySpotsView(c,view);
+  routeTouch(true);activeSubTabStore[dayIdx]='main';
+  document.querySelector(`#day-card-${dayIdx} .spots-pane[data-view="${view}"]`)?.scrollIntoView({behavior:'smooth',block:'start'});
 }
 function switchSubTab(dayIdx,tabType){
   routeTouch();
-  const isTool=['weather','transport','routemap','eat'].includes(tabType);
+  const isTool=['weather','transport','routemap'].includes(tabType);
   activeSubTabStore[dayIdx]=isTool?tabType:(tabType==='more'?'more':'main');
   if(activeDay===dayIdx)renderDayTools();
   const container=document.getElementById(`day-card-${dayIdx}`);
@@ -4741,15 +4739,14 @@ function switchSubTab(dayIdx,tabType){
   const showing=isTool?tabType:'spots';
   container.querySelectorAll('.subtab-content').forEach(c=>c.classList.toggle('active',c.dataset.type===showing));
   if(tabType==='routemap')showDayMap(dayIdx);else dmDrop();
-  if(tabType==='weather'||tabType==='eat'){
+  if(tabType==='weather'){
     const panel=container.querySelector(`.subtab-content[data-type="${tabType}"]`);
-    if(panel)panel.innerHTML=tabType==='weather'?dayWeatherPanelHTML(dayIdx):dayEatPanelHTML(dayIdx);
+    if(panel)panel.innerHTML=dayWeatherPanelHTML(dayIdx);
   }
   if(tabType==='weather'){
     const cities=DAY_CITIES[dayIdx]||['Sapporo'];
     if(navigator.onLine&&cities.some(k=>!(liveWeatherCache[k]&&liveWeatherCache[k].data))){Promise.all(cities.map(k=>fetchWeatherFor(k,0))).then(()=>{if(activeDay===dayIdx&&activeSubTabStore[dayIdx]==='weather')renderDayContent();}).catch(()=>{});}
   }
-  if(!isTool)applySpotsView(container,tabType==='more'?'life':'main');
   syncToolView();
 }
 
@@ -4885,23 +4882,26 @@ let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;});
 window.addEventListener('appinstalled',()=>{deferredInstall=null;});
 function isStandalone(){return !!((window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone);}
-/* hk76：簡介還是自動產生文字的自訂景點，和沒有附註的自訂吃逛店家 */
+/* hk76：簡介還是自動產生文字的自訂景點，和沒有附註的自訂吃逛店家。hk136：缺營業時間的也列，並附上目前的種類、分區 */
 function missingIntros(){
   const out=[];
   days.forEach((d,i)=>(customSpotsStore[i]||[]).forEach((sp,j)=>{
     if(!sp||sp.deleted)return;const k=`d${i}-c${j}`,val=f=>currentFieldValue(k,f,sp[f]);
-    if(!/^您親自新增的/.test(String(val('desc')||'')))return;
+    if(sp.cat==='transport')return;const nm=val('name')||sp.name,lack=[];if(/^您親自新增的/.test(String(val('desc')||'')))lack.push('簡介');if(sp.cat!=='hotel'&&!val('hours')&&!(shopFact(nm)||{}).h)lack.push('時間');if(!lack.length)return;
+    const kind={food:'eat',shopping:'shop'}[sp.cat],cls=kind?`｜${eatAreaFor({key:k,name:nm,dayIdx:i})||'沒有分區'}・${gallCat({key:k,name:nm,desc:val('desc'),kind})}`:'';
     const day=days[spotDayStore[k]]||d,nav=val('mapQuery');
-    out.push(`${day.date}｜${(CAT[sp.cat]||CAT.attraction).label}｜${val('name')||sp.name}${nav?`｜${nav}`:''}`);
+    out.push(`${day.date}｜${(CAT[sp.cat]||CAT.attraction).label}｜${nm}${nav?`｜${nav}`:''}${cls}｜缺${lack.join('、')}`);
   }));
-  eatShopStore.forEach(c=>{if(c&&!c.deleted&&c.name&&!String(c.note||'').trim()&&!fieldOverrideStore[fieldOverrideKey('es:'+c.id,'desc')])out.push(`吃逛｜${c.kind==='shop'?'購物':'美食'}｜${c.name}${c.area?`（${customArea(c)}）`:''}${c.mapQuery?`｜${c.mapQuery}`:''}`);});
+  eatShopStore.forEach(c=>{if(!c||c.deleted||!c.name)return;const d=esCardData(c),lack=[];
+    if(!String(c.note||'').trim()&&!fieldOverrideStore[fieldOverrideKey(d.key,'desc')])lack.push('簡介');if(!d.hours)lack.push('時間');if(!lack.length)return;
+    out.push(`吃逛｜${c.kind==='shop'?'購物':'美食'}｜${d.name}${c.mapQuery?`｜${c.mapQuery}`:''}｜${customArea(c)||'沒有分區'}・${gallCat({...d,kind:c.kind})}｜缺${lack.join('、')}`);});
   return out;
 }
 async function copyMissingIntros(){
-  const list=missingIntros();if(!list.length){alert('沒有待寫的簡介 🎉');return;}
-  const text=`北海道 待寫簡介（${list.length} 筆）\n${list.join('\n')}`;
+  const list=missingIntros();if(!list.length){alert('都補齊了，沒有待補的卡片。');return;}
+  const text=`北海道 待補資料（${list.length} 筆）\n${list.join('\n')}`;
   try{await navigator.clipboard.writeText(text);alert(`已複製 ${list.length} 筆，貼到對話裡就可以了。`);}
-  catch(e){closeToolsSheet();openFormModal({title:'待寫簡介名單',fields:[{id:'t',label:'請長按下面的文字，全選後複製',type:'textarea',rows:14,value:text}],saveText:'關閉',onSave:()=>{}});}
+  catch(e){closeToolsSheet();openFormModal({title:'待補資料名單',fields:[{id:'t',label:'請長按下面的文字，全選後複製',type:'textarea',rows:14,value:text}],saveText:'關閉',onSave:()=>{}});}
 }
 function closeToolsSheet(){document.getElementById('toolsSheet')?.remove();}
 function openToolsSheet(){
@@ -4921,7 +4921,7 @@ function openToolsSheet(){
     <section><h4>旅途中模式預覽</h4><p class="sheet-note">出發後首頁最上面會出現「下一站」，並標出進行到哪裡。可以先選日期和時間看看樣子；只有這支手機看得到，不會改到資料。</p><div class="sheet-row one"><button type="button" data-act="trippv">預覽旅途中的畫面</button></div></section>
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
-    <section><h4>✍️ 還沒寫的簡介</h4><p class="sheet-note">找出簡介還是「您親自新增…」的景點和餐廳，整理成名單。只複製名稱、日期和導航位置，不含筆記和照片。</p><div class="sheet-row one"><button type="button" data-act="introlist">複製待寫名單（${missingIntros().length} 筆）</button></div></section>
+    <section><h4>還沒補齊的卡片</h4><p class="sheet-note">找出你們新增、還沒有簡介或營業時間的景點和店家，整理成名單。只複製名稱、日期、導航位置和分類，不含筆記和照片。</p><div class="sheet-row one"><button type="button" data-act="introlist">複製待補名單（${missingIntros().length} 筆）</button></div></section>
     <section><h4>🛟 備份與還原</h4><div class="sheet-row"><button type="button" data-act="backup">⬇️ 下載備份</button><button type="button" data-act="restore">⬆️ 還原</button><button type="button" data-act="snap">🕘 快照</button></div><div class="sheet-row one"><button type="button" data-act="storage">儲存空間</button></div></section>
     <section><h4>📱 版本與同步</h4><div id="deviceStatusBody" class="ds-body"></div><div class="sheet-row"><button type="button" data-act="sync">🔄 同步</button><button type="button" data-act="diag">🔍 比對雲端</button><button type="button" data-act="force">⬇️ 強制更新</button></div></section>
   </div></div>`;
@@ -4958,7 +4958,7 @@ function openToolsSheet(){
    v51：吃逛依區域、小驚喜、日出日落、MaMa 按鈕整合
    ===================================================================== */
 
-/* ---------- 每日工具列：行程／天氣／交通／路線圖／逛吃 ---------- */
+/* ---------- 每日工具列：行程／天氣／交通／路線圖／地圖 ---------- */
 let lastNumericDay=0;
 function setLastDay(i){lastNumericDay=i;if(window._routeReady)try{localStorage.setItem('hokkaido_last_day',String(i));}catch(e){}}
 function renderDayTools(){
@@ -4966,20 +4966,21 @@ function renderDayTools(){
   if(typeof activeDay==='number')setLastDay(activeDay);
   const numeric=typeof activeDay==='number';
   const cur=numeric?(activeSubTabStore[activeDay]||'main'):'';
-  const tools=[['itinerary','行程'],['weather','當日天氣'],['transport','交通'],['routemap','路線圖'],['eat','逛吃']];
-  const isOn=t=>t==='itinerary'?(numeric&&(cur==='main'||cur==='more')):cur===t;
+  const tools=[['itinerary','行程'],['weather','當日天氣'],['transport','交通'],['routemap','路線圖'],['map','地圖']];
+  const isOn=t=>t==='itinerary'?(numeric&&(cur==='main'||cur==='more')):t==='map'?activeDay==='map':cur===t;
   el.innerHTML=tools.map(([t,l])=>`<button type="button" class="day-tool t-${t}${isOn(t)?' active':''}" data-type="${t}" aria-pressed="${isOn(t)}" onclick="goDayTool('${t}')">${l}</button>`).join('');
 }
 function goDayTool(t){
   clearSearch();
+  if(t==='map'){openDayMap();return;}
   setTab('itinerary',{keepScroll:true});
   if(typeof activeDay!=='number'){activeDay=lastNumericDay;renderDayChips();renderDayContent();}
   switchSubTab(activeDay,t==='itinerary'?'main':t);
   scrollToDayTools();
 }
-/* hk80：點「天氣／交通／路線圖／逛吃」整頁換成那個內容，並捲到最上面，不再接在行程下方 */
+/* hk80：點「天氣／交通／路線圖」整頁換成那個內容，並捲到最上面，不再接在行程下方 */
 function scrollToDayTools(){if(_routing)return;requestAnimationFrame(()=>requestAnimationFrame(()=>document.getElementById('dayTools')?.scrollIntoView({behavior:'smooth',block:'start'})));}
-const DAY_TOOL_NAMES={weather:'天氣與穿搭',transport:'交通',routemap:'路線圖',eat:'逛吃'};
+const DAY_TOOL_NAMES={weather:'天氣與穿搭',transport:'交通',routemap:'路線圖'};
 /* hk86：同一頁的景點卡一樣高（以內容最多的那張為準，文字不截斷）；展開的卡片不算 */
 function equalizeCards(){
   document.querySelectorAll('#dayContent .spots-pane.active').forEach(pane=>{
@@ -5064,7 +5065,7 @@ function moveEatArea(name,dir){
 function isCustomArea(a){return !EAT_AREAS.includes(a);}
 const AREA_ORIGIN={'圓山・場外市場・發寒':'円山公園駅 札幌','札幌站～大通':'JRタワーホテル日航札幌','狸小路・二條市場':'狸小路','狸小路西側・西11丁目':'大通駅 札幌','薄野・中島公園':'すすきの駅','小樽':'OMO5小樽','洞爺湖':'ザ レイクスイート 湖の栖','新千歲機場・支笏湖':'支笏湖'};
 const EAT_DAY_AREA={};
-const EAT_NAME_AREA={'小樽堺町通り商店街':'小樽'};
+const EAT_NAME_AREA={'小樽堺町通り商店街':'小樽','元祖雷除志ん古':'小樽','LeTAO 運河店':'小樽','岡田屋（白いおしるこ）':'洞爺湖'};
 let eatAreaStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_area'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistEatArea(){safeSetItem('hokkaido_eat_area',eatAreaStore);}
 function eatAreaFor(o){
@@ -5476,12 +5477,11 @@ function planOf(key){
   if(v==='none')return null;
   if(typeof v==='number'&&days[v])return v;
   const pooled=spotByKey(key); if(pooled&&pooled.pool)return pooled.planDay??null; /* 吃·札幌名單：預設不排入任何一天 */
-  const m=String(key).match(/^d(\d+)-/);
-  return m&&days[Number(m[1])]?Number(m[1]):null;
+  return spotDayOf(key);   /* hk136：改過日期的照新日期 */
 }
 function plannedEntriesFor(dayIdx){
   const out=[];
-  masterKeySet().forEach(key=>{if(planOf(key)===dayIdx){const spot=spotByKey(key);if(spot)out.push({spot,key,fixedMeta:{dayIdx,planned:true}});}});
+  masterKeySet().forEach(key=>{const s0=spotByKey(key),also=s0&&Array.isArray(s0.alsoDays)&&s0.alsoDays.includes(dayIdx)&&!(key in eatPlanStore)&&spotDayOf(key)===naturalDayOf(key);if(planOf(key)===dayIdx||also){const spot=s0;if(spot)out.push({spot,key,fixedMeta:{dayIdx,planned:true}});}});
   eatShopStore.forEach(c=>{if(planOf('es:'+c.id)===dayIdx)out.push({spot:eatCustomSpot(c),key:'es:'+c.id,fixedMeta:{dayIdx,planned:true}});});
   return out;
 }
@@ -5548,7 +5548,7 @@ function renderEatShopView(kind){
       +cus.map(c=>gallCardHTML({...esCardData(c),kind,area:customArea(c),editId:c.id})).join('');
     const qa=jsQuote(a),nAreas=allEatAreas().length;
     const ctl=`<span class="edit-only area-ctl">${gi>0?`<button type="button" onclick="moveEatArea('${qa}',-1)" aria-label="往上移">▲ 上移</button>`:''}${gi<nAreas-1?`<button type="button" onclick="moveEatArea('${qa}',1)" aria-label="往下移">▼ 下移</button>`:''}${isCustomArea(a)?`<button type="button" onclick="renameEatArea('${qa}')">改名</button><button type="button" class="del" onclick="deleteEatArea('${qa}')">刪除</button>`:''}</span>`;
-    return `<section class="eatshop-group${emptyArea?' empty-area':''}" id="eatshop-g${gi}"><h3><span>${escHtml(a)}</span><small>${its.length+cus.length} 個</small>${ctl}</h3>${EAT_AREA_NOTE[a]?`<p class="area-note">${EAT_AREA_NOTE[a]}</p>`:''}${emptyArea?'<div class="dp-empty edit-only">這個區域還沒有項目：按下方「＋ 新增」，或在任一張卡片按「區域」改到這裡。</div>':`<div class="gall-grid">${cards}</div>`}</section>`;
+    return `<section class="eatshop-group${emptyArea?' empty-area':''}" id="eatshop-g${gi}"><h3><span>${escHtml(a)}</span><small>${its.length+cus.length} 個</small>${emptyArea?'':`<button type="button" class="area-map" onclick="openAreaOnMap('${qa}','${kind}')">看地圖</button>`}${ctl}</h3>${EAT_AREA_NOTE[a]?`<p class="area-note">${EAT_AREA_NOTE[a]}</p>`:''}${emptyArea?'<div class="dp-empty edit-only">這個區域還沒有項目：按下方「＋ 新增」，或在任一張卡片按「區域」改到這裡。</div>':`<div class="gall-grid">${cards}</div>`}</section>`;
   }).join('');
   const orphan=custom.filter(c=>!used.has(c.id));
   const orphanHTML=orphan.length?`<section class="eatshop-group"><h3><span>我的收藏（未分區）</span></h3><div class="gall-grid">${orphan.map(c=>gallCardHTML({...esCardData(c),kind,area:c.area,editId:c.id})).join('')}</div></section>`:'';
@@ -5591,22 +5591,18 @@ function closeSpotDetail(){
   const fix=()=>{if(f.v!==activeDay)return;const c=findAnchor(f.k);if(!c)return;const m=c.getBoundingClientRect().top-f.d;if(Math.abs(m)>2)window.scrollBy({top:m,behavior:'instant'});};
   fix();requestAnimationFrame(fix);
 }
-/* 每天的「逛吃」分頁：今天已排入 + 已收藏但還沒排入的候選 */
-function dayEatPanelHTML(i){
-  const master=[...collectEatShop('eat',true).map(o=>({...o,kind:'eat'})),...collectEatShop('shop').map(o=>({...o,kind:'shop'}))];
-  const customs=eatShopStore.map(c=>({...esCardData(c),kind:c.kind,editId:null}));
-  const all=[...master,...customs];
-  const planned=all.filter(o=>planOf(o.key)===i);
-  const own=collectSpots((s,di,key)=>di===i&&(s.cat==='food'||s.cat==='shopping')&&!isMasterKey(key)&&marksFor(key).fav).map(o=>({...o,kind:o.cat==='shopping'?'shop':'eat'}));
-  const cand=all.filter(o=>marksFor(o.key).fav&&planOf(o.key)!==i);
-  const grid=list=>`<div class="gall-grid">${list.map(o=>gallCardHTML({...o,planDay:i})).join('')}</div>`;
-  const sec=(t,list,empty)=>`<h4 class="dp-sub">${t}</h4>${list.length?grid(list):`<div class="dp-empty">${empty}</div>`}`;
-  return `<div class="day-panel"><div class="dp-title"><span>今天的逛吃</span></div>
-    <button type="button" class="pick-open" onclick="openPick('eat',${i})">${GALL_IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/>')}<span><b>幫我選</b><small>挑出 ${days[i].date} 那天有開的店</small></span></button>
-    ${sec('今天已排入',[...planned,...own],'還沒有排入。到「吃·北海道」「逛·北海道」挑好，按「排入日期」。')}
-    ${cand.length?sec('已收藏，尚未排入今天',cand,''):''}
-    <div class="dp-two"><button type="button" onclick="setActiveDay('eat')">看全部 吃·北海道</button><button type="button" onclick="setActiveDay('shop')">看全部 逛·北海道</button></div></div>`;
+/* hk137：「吃」段落底下的幫我選，和已收藏、還沒排日期而且在當天那一區的店 */
+const LIFE_GROUPS=[['food','吃'],['shopping','逛'],['hotel','住'],['other','其他']];
+function lifeGroup(s){return ['food','shopping','hotel'].includes(s&&s.cat)?s.cat:'other';}
+function dayPickHTML(i){
+  const all=[...collectEatShop('eat',true).map(o=>({...o,kind:'eat'})),...collectEatShop('shop').map(o=>({...o,kind:'shop'})),...eatShopStore.map(c=>({...esCardData(c),kind:c.kind,editId:null}))];
+  const here=o=>{const p=placePos(o.key,o.name).pos,r=p&&pmRegionAt(p),ck={sapporo:'Sapporo',otaru:'Otaru',toya:'Toya',zeni:'Zenibako'}[r];return !ck||(DAY_CITIES[i]||[]).includes(ck);};
+  const cand=all.filter(o=>marksFor(o.key).fav&&planOf(o.key)==null&&here(o));
+  return `<button type="button" class="day-pick" onclick="openPick('eat',${i})">${GALL_IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/>')}<span>幫我選 ${days[i].date} 有開的店</span><i class="gl-chev" aria-hidden="true"></i></button>
+    ${cand.length?`<details class="day-cand"${window._candOpen?' open':''} ontoggle="window._candOpen=this.open"><summary>收藏了、還沒排日期 <em>${cand.length}</em></summary><div class="gall-grid">${cand.map(o=>gallCardHTML({...o,planDay:i})).join('')}</div></details>`:''}`;
 }
+/* 卡片上的「地圖」：直接打開地圖並停在這家店 */
+function mapSpotBtn(key,name,cls){return placePos(key,name).pos?`<button type="button"${cls?` class="${cls}"`:''} onclick="event.stopPropagation();openPlaceOnMap('${jsQuote(key)}')">地圖</button>`:'';}
 
 /* ---------- 購物清單：一個品項一張卡、多圖左右滑、說明文字在下方 ---------- */
 function shopCardHTML(it,i){
@@ -6449,10 +6445,11 @@ function toggleGall(row){
   on?gallOpen.add(c.dataset.key):gallOpen.delete(c.dataset.key);
 }
 const GALL_CATS={
-  eat:[['湯咖哩',/スープカレー|湯咖哩|curry|ラマイ|奥芝/i],['拉麵',/ラーメン|拉麵/],['甜點咖啡',/咖啡|珈琲|芭菲|冰淇淋|cafe|洋菓子|草莓塔|甜點|蛋糕|パフェ|parfait|森彦/i],['成吉思汗・燒肉',/ジンギスカン|成吉思汗|焼肉|燒肉|炭や/],['壽司・海鮮',/壽司|寿司|海鮮|螃蟹|海膽|蟹|かに|鮮魚|烤魚|市場/],['其他',/./]],
+  eat:[['湯咖哩',/スープカレー|湯咖哩|curry|ラマイ|奥芝/i],['拉麵',/ラーメン|拉麵/],['甜點咖啡',/咖啡|珈琲|芭菲|冰淇淋|cafe|洋菓子|和菓子|草莓塔|甜點|蛋糕|麻糬|志ん古|紅豆湯|おしるこ|LeTAO|ルタオ|KINOTOYA|きのとや|BARISTART|パフェ|parfait|森彦/i],['成吉思汗・燒肉',/ジンギスカン|成吉思汗|焼肉|燒肉|炭や/],['壽司・海鮮',/壽司|寿司|海鮮|螃蟹|海膽|蟹|かに|鮮魚|烤魚|市場/],['其他',/./]],
   shop:[['玻璃・音樂盒',/玻璃|硝子|音樂盒/],['甜點伴手禮',/六花亭|北菓|伴手禮區|Seicomart|LeTAO/i],['百貨商場',/百貨|購物中心|商場|大丸/],['藥妝・商店街',/藥妝|唐吉訶德|商店街/],['其他',/./]]};
 function gallCat(o){
   const L=GALL_CATS[o.kind],v=currentFieldValue(o.key,'gcat',null);if(v&&L.some(x=>x[0]===v))return v;
+  if(o.kind==='eat'&&/trattoria|ristorante|osteria|義式|義大利|イタリア/i.test(o.name+' '+((spotByKey(o.key)||{}).tags||[]).join(' ')))return '其他';
   const s=o.name+' '+(o.desc||'');return (L.find(x=>x[1].test(o.name)&&x[0]!=='其他')||L.find(x=>x[1].test(s))||L[L.length-1])[0];
 }
 function editGallCat(key,kind){
@@ -6563,7 +6560,7 @@ function gallCardHTML(o){
   let pickBtn='';if(o.pickDay!=null){planBtn='';pickBtn=`<button type="button" class="${p===o.pickDay?'on':'pri'}" onclick="pickPlan('${q}')">${p===o.pickDay?'移出':p!=null?`已排 ${days[p].date}，改到`:'排入'} ${days[o.pickDay].date}</button>`;}
   const open=gallOpen.has(o.key),cat=o.kind==='eat'||o.kind==='shop'?gallCat(o):'';
   const catBtn=`<button type="button" class="edit-only" onclick="editGallCat('${q}','${o.kind}')">種類</button>`;
-  return `<article class="gall-card gl${open?' open':''}" data-key="${escAttr(o.key)}"><div class="gl-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGall(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleGall(this)}"><div class="gall-img">${cover}</div><div class="gall-body"><strong>${wrapName(o.sub?o.name.replace(/^二條市場\s*/,''):o.name)}${statusChipHTML(o.key)}</strong><div class="gl-meta">${cat?`<em>${escHtml(cat)}</em>`:''}${state}${planTag}</div>${cardExitHTML(o)}</div><i class="gl-chev" aria-hidden="true"></i></div>${favBtnHTML(o.key,'gl-star')}<div class="gl-more">${o.sub&&o.desc?`<p class="gl-desc">${escHtml(o.desc)}</p>`:''}${bookPeekHTML(o.key)}${hoursHTML}${shopFact(o.name)?`<p class="gl-addr">${factAddrHTML(shopFact(o.name))}</p>`:''}<div class="gall-actions">${pickBtn}<a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a><button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}${catBtn}</div></div></article>`;
+  return `<article class="gall-card gl${open?' open':''}" data-key="${escAttr(o.key)}"><div class="gl-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGall(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleGall(this)}"><div class="gall-img">${cover}</div><div class="gall-body"><strong>${wrapName(o.sub?o.name.replace(/^二條市場\s*/,''):o.name)}${statusChipHTML(o.key)}</strong><div class="gl-meta">${cat?`<em>${escHtml(cat)}</em>`:''}${state}${planTag}</div>${cardExitHTML(o)}</div><i class="gl-chev" aria-hidden="true"></i></div>${favBtnHTML(o.key,'gl-star')}<div class="gl-more">${o.sub&&o.desc?`<p class="gl-desc">${escHtml(o.desc)}</p>`:''}${bookPeekHTML(o.key)}${hoursHTML}${shopFact(o.name)?`<p class="gl-addr">${factAddrHTML(shopFact(o.name))}</p>`:''}<div class="gall-actions">${pickBtn}<a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${mapSpotBtn(o.key,o.name)}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}${catBtn}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){
@@ -6885,7 +6882,7 @@ function deleteSubSpot(key,id,skipConfirm){
 var spotDayStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_spot_day'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistSpotDay(){safeSetItem('hokkaido_spot_day',spotDayStore);}
 /* hk84：莫埃來沼改到 2/14、白色戀人公園改到 2/9（卡片編號不變，照片、筆記、評論都跟著走） */
-const SPOT_DAY_DEFAULT={'d5-m0':10,'d10-m0':5,[NIJO_KEY]:6};
+const SPOT_DAY_DEFAULT={'d5-m0':10,'d10-m0':5,[NIJO_KEY]:6,'d7-m0':8};   /* d7-m0 志ん古：主要排在 2/12，2/11 也看得到 */
 function naturalDayOf(key){if(Object.prototype.hasOwnProperty.call(SPOT_DAY_DEFAULT,key))return SPOT_DAY_DEFAULT[key];const m=String(key).match(/^d(\d+)-[msc]\d+$/);return m&&days[Number(m[1])]?Number(m[1]):null;}
 function spotDayOf(key){
   const v=(spotDayStore||{})[key];

@@ -1344,12 +1344,12 @@ body.large-text .view{zoom:1.18;}
 .day-tool.t-weather{background:#DDE5F6!important;color:#1F6A9A!important;}
 .day-tool.t-transport{background:#D9E2EF!important;color:#20406F!important;}
 .day-tool.t-routemap{background:#D2DEEF!important;color:#203E6D!important;}
-.day-tool.t-eat{background:#E3ECFA!important;color:#293A6B!important;}
+.day-tool.t-map{background:#E3ECFA!important;color:#293A6B!important;}
 .day-tool.t-itinerary.active{background:#27478C!important;color:#fff!important;}
 .day-tool.t-weather.active{background:#3A86B8!important;color:#fff!important;}
 .day-tool.t-transport.active{background:#2F5792!important;color:#fff!important;}
 .day-tool.t-routemap.active{background:#2C5899!important;color:#fff!important;}
-.day-tool.t-eat.active{background:#3F5AA6!important;color:#fff!important;}
+.day-tool.t-map.active{background:#3F5AA6!important;color:#fff!important;}
 .day-tool.active{box-shadow:0 3px 8px -2px rgba(27,39,72,.35)!important;}
 
 /* ---- 日期晶片：文字置中 ---- */
@@ -2010,12 +2010,12 @@ h1,h2,h3,h4,.region,.page-title,.day-chip .d,.guide-header-content h3{font-famil
 .day-tool.t-weather{background:#E2EEFB!important;color:#2F6EB0!important;}
 .day-tool.t-transport{background:#E4DFF0!important;color:#4F4A8C!important;}
 .day-tool.t-routemap{background:#DDEBF1!important;color:#2C6680!important;}
-.day-tool.t-eat{background:#F5EAD0!important;color:#8A6418!important;}
+.day-tool.t-map{background:#F5EAD0!important;color:#8A6418!important;}
 .day-tool.t-itinerary.active{background:#27478C!important;color:#fff!important;}
 .day-tool.t-weather.active{background:#3F78C4!important;color:#fff!important;}
 .day-tool.t-transport.active{background:#5E5AA6!important;color:#fff!important;}
 .day-tool.t-routemap.active{background:#3A7C99!important;color:#fff!important;}
-.day-tool.t-eat.active{background:#C99A2E!important;color:#fff!important;}
+.day-tool.t-map.active{background:#C99A2E!important;color:#fff!important;}
 .day-tool.active{box-shadow:0 6px 14px -6px rgba(39,71,140,.55)!important;}
 
 /* 日期列：大圓角方塊，選中為藍框 */
@@ -3185,8 +3185,8 @@ details[open]>summary .fold-lb::after{content:"收合 ▲";}
 ::placeholder{color:#56628A!important;opacity:1;}
 .eyebrow,.day-eyebrow span,.weather-strip small,.rt-date,.dw2-wear small,.dw2-head small{color:#2B4E99!important;}
 .today-chip{color:#6B4A00!important;}
-.day-tool.t-weather{color:#1F5590!important;}.day-tool.t-routemap{color:#1D4F66!important;}.day-tool.t-eat{color:#644400!important;}
-.day-tool.t-weather.active{background:#2A5DA6!important;color:#fff!important;}.day-tool.t-routemap.active{background:#28637D!important;color:#fff!important;}.day-tool.t-eat.active{background:#86600F!important;color:#fff!important;}
+.day-tool.t-weather{color:#1F5590!important;}.day-tool.t-routemap{color:#1D4F66!important;}.day-tool.t-map{color:#644400!important;}
+.day-tool.t-weather.active{background:#2A5DA6!important;color:#fff!important;}.day-tool.t-routemap.active{background:#28637D!important;color:#fff!important;}.day-tool.t-map.active{background:#86600F!important;color:#fff!important;}
 .preview-note{color:#6B4A00!important;}.todo-banner small,.todo-banner em{color:#1F5A35!important;}
 .mc-text small{color:#2B4E99!important;}.mc-lost{background:#B8271C!important;}
 .tl-row.past{opacity:.72;}
@@ -3671,3 +3671,15 @@ body.large-text .pf-row b,body.large-text .pf-all,body.large-text .pf-tips butto
 .px-fest b{display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;}.px-fest small{display:block;white-space:nowrap;font-size:12px;color:#D9FBF5;}
 body.large-text .px-fest{font-size:15px;}body.large-text .px-fest small{font-size:13.5px;}
 .px-fpop p{margin:6px 0 0!important;font-size:13.5px;line-height:1.5;}.px-fpop b{font-size:15px;}.px-fpop .leaflet-popup-content button{margin-top:10px;min-height:44px;width:100%;border:0;border-radius:10px;background:#27478C;color:#fff;font-size:14.5px;font-weight:700;}
+
+/* hk137：亮點、吃、逛、住同一頁 */
+.day-sec{display:flex;align-items:center;gap:8px;margin:18px 4px 8px;font-size:18px;line-height:1.4;color:var(--v1);}
+.day-sec em{font-style:normal;font-size:14px;color:#3F4C70;background:#E6EDF8;border-radius:999px;padding:1px 9px;}
+.spots-pane[data-view="main"]>.day-sec{margin-top:8px;}
+.day-pick{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin:0 0 10px;padding:6px 14px;border:1.5px solid #C4D3EA;border-radius:14px;background:#fff;color:#27478C;font:inherit;font-size:16px;text-align:left;cursor:pointer;}
+.day-pick span{flex:1;min-width:0;}.day-pick .gall-ic{width:22px;height:22px;margin:0;flex:none;}.day-pick .gl-chev{position:static;flex:none;transform:rotate(-45deg);margin:0 4px 0 0;}
+.day-cand{margin:0 0 10px;}.day-cand summary{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 6px;font-size:16px;color:#27478C;cursor:pointer;list-style:none;}
+.day-cand summary::-webkit-details-marker{display:none;}.day-cand summary::after{content:'展開 ▼';margin-left:auto;font-size:14px;}.day-cand[open] summary::after{content:'收起 ▲';}
+.day-cand summary em{font-style:normal;font-size:14px;background:#E6EDF8;border-radius:999px;padding:1px 9px;}
+.eatshop-group h3 .area-map{margin-left:auto;min-height:44px;padding:0 14px;border:1.5px solid #C4D3EA;border-radius:999px;background:#fff;color:#27478C;font:inherit;font-size:15px;font-weight:400;cursor:pointer;flex:none;}
+.spots-pane .sub-spot-header>.mark-star.inline{right:6px!important;top:6px!important;}
