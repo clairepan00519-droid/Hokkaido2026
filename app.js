@@ -4408,7 +4408,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk140-2027-01-01';
+const APP_VERSION='hk141-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4956,8 +4956,8 @@ function openToolsSheet(){
     <section><h4>💬 家庭留言板</h4><p class="sheet-note">有人按「📍 我走散了」，其他人的畫面會跳紅色提醒＋震動（App 開著時十幾秒內；沒開的人一打開就會看到）。允許「跳通知」後，切到背景也比較會響。</p><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p>${mediaMissingNote()}<div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
-    <section><h4>試用：現在怎麼辦？</h4><p class="sheet-note">旅途中首頁只留今天、下一站、今晚住哪，加一顆「現在怎麼辦？」。只改這支手機，隨時可以回上一版。</p><div class="sheet-row one"><button type="button" data-act="nowtry">${nwOn()?'回到上一版':'打開試用版'}</button></div></section>
-    <section><h4>旅途中模式預覽</h4><p class="sheet-note">出發後首頁最上面會出現「下一站」，並標出進行到哪裡。可以先選日期和時間看看樣子；只有這支手機看得到，不會改到資料。</p><div class="sheet-row one"><button type="button" data-act="trippv">預覽旅途中的畫面</button></div></section>
+    <section><h4>旅途中的首頁</h4><p class="sheet-note">現在是${nwOn()?'新版：今天、天氣、今晚住哪，和「現在怎麼辦？」':'舊版：最上面固定顯示下一站'}。只改這支手機。</p><div class="sheet-row one"><button type="button" data-act="nowtry">${nwOn()?'換回舊版':'換成新版'}</button></div></section>
+    <section><h4>旅途中模式預覽</h4><p class="sheet-note">出發後首頁會換成旅途中的樣子，並標出進行到哪裡。可以先選日期和時間看看樣子；只有這支手機看得到，不會改到資料。</p><div class="sheet-row one"><button type="button" data-act="trippv">預覽旅途中的畫面</button></div></section>
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
     <section><h4>還沒補齊的卡片</h4><p class="sheet-note">找出你們新增、還沒有簡介或營業時間的景點和店家，整理成名單。只複製名稱、日期、導航位置和分類，不含筆記和照片。</p><div class="sheet-row one"><button type="button" data-act="introlist">複製待補名單（${missingIntros().length} 筆）</button></div></section>
@@ -5584,20 +5584,21 @@ function renderEatShopView(kind){
     cus.forEach(c=>used.add(c.id));
     const emptyArea=!its.length&&!cus.length;
     if(emptyArea&&(!isCustomArea(a)||filtered))return '';
-    const cards=its.map(it=>gallCardHTML({...it,kind,areaKey:it.key})).join('')
-      +cus.map(c=>gallCardHTML({...esCardData(c),kind,area:customArea(c),editId:c.id})).join('');
+    const cards=its.map(it=>gallCardHTML({...it,kind,areaKey:it.key,rate:isEat})).join('')
+      +cus.map(c=>gallCardHTML({...esCardData(c),kind,area:customArea(c),editId:c.id,rate:isEat})).join('');
     const qa=jsQuote(a),nAreas=allEatAreas().length;
     const ctl=`<span class="edit-only area-ctl">${gi>0?`<button type="button" onclick="moveEatArea('${qa}',-1)" aria-label="往上移">▲ 上移</button>`:''}${gi<nAreas-1?`<button type="button" onclick="moveEatArea('${qa}',1)" aria-label="往下移">▼ 下移</button>`:''}${isCustomArea(a)?`<button type="button" onclick="renameEatArea('${qa}')">改名</button><button type="button" class="del" onclick="deleteEatArea('${qa}')">刪除</button>`:''}</span>`;
     return `<section class="eatshop-group${emptyArea?' empty-area':''}" id="eatshop-g${gi}"><h3><span>${escHtml(a)}</span><small>${its.length+cus.length} 個</small>${emptyArea?'':`<button type="button" class="area-map" onclick="openAreaOnMap('${qa}','${kind}')">看地圖</button>`}${ctl}</h3>${EAT_AREA_NOTE[a]?`<p class="area-note">${EAT_AREA_NOTE[a]}</p>`:''}${emptyArea?'<div class="dp-empty edit-only">這個區域還沒有項目：按下方「＋ 新增」，或在任一張卡片按「區域」改到這裡。</div>':`<div class="gall-grid">${cards}</div>`}</section>`;
   }).join('');
   const orphan=custom.filter(c=>!used.has(c.id));
-  const orphanHTML=orphan.length?`<section class="eatshop-group"><h3><span>我的收藏（未分區）</span></h3><div class="gall-grid">${orphan.map(c=>gallCardHTML({...esCardData(c),kind,area:c.area,editId:c.id})).join('')}</div></section>`:'';
+  const orphanHTML=orphan.length?`<section class="eatshop-group"><h3><span>我的收藏（未分區）</span></h3><div class="gall-grid">${orphan.map(c=>gallCardHTML({...esCardData(c),kind,area:c.area,editId:c.id,rate:isEat})).join('')}</div></section>`:'';
+  const flat=isEat&&F.sort?`<div class="gall-grid">${eatSorted([...items.map(it=>({...it,kind,areaKey:it.key,rate:true})),...custom.map(c=>({...esCardData(c),kind,area:customArea(c),editId:c.id,rate:true}))],F.sort).map(gallCardHTML).join('')}</div>`:'';
   const chips=allEatAreas().map((a,gi)=>({a,gi})).filter(({a})=>items.some(it=>it.area===a)||custom.some(c=>customArea(c)===a)).map(({a,gi})=>`<button type="button" onclick="document.getElementById('eatshop-g${gi}')?.scrollIntoView({behavior:'smooth',block:'start'})">${escHtml(a)}</button>`).join('');
   dayContent.innerHTML=`<div class="eatshop-hero"><img class="eh-ic" src="${isEat?NAV_IC.food:NAV_IC.shopping}" alt=""><h2>${word}·北海道</h2></div>
     <button type="button" class="pick-open" onclick="openPick('${kind}')">${GALL_IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8.5 11l2 2 3.5-4"/>')}<span><b>幫我選</b><small>${isEat?'選日期和哪一餐，挑出那時候有開的店':'選日期和時段，挑出那時候有開的店'}</small></span></button>
     ${chips&&!filtered?`<div class="eatshop-chips">${chips}</div>`:''}
     ${gallFilterHTML(kind,F,nShow)}
-    <div id="gallList">${sections||(filtered?`<div class="gall-none"><b>沒有符合的店</b><button type="button" onclick="gallClear('${kind}')">清除篩選</button></div>`:emptyArtHTML('目前沒有候選項目。'))}${orphanHTML}</div>
+    <div id="gallList">${(nShow&&flat)||sections||(filtered?`<div class="gall-none"><b>沒有符合的店</b><button type="button" onclick="gallClear('${kind}')">清除篩選</button></div>`:emptyArtHTML('目前沒有候選項目。'))}${flat?'':orphanHTML}</div>
     ${removedEatShopHTML(kind)}
     <div class="edit-only eatshop-add"><button type="button" onclick="addEatShop('${kind}')">＋ 新增我的${isEat?'私房餐廳':'逛街地點'}</button><button type="button" onclick="addEatArea()">＋ 新增區域</button></div>
     <div class="end-mama">${mamaBtnHTML('list-'+kind,'wide')}<small>放不進任何店家的資訊，記在這裡</small></div>`;
@@ -5823,13 +5824,13 @@ function updateNextStop(){
   const el=document.getElementById('nextStop');if(!el)return;
   const on=tripNow();document.body.classList.toggle('trip-now',on);if(!on)document.body.classList.remove('trip-more');
   const i=tvDay();let h='';
-  if(on&&typeof activeDay==='number')try{
+  if(on&&!nwOn()&&typeof activeDay==='number')try{
     const L=nextStops(i),n=hhmmToMin(tvNow())-10;let k=L.findIndex(x=>!x.t||hhmmToMin(x.t)>=n);if(k<0)k=L.length-1;
     if(nsBase!==i+':'+k){nsBase=i+':'+k;nsOff=0;}
     const j=Math.max(0,Math.min(L.length-1,k+nsOff));nsOff=j-k;const s=L[j];
     if(s){let x=null;try{x=placeExitInfo(s.key,s.name,s.pos);}catch(e){}
       let ex=x&&x.t&&!/沒有地下街|離地下街較遠/.test(x.t)?x.t:s.at||'';if(!s.key)ex=ex.replace('地下直達','出來就到');
-      h=`<div class="ns"><div class="ns-t"><small>${j<k?'上一站':j===k?'下一站':'再下一站'}${s.t?'・'+s.t:''}${nwOn()&&activeDay!==i?'（今天 '+days[i].date+'）':''}</small><b>${wrapName(s.t?s.title:s.name)}</b>${ex?`<span>${GALL_EXIT}${wrapWords(ex)}</span>`:''}</div><a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a><div class="ns-step"><button type="button" onclick="nsStep(-1)" ${j?'':'disabled'} aria-label="看前一站">‹</button><button type="button" onclick="nsStep(1)" ${j<L.length-1?'':'disabled'} aria-label="看後一站">›</button></div></div>`;}
+      h=`<div class="ns"><div class="ns-t"><small>${j<k?'上一站':j===k?'下一站':'再下一站'}${s.t?'・'+s.t:''}</small><b>${wrapName(s.t?s.title:s.name)}</b>${ex?`<span>${GALL_EXIT}${wrapWords(ex)}</span>`:''}</div><a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a><div class="ns-step"><button type="button" onclick="nsStep(-1)" ${j?'':'disabled'} aria-label="看前一站">‹</button><button type="button" onclick="nsStep(1)" ${j<L.length-1?'':'disabled'} aria-label="看後一站">›</button></div></div>`;}
   }catch(e){console.warn(e);}
   if(el._h!==h){el._h=h;el.innerHTML=h;}
   try{nwHome();}catch(e){console.warn(e);}
@@ -6508,35 +6509,35 @@ function editGallCat(key,kind){
   openFormModal({title:'種類：'+o.name,fields:[{id:'c',label:'篩選時算哪一種',type:'select',value:gallCat({...o,kind}),options:GALL_CATS[kind].map(x=>({value:x[0],label:x[0]}))}],saveText:'儲存',
     onSave:v=>{fieldOverrideStore[fieldOverrideKey(key,'gcat')]=v.c;persistFieldOverrides();renderDayContent();}});
 }
-const gallF={eat:{cat:'',open:false,ug:false,fav:false},shop:{cat:'',open:false,ug:false,fav:false}};
-function gallFOn(f){return !!(f.cat||f.open||f.ug||f.fav);}
+const gallF={eat:{sort:'',cat:'',open:false,ug:false,fav:false},shop:{cat:'',open:false,ug:false,fav:false}};
+function gallFOn(f){return !!(f.sort||f.cat||f.open||f.ug||f.fav);}
 function gallExitT(o){try{return placeExitInfo(o.key,o.name).t||'';}catch(e){return '';}}
 function gallPass(o,f){
   return (!f.cat||gallCat(o)===f.cat)&&(!f.fav||!!marksFor(o.key).fav)&&(!f.open||openState(o.hours||'').s==='open')&&(!f.ug||/直達/.test(gallExitT(o)));
 }
 /* hk116：篩選平常只有右下角一顆按鈕，按了才從下面跳出來 */
 function gallFilterHTML(kind,f,n){
-  const on=[f.cat,f.open&&'現在有開',f.ug&&'不用走地面',f.fav&&'已收藏'].filter(Boolean);
-  return `${on.length?`<div class="gf-now"><span>${on.map(escHtml).join('＋')}<b>${n} 家</b></span><button type="button" onclick="gallClear('${kind}')">清除</button></div>`:''}<button type="button" class="gf-fab${on.length?' on':''}" onclick="openGallFilter('${kind}')">${GALL_IC('<path d="M4 6h16M7 12h10M10 18h4"/>')}篩選${on.length?`<b>${n} 家</b>`:''}</button>`;
+  const on=[f.sort&&ER_SORT.find(x=>x[0]===f.sort)[1],f.cat,f.open&&'現在有開',f.ug&&'不用走地面',f.fav&&'已收藏'].filter(Boolean);
+  return `${on.length?`<div class="gf-now"><span>${on.map(escHtml).join('＋')}<b>${n} 家</b></span><button type="button" onclick="gallClear('${kind}')">清除</button></div>`:''}<button type="button" class="gf-fab${on.length?' on':''}" onclick="openGallFilter('${kind}')">${GALL_IC('<path d="M4 6h16M7 12h10M10 18h4"/>')}${kind==='eat'?'篩選・排序':'篩選'}${on.length?`<b>${n} 家</b>`:''}</button>`;
 }
 function openGallFilter(kind){
   let el=document.getElementById('gallSheet');
   if(!el){el=document.createElement('div');el.id='gallSheet';el.className='gf-sheet';el.onclick=ev=>{if(ev.target===el)closeGallFilter();};document.body.appendChild(el);}
   const f=gallF[kind],n=document.querySelectorAll('#gallList .gall-card').length,b=(on,js,x)=>`<button type="button" class="${on?'on':''}" aria-pressed="${!!on}" onclick="${js}">${x}</button>`;
-  el.innerHTML=`<div class="gf-box" role="dialog" aria-label="篩選"><h5>種類</h5><div>${b(!f.cat,`gallSet('${kind}','cat','')`,'全部')}${GALL_CATS[kind].map(([c])=>b(f.cat===c,`gallSet('${kind}','cat','${c}')`,c)).join('')}</div>
+  el.innerHTML=`<div class="gf-box" role="dialog" aria-label="篩選">${kind==='eat'?`<h5>排序</h5><div>${ER_SORT.map(([v,t])=>b((f.sort||'')===v,`gallSet('eat','sort','${v}')`,t)).join('')}</div>`:''}<h5>種類</h5><div>${b(!f.cat,`gallSet('${kind}','cat','')`,'全部')}${GALL_CATS[kind].map(([c])=>b(f.cat===c,`gallSet('${kind}','cat','${c}')`,c)).join('')}</div>
     <h5>條件（可以一起選）</h5><div>${b(f.open,`gallSet('${kind}','open')`,'現在有開')}${b(f.ug,`gallSet('${kind}','ug')`,'不用走地面')}${b(f.fav,`gallSet('${kind}','fav')`,'已收藏')}</div>
     <footer><button type="button" onclick="gallClear('${kind}');openGallFilter('${kind}')"${gallFOn(f)?'':' disabled'}>清除</button><button type="button" class="go" onclick="closeGallFilter()">${n?`看這 ${n} 家`:'沒有符合的店'}</button></footer></div>`;
 }
 function closeGallFilter(){document.getElementById('gallSheet')?.remove();}
 function gallSet(kind,k,v){
-  const f=gallF[kind];f[k]=k==='cat'?v:!f[k];window._eatFavOnly=f.fav;renderDayContent();
+  const f=gallF[kind];f[k]=k==='cat'||k==='sort'?v:!f[k];window._eatFavOnly=f.fav;renderDayContent();
   if(document.getElementById('gallSheet'))openGallFilter(kind);
   /* 已經往下滑了：換條件後從第一家開始看 */
   const go=()=>{const s=document.querySelector('#dayContent .gf-now')||document.getElementById('gallList');if(!s)return;
     const y=s.getBoundingClientRect().top+window.scrollY-(parseFloat(getComputedStyle(s).scrollMarginTop)||0);if(window.scrollY>y)window.scrollTo({top:Math.max(0,y),behavior:'instant'});};
   go();requestAnimationFrame(go);
 }
-function gallClear(kind){Object.assign(gallF[kind],{cat:'',open:false,ug:false,fav:false});window._eatFavOnly=false;renderDayContent();}
+function gallClear(kind){Object.assign(gallF[kind],{sort:'',cat:'',open:false,ug:false,fav:false});window._eatFavOnly=false;renderDayContent();}
 /* 「幫我選」不用開編輯也能排入／移出 */
 function pickPlan(key){
   const had=Object.prototype.hasOwnProperty.call(eatPlanStore,key),prev=eatPlanStore[key],out=planOf(key)===pick.day,done=()=>{persistEatPlan();afterPlanChange();renderPick();};
@@ -6611,7 +6612,7 @@ function gallCardHTML(o){
   let pickBtn='';if(o.pickDay!=null){planBtn='';pickBtn=`<button type="button" class="${p===o.pickDay?'on':'pri'}" onclick="pickPlan('${q}')">${p===o.pickDay?'移出':p!=null?`已排 ${days[p].date}，改到`:'排入'} ${days[o.pickDay].date}</button>`;}
   const open=gallOpen.has(o.key),cat=o.kind==='eat'||o.kind==='shop'?gallCat(o):'';
   const catBtn=`<button type="button" class="edit-only" onclick="editGallCat('${q}','${o.kind}')">種類</button>`;
-  return `<article class="gall-card gl${open?' open':''}" data-key="${escAttr(o.key)}"><div class="gl-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGall(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleGall(this)}"><div class="gall-img">${cover}</div><div class="gall-body"><strong>${wrapName(o.sub?o.name.replace(/^二條市場\s*/,''):o.name)}${statusChipHTML(o.key)}</strong><div class="gl-meta">${cat?`<em>${escHtml(cat)}</em>`:''}${state}${planTag}</div>${cardExitHTML(o)}</div><i class="gl-chev" aria-hidden="true"></i></div>${favBtnHTML(o.key,'gl-star')}<div class="gl-more">${o.sub&&o.desc?`<p class="gl-desc">${escHtml(o.desc)}</p>`:''}${bookPeekHTML(o.key)}${hoursHTML}${shopFact(o.name)?`<p class="gl-addr">${factAddrHTML(shopFact(o.name))}</p>`:''}<div class="gall-actions">${nwQueueBtn(o.key,o.kind==='eat')}${pickBtn}<a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${mapSpotBtn(o.key,o.name)}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}${catBtn}</div></div></article>`;
+  return `<article class="gall-card gl${open?' open':''}" data-key="${escAttr(o.key)}"><div class="gl-row" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleGall(this)" onkeydown="if(event.target===this&&(event.key==='Enter'||event.key===' ')){event.preventDefault();toggleGall(this)}"><div class="gall-img">${cover}</div><div class="gall-body"><strong>${wrapName(o.sub?o.name.replace(/^二條市場\s*/,''):o.name)}${statusChipHTML(o.key)}</strong><div class="gl-meta">${cat?`<em>${escHtml(cat)}</em>`:''}${state}${planTag}</div>${o.rate?eatRateRow(o):''}${cardExitHTML(o)}</div><i class="gl-chev" aria-hidden="true"></i></div>${favBtnHTML(o.key,'gl-star')}<div class="gl-more">${o.rate?eatRateMore(o):''}${o.sub&&o.desc?`<p class="gl-desc">${escHtml(o.desc)}</p>`:''}${bookPeekHTML(o.key)}${hoursHTML}${shopFact(o.name)?`<p class="gl-addr">${factAddrHTML(shopFact(o.name))}</p>`:''}<div class="gall-actions">${nwQueueBtn(o.key,o.kind==='eat')}${pickBtn}<a href="${escAttr(mapsLink(o.nav))}" target="_blank" rel="noopener">導航</a>${mapSpotBtn(o.key,o.name)}<button type="button" onclick="openSpotDetail('${q}')">詳情</button>${o.kind==='eat'?tabelogBtn(o.key,o.name):''}${resv}${planBtn}${edit}${catBtn}</div></div></article>`;
 }
 /* ---------- 照片：大圖＋縮圖列（點縮圖換大圖，可左右切換），管理按鈕在編輯模式 ---------- */
 function photoViewerHTML(idx,spot){

@@ -1,17 +1,15 @@
-/* hk140：旅途中「現在怎麼辦？」（試用版）。
-   整個功能都看這支手機的開關，預設關閉；關掉就是原本的畫面。不存雲端、不改行程資料。 */
+/* hk140：旅途中「現在怎麼辦？」。
+   hk141 起預設打開；在 ⚙️ 可以把這支手機換回舊版（有「下一站」的那版）。不存雲端、不改行程資料。 */
 const NW_KEY='hokkaido_now_v1';
-function nwOn(){try{return localStorage.getItem(NW_KEY)==='1';}catch(e){return false;}}
+function nwOn(){try{return localStorage.getItem(NW_KEY)!=='0';}catch(e){return true;}}
 function nwLive(){return nwOn()&&tripNow();}
 function nwSet(on){
-  try{on?localStorage.setItem(NW_KEY,'1'):localStorage.removeItem(NW_KEY);}catch(e){}
+  try{on?localStorage.removeItem(NW_KEY):localStorage.setItem(NW_KEY,'0');}catch(e){}
   nwClose();nwCloseQueue();
   if(on){
     setTab('itinerary');
-    if(tripTodayIndex()<0){if(!tripPv){setActiveDay(7);startTripPreview();}setTripPv('day',7);setTripPv('time','12:00');showToast('已打開試用版，先用 2/11 中午預覽');}
-    else{if(currentUiMode()==='edit')setUiMode('travel');setActiveDay(tripTodayIndex());showToast('已打開試用版');}
-    setTimeout(()=>window.scrollTo({top:0,behavior:'instant'}),120);
-  }else{if(tripPv)endTripPreview();showToast('已回到上一版');}
+    showToast('已換成新版');
+  }else showToast('已換回舊版');
   safeRenderDayContent();updateNextStop();
 }
 /* 預覽時用預覽的日期和時間，平常用日本現在時間（欄位都用 getUTC* 讀） */
@@ -56,7 +54,9 @@ function nwPool(org,f,max=NW_MAX,skip=[]){
     const nm=sn(o.name);if(seen.has(nm))return;
     const x=f(o);if(!x)return;const m=nwMin(org,o);if(m>max)return;
     const st=openState(o.hours,nwWhen(m));if(st.s==='closed')return;
-    seen.add(nm);out.push({o,m,st,why:x.why,sc:m+(x.sc||0)+(st.s==='?'?15:0)+(st.soon?8:0)});
+    /* 雪天排序看時間上限；雪天要走超過 30 分、得搭計程車的不列 */
+    const w=snowWalk(org,o);if(!w||w.taxi||w.ride||w.hi>30)return;
+    seen.add(nm);out.push({o,m,w,st,why:x.why,sc:w.hi+(x.sc||0)+(st.s==='?'?15:0)+(st.soon?8:0)});
   });
   return out.sort((a,b)=>a.sc-b.sc);
 }
@@ -79,7 +79,7 @@ function nwVary(L,same){   /* 三張盡量不同種類 */
 function nwStText(st){return st.s==='open'?`<em class="${st.soon?'soon':'ok'}">${st.soon?'快打烊':'營業中'}・${escHtml(st.t)}</em>`:'<em>時間要先確認</em>';}
 function nwCard(x){
   const q=jsQuote(x.o.key);
-  return `<article class="nw-card"><button type="button" class="nw-c-main" onclick="nwDetail('${q}')"><b>${wrapName(x.o.name)}</b><span><strong>走路 ${x.m} 分</strong>${nwStText(x.st)}</span><small>${wrapWords(x.why)}</small></button><a href="${escAttr(mapsLink(x.o.nav||x.o.name))}" target="_blank" rel="noopener">導航</a></article>`;
+  return `<article class="nw-card"><button type="button" class="nw-c-main" onclick="nwDetail('${q}')"><b>${wrapName(x.o.name)}</b><span><strong>雪天走 ${snowText(x.w)}</strong>${nwStText(x.st)}</span><small>${wrapWords(x.why)}</small></button><a href="${escAttr(mapsLink(x.o.nav||x.o.name))}" target="_blank" rel="noopener">導航</a></article>`;
 }
 function nwDetail(key){nwClose();nwCloseQueue();openSpotDetail(key);}
 const nwRow=(t,sub,btn)=>`<article class="nw-card"><div class="nw-c-main"><b>${wrapName(t)}</b><small>${wrapWords(sub)}</small></div>${btn}</article>`;
@@ -152,7 +152,7 @@ function nwDraw(){
     <div class="nw-grid">${NW_TABS.map(([k,t])=>k==='wc'?`<a href="${escAttr(nwWcUrl(a))}" target="_blank" rel="noopener">${GALL_IC(NW_IC[k])}<span>${t}</span></a>`:`<button type="button" class="${nw.tab===k?'on':''}" aria-pressed="${nw.tab===k}" onclick="nwTab('${k}')">${GALL_IC(NW_IC[k])}<span>${t}</span></button>`).join('')}</div>
     <div class="nw-from"><small>從哪裡算：<b>${escHtml(a.label)}</b></small><div>${chip('me','目前位置')}${chip('next','下一站')}${chip('stn','車站')}${chip('hotel','飯店')}</div></div>
     <div id="nwOut">${nw.tab?nwOut(a):''}</div>
-    <button type="button" class="nw-back" onclick="nwSet(false)">這是試用版，按這裡回上一版</button></div>`;
+    </div>`;
   w.querySelector('.sheet').scrollTop=y;
 }
 function nwLost(){if(tripPv){showToast('預覽中不會真的通知家人');return;}nwClose();iAmLost(tvDay());}
@@ -196,7 +196,7 @@ async function nwCopy(i){
   catch(e){nwCloseQueue();openFormModal({title:'集合訊息',fields:[{id:'t',label:'請長按文字，全選後複製',type:'textarea',rows:4,value:t}],saveText:'關閉',onSave:()=>{}});}
 }
 
-/* ---------- 首頁第一屏：今天在哪＋天氣、下一站、今晚住哪、現在怎麼辦 ---------- */
+/* ---------- 首頁第一屏：今天在哪＋天氣、今晚住哪；「現在怎麼辦？」是旁邊的小按鈕 ---------- */
 function nwWeather(i){
   const r=daySnowInfo(i);if(!r)return '預報還沒出來，出門前再看一次';
   const t=r.tmin!=null&&r.tmax!=null?`${Math.round(r.tmin)}～${Math.round(r.tmax)}°C，`:'';
@@ -209,8 +209,8 @@ function nwHome(){
   const ns=document.getElementById('nextStop');if(!ns)return;
   if(!a){a=document.createElement('div');a.id='nwTop';ns.before(a);}if(!b){b=document.createElement('div');b.id='nwMore';ns.after(b);}
   const i=tvDay(),d=days[i],s=nwStay(),put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;}};
-  put(a,`<b>今天 ${d.date}（${d.weekday}）・${wrapName(d.region)}</b><span>${wrapWords(nwWeather(i))}</span>`);
-  put(b,`<div class="nw-stay"><div><small>今晚住</small><b>${s?wrapName(s.name):'今天回家'}</b></div>${s?`<a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a>`:''}</div><button type="button" class="nw-go" onclick="nwOpen()">現在怎麼辦？</button>`);
+  put(a,`<div><b>今天 ${d.date}（${d.weekday}）・${wrapName(d.region)}</b><button type="button" class="nw-go" onclick="nwOpen()">現在怎麼辦？</button></div><span>${wrapWords(nwWeather(i))}</span>`);
+  put(b,`<div class="nw-stay"><div><small>今晚住</small><b>${s?wrapName(s.name):'今天回家'}</b></div>${s?`<a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a>`:''}</div>`);
 }
 
 /* ---------- 搜尋：當天城市優先，附走路時間和營業狀態 ---------- */
