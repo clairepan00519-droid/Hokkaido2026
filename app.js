@@ -892,7 +892,7 @@ function addNijo131(){
 }
 /* hk131、hk132：同一天同一個地方有兩張家人加的卡時，收掉沒放照片、沒人寫過的那張（家人要求：諏訪神社、大丸、住吉神社）。
    只標記刪除，編號不變；每個地方只做一次，復原後不會再收。兩張都有家人內容就都留著 */
-const DUP_PLACES=[['諏訪神社',/諏訪神社/,'mig::hk131suwa'],['大丸',/大丸/,'mig::hk132daimaru'],['住吉神社',/住吉神社/,'mig::hk132sumiyoshi']];
+const DUP_PLACES=[['諏訪神社',/諏訪神社/,'mig::hk131suwa'],['大丸',{test:isDaimaru},'mig::hk132daimaru'],['住吉神社',/住吉神社/,'mig::hk132sumiyoshi']];
 function spotHasFamilyData(key,sp){
   const re=new RegExp('^'+key+'(?!\\d)'),full=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.keys(v).length>0:!!v;
   /* introV＝簡介、提醒、導航都是網站套上去的，不算家人寫的 */
@@ -934,6 +934,53 @@ function moveSuwa132(){
   }
   if(fo)persistFieldOverrides();return ch;
 }
+/* 名稱是不是「大丸百貨」本身；「寶可夢中心（大丸 8F）」這種不算 */
+function isDaimaru(name){
+  const s=String(name||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'');if(!/大丸|daimaru/.test(s))return false;
+  const r=s.replace(/大丸|daimaru|札幌|sapporo|百貨|公司|店|[\s・·\-]/g,'');return !r||/^(b?\d{1,2}[f樓]?|地下.{0,3}|食品.*|伴手禮.*|甜點.*|購物)$/.test(r);
+}
+/* hk134：大丸合併成一張（家人要求）。行程卡、吃逛卡、內建卡都算；照片、筆記搬到留下的那張，兩邊寫得不一樣的文字另存成筆記。做一次，可復原 */
+function mergeDaimaru134(){
+  const FLAG='mig::hk134daimaru';if(fieldOverrideStore[FLAG])return false;
+  const nm=(k,n)=>currentFieldValue(k,'name',n)||n,own=[];
+  Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
+    const key=`d${i}-c${j}`;if(!sp||sp.deleted||!isDaimaru(nm(key,sp.name)))return;const day=spotDayOf(key);
+    if((hiddenFixedSpotsStore[day]||[]).includes(key))return;
+    own.push({key,i,j,sp,score:(day===6?4:0)+(spotHasFamilyData(key,sp)?2:0)+10});}));
+  eatShopStore.forEach(c=>{const key='es:'+c.id;if(!c.deleted&&isDaimaru(nm(key,c.name)))own.push({key,c,score:planOf(key)===6?4:0});});
+  const b='d2-s'+days[2].moreSpots.findIndex(s=>s&&s.builtinDaimaru),builtin=!hasOwnDaimaru();
+  if(!own.length||(own.length===1&&!builtin))return false;
+  const keep=own.reduce((x,y)=>y.score>x.score?y:x),src=own.filter(x=>x!==keep),K=keep.key;
+  /* 先記下留下的那張原本的內容，復原用 */
+  const stores=[photoStore,coverStore,notesStore,infoOverrideStore,fieldOverrideStore,detailCoverStore,marksStore,mamaStore,subSpotStore,hiddenOrigStore,placePosStore,placeUgStore,blockOrderStore,eatAreaStore,eatPlanStore];
+  const re=new RegExp('^'+K.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!\\d)'),snap=stores.map(s=>JSON.stringify(Object.entries(s||{}).filter(([k])=>re.test(k))));
+  const snapItem=JSON.stringify(keep.sp||keep.c),snapEs=eatShopStore.slice();
+  const save=()=>{persistPhotos();persistCover();persistNotes();persistInfoOverrides();persistFieldOverrides();persistDetailCovers();persistMarks();persistMama();persistSubSpots();persistHiddenOrig();persistPlacePos();persistPlaceUg();persistBlockOrder();persistEatArea();persistEatPlan();persistCustomSpots();persistEatShop();};
+  const keepDesc=keep.sp?spotHasFamilyData(K,{...keep.sp}):!!(keep.c.note&&!keep.c.introV),say=[];
+  const add=x=>{x=String(x||'').trim();if(x&&!/^您親自新增的/.test(x)&&!OLD_BUILTIN_TEXTS.has(x)&&!say.includes(x))say.push(x);};
+  const sources=[...src.map(x=>x.key),...(builtin?[b]:[])];
+  sources.forEach(k=>{
+    ['desc','fullDesc','note'].forEach(f=>{const v=fieldOverrideStore[k+'::'+f];if(v&&v!==fieldOverrideStore[K+'::'+f]&&(f==='desc'||fieldOverrideStore[K+'::'+f]))add(v);});
+    const v=infoOverrideStore[k];if(v&&infoOverrideStore[K]&&v!==infoOverrideStore[K])add(typeof v==='string'?v:'');
+  });
+  src.forEach(x=>{if(x.sp&&x.sp.genSource==='edited'){add(x.sp.desc);if(x.sp.fullDesc!==x.sp.desc)add(x.sp.fullDesc);}if(x.c&&!x.c.introV)add(x.c.note);});
+  /* 筆記、照片陣列先複製一份，原本那張的資料不動 */
+  [photoStore,notesStore].forEach(s=>{if(Array.isArray(s[K]))s[K]=s[K].slice();});
+  sources.forEach(k=>mergeAliasData({[k]:K}));
+  if(say.length){const n=Array.isArray(notesStore[K])?notesStore[K]:[];say.forEach(x=>{if(!n.includes(x))n.push(x);});notesStore[K]=n;}
+  if(keep.sp)keep.sp.cat='shopping';else{keep.c.kind='shop';const p=src.map(x=>eatPlanStore[x.key]).find(v=>typeof v==='number');if(planOf(K)==null&&p!=null)eatPlanStore[K]=p;}
+  if(eatAreaStore[K]==='none')delete eatAreaStore[K];
+  src.forEach(x=>{if(x.sp)customSpotsStore[x.i][x.j]={...customSpotsStore[x.i][x.j],deleted:true};});
+  const drop=new Set(src.filter(x=>x.c).map(x=>x.c.id));if(drop.size)eatShopStore=eatShopStore.filter(c=>!drop.has(c.id));
+  fieldOverrideStore[FLAG]='1';save();
+  offerUndo('大丸合併成一張，照片和筆記都搬過去了',()=>{
+    stores.forEach((s,n)=>{Object.keys(s||{}).forEach(k=>{if(re.test(k))delete s[k];});JSON.parse(snap[n]).forEach(([k,v])=>{s[k]=v;});});
+    if(keep.sp)customSpotsStore[keep.i][keep.j]=JSON.parse(snapItem);
+    src.forEach(x=>{if(x.sp){const r={...customSpotsStore[x.i][x.j]};delete r.deleted;customSpotsStore[x.i][x.j]=r;}});
+    eatShopStore=snapEs.map(c=>keep.c&&c.id===keep.c.id?JSON.parse(snapItem):c);
+    save();renderDayContent();updateSpotCount();});
+  return true;
+}
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
   try{
@@ -951,6 +998,7 @@ async function initCloudSync(){
     try{if(fixFacts126())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixHours130())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(addNijo131())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(mergeDaimaru134()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
     try{if(dropBlankDups()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
     try{if(moveSuwa132())safeRenderDayContent();}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
@@ -4308,7 +4356,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk133-2027-01-01';
+const APP_VERSION='hk134-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5377,8 +5425,9 @@ function hotelCanonMap(){
 function moreKey(di,i){const k=`d${di}-s${i}`;return hotelCanonMap()[k]||k;}
 function canonSpotKey(key){return hotelCanonMap()[key]||key;}
 /* 舊資料合併：以前分開編輯的第二份，把內容補進共用的那份（只補不刪，舊資料保留） */
-function mergeHotelAliasData(){
-  const map=hotelCanonMap();const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k);
+function mergeHotelAliasData(){return mergeAliasData(hotelCanonMap());}
+function mergeAliasData(map){
+  const sameJ=(a,b)=>JSON.stringify(a)===JSON.stringify(b);const has=(o,k)=>o&&Object.prototype.hasOwnProperty.call(o,k);
   const ch=new Set();
   for(const [alias,canon] of Object.entries(map)){
     const pa=photoStore[alias];
