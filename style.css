@@ -3684,7 +3684,7 @@ body.large-text .px-fest{font-size:15px;}body.large-text .px-fest small{font-siz
 .eatshop-group h3 .area-map{margin-left:auto;min-height:44px;padding:0 14px;border:1.5px solid #C4D3EA;border-radius:999px;background:#fff;color:#27478C;font:inherit;font-size:15px;font-weight:400;cursor:pointer;flex:none;}
 .spots-pane .sub-spot-header>.mark-star.inline{right:6px!important;top:6px!important;}
 
-/* hk140：「現在怎麼辦？」試用版（只有打開開關、旅途中才會出現） */
+/* hk140：「現在怎麼辦？」（旅途中才會出現） */
 body.nw-on :is(#offCard,#todoBanner){display:none!important;}
 #nwTop{margin:0 0 10px;padding:2px 4px;color:#26304A;}
 #nwTop b{display:block;font-size:20px;line-height:1.35;}#nwTop>span{display:block;margin-top:2px;font-size:16px;line-height:1.5;}
@@ -3692,7 +3692,8 @@ body.nw-on :is(#offCard,#todoBanner){display:none!important;}
 .nw-stay small{display:block;font-size:13px;color:#55617E;}.nw-stay b{display:block;font-size:17px;line-height:1.35;}
 .nw-stay a,.nw-card>a,.nw-card>button:not(.nw-c-main){display:flex;align-items:center;justify-content:center;min-width:72px;min-height:48px;padding:0 10px;border:0;border-radius:14px;background:#27478C;color:#fff!important;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;}
 .nw-card>button.warn:not(.nw-c-main){background:#B8271C;}
-.nw-go{display:block;width:100%;min-height:60px;margin:0 0 14px;border:0;border-radius:16px;background:#FFD43B;color:#1D1840;font:inherit;font-size:21px;font-weight:800;cursor:pointer;}
+#nwTop>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;}
+.nw-go{min-height:44px;padding:0 14px;border:1px solid #C3D1EC;border-radius:999px;background:#fff;color:#27478C;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer;}
 .nw-wrap .sheet{color:#26304A;}.nw-wrap .sheet-head b{font-size:20px;}.nw-wrap .sheet-head button{width:46px;height:46px;}
 .nw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .nw-grid :is(button,a){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:78px;padding:6px 4px;border:1.5px solid #C3D1EC;border-radius:16px;background:#fff;color:#27478C;font:inherit;font-size:16px;font-weight:700;line-height:1.25;text-align:center;text-decoration:none;cursor:pointer;word-break:keep-all;}
@@ -3712,3 +3713,12 @@ button.nw-q{background:#FFF1CC!important;border:1px solid #D9A62E!important;colo
 .nw-q.wide{display:block;width:100%;min-height:48px;margin:0 0 10px;border-radius:14px;font:inherit;font-size:16.5px;font-weight:700;cursor:pointer;}
 .search-result-copy .nw-sr{color:#1B5E36!important;font-weight:700;}a.nw-quick{text-decoration:none;color:inherit;}
 .nw-filter{margin:0 0 10px;}.nw-filter>summary{min-height:46px;display:flex;align-items:center;padding:0 14px;border:1px solid #C3D1EC;border-radius:14px;background:#fff;color:#27478C;font-size:16px;font-weight:700;cursor:pointer;}
+
+/* hk141：吃清單的評分、雪天步行、低消 */
+.er-l{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 3px;margin-top:2px;font-size:14px;color:#5B616C;}.er-l b{font-size:17px;color:#8A4B00;}.er-l i{font-style:normal;}
+.er-l em{margin-left:6px;padding:0 7px;border-radius:999px;background:#ECEFF5;color:#4A5674;font-style:normal;font-size:13px;line-height:20px;}.er-l em.c3{background:#E2F2E6;color:#1B6B3A;}.er-l em.c2{background:#FFF1CC;color:#6A4A00;}
+.er-w{margin-top:1px;font-size:14px;line-height:1.45;color:#26304A;}
+.er-box{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:8px 0 6px;padding:10px 12px;border-radius:12px;background:#F3F6FC;}.er-box dt{font-size:13px;color:#55617E;}.er-box dd{margin:0;font-size:15px;line-height:1.45;color:#26304A;}
+.er-note{margin:0 0 8px;font-size:13px;line-height:1.5;color:#55617E;}
+body.large-text :is(.er-l,.er-w){font-size:16px;}body.large-text .er-box dd{font-size:17px;}body.large-text :is(.er-note,.er-box dt){font-size:15px;}
+:is(.er-w,.er-box dd)>span{display:inline-block;white-space:nowrap;}
