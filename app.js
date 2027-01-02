@@ -676,12 +676,13 @@ Object.assign(CUSTOM_INTRO,{   /* hk145 */
   "Un délice アンデリス":{desc:"小樽的布丁專賣甜點店，招牌是濃滑的白色布丁。",fullDesc:"用北海道的雞蛋和牛奶做布丁，口味約 10 種，口感濃、很滑。還有把布丁包進麻糬的「プリン大福」。離 JR 南小樽站走路約 5 分，離住吉神社不遠，可以順路買。",hours:"10:00–17:00；週三公休",note:"賣完就提早關。主要是外帶，查不到有沒有座位。電話 0134-34-1616。"},
   "北菓楼 小樽本館":{desc:"堺町通的甜點店，泡芙、年輪蛋糕和米果最有名。",fullDesc:"在堺町通的石造倉庫裡，北海道人常買的伴手禮店。可以現場吃泡芙和霜淇淋，年輪蛋糕「妖精の森」和海鮮口味的米果「開拓おかき」適合帶回家。隔壁就是六花亭。",hours:"10:00–18:00；1/1 休息",note:"有的網站寫 9:00 開門，照 10:00 到比較保險。電話 0134-31-3464。"},
   "いか太郎本舗":{desc:"現烤現撕的魷魚絲專門店，店門口就聞得到香味。",fullDesc:"在堺町通，只賣手烤魷魚絲「さきいか」，有原味和一味辣椒。剛烤好時又軟又香，可以邊走邊吃，也可以買袋裝帶回家。辣的那種滿辣的。",hours:"10:00–17:00；週三公休",note:"剛烤好時常要排隊。2026 年 2 月曾因保養機器臨時休息，今年的日期還沒查到。電話 0134-22-7100。"},
-  "Fromage Danish Dani LeTAO":{desc:"LeTAO 的起司丹麥麵包甜點店，冬天整季休息。",fullDesc:"在 LeTAO 本店對面，賣現烤的起司丹麥麵包，裡面是和雙層起司蛋糕一樣的起司，外皮很酥。店裡有座位。",hours:"冬季休業（10/21–4/20）；4/21 起 9:00–18:00",note:"⚠️ LeTAO 的店舖頁寫 10/21–4/20 休業，2/12 應該沒開。想吃 LeTAO 可以改去對面的本店。想確認就打 0134-31-5580。"},
+  "Fromage Danish Dani LeTAO":{desc:"LeTAO 的起司丹麥麵包甜點店，現烤現吃。",fullDesc:"在 LeTAO 本店對面，賣現烤的起司丹麥麵包，裡面是和雙層起司蛋糕一樣的起司，外皮很酥。蘋果派也有很多人推薦。店裡有座位，本店人多時可以來這裡。",hours:"10:00–18:00",note:"有的網站寫 9:00 開門。熱門口味可能賣完，早點去。電話 0134-31-5580。"},
+  "Nouvelle Vague LeTAO Chocolatier":{desc:"LeTAO 的巧克力甜點專門店，可以試吃。",fullDesc:"在堺町通，離 LeTAO 本店不遠。招牌是金字塔形的紅茶巧克力「ロイヤルモンターニュ」，白巧克力「ナイアガラ」也很受歡迎。店裡也賣霜淇淋，座位不多。適合買伴手禮。",hours:"9:00–18:00",note:"2 月中情人節前後人可能比較多。新千歲機場也有分店，來不及買可以回程再買。電話 0134-31-4511。"},
   "AOAO SAPPORO":{desc:"狸小路旁大樓裡的水族館，看得到企鵝，下雪天也能逛。",fullDesc:"在 moyuk SAPPORO 的 4–6 樓，全程室內。有小藍企鵝、跳岩企鵝和水草造景的大水槽，可以買飲料坐著慢慢看。2/21 前有企鵝與雪的特展；雪初音的活動到 3/15。",hours:"10:00–22:00（最後入館 21:00）",note:"大人約 ¥2,000–2,200、中小學生約 ¥1,000–1,100、3 歲以上約 ¥200，每天票價不同，以官網為準。開到很晚，晚餐後再去也可以。"},
 });
 ['SIROYA','菓子と喫茶 SIROYA','ISHIYA 菓子と喫茶 SIROYA','SIROYA 22%MARKET'].forEach(n=>CUSTOM_INTRO[n]={desc:"白色戀人的 ISHIYA 開的喫茶店，有鬆餅和芭菲。",fullDesc:"在大通站地下的「22%MARKET」裡面。可以吃 ISHIYA 鬆餅、用白色戀人霜淇淋做的芭菲，也有義大利麵和漢堡排。平日早上有可頌配咖啡的早餐。從地下步行空間直接進去，不用走雪地。",hours:"平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）",note:"早餐 8:00 開始，週末和假日 10:00 才開門。不能訂位。電話 080-8286-3289。"});
 /* hk139：上一版填進去的文字，一字不差的才換成新版；家人改過的不動 */
-const INTRO_OLD={"料理茶屋「風之謌」": {"desc": "水之謌飯店裡的日本料理餐廳，吃會席料理。", "fullDesc": "2/4–2/6 住的水之謌裡面，不用出門。查到的餐廳名稱是「天の謌」，「風の謌」是它的會席套餐名稱，到現場先問一下櫃台。會席用北海道當季食材，一道一道上菜。", "hours": "18:00–21:00（L.O. 20:30）", "note": "晚餐是會席還是自助餐，要看訂房方案，先對一下訂房內容。"}, "鮨処 なごやか亭 発寒店": {"desc": "北海道在地的迴轉壽司，料新鮮、份量大。", "fullDesc": "釧路起家的連鎖迴轉壽司，招牌是灑到滿出來的鮭魚卵軍艦，還有當季海鮮的限定菜單。離地下鐵「宮の沢」站走路約 3 分，可以和白色戀人公園、AEON 發寒排在一起。", "hours": "11:00–22:00（最後點餐依當天）", "note": "不能預約，晚餐時間常要等，早點到比較好。電話 011-661-2233。"}, "札幌東急百貨店": {"desc": "札幌站南口的百貨，地下有食品賣場，樓上有餐廳。", "fullDesc": "地下 1 樓是東急 Food Show，可以買熟食、便當和甜點；10 樓是餐廳街。從札幌站走地下就到，不用走雪地。", "hours": "10:00–20:00；餐廳各店不同"}, "ODORI BISSE": {"desc": "大通公園旁的商場，1 樓有北海道甜點店。", "fullDesc": "1 樓的甜點區有 KINOTOYA、町村農場等店，可以買霜淇淋、蛋糕，也有座位。就在大通公園雪祭會場旁邊，逛累了可以進來休息。", "hours": "商店 10:00–20:00；餐廳各店不同"}, "牛しゃぶ 牛すき 禅 Zen": {"desc": "牛肉涮涮鍋和壽喜燒專門店，有吃到飽和包廂。", "fullDesc": "可以選涮涮鍋或壽喜燒，有單點套餐，也有吃到飽。有包廂，適合全家一起慢慢吃。在二條市場和狸小路附近的地下 1 樓。", "hours": "17:00–23:00（L.O. 22:30）", "note": "只有晚上營業。電話 011-219-6522。"}, "cafe BAAL カフェバール": {"desc": "小樽站附近的小餐館，招牌是牛排丼。", "fullDesc": "店面不大，只有 14 個位子。最多人點的是牛排丼，也有義大利麵和戈貢佐拉起司漢堡排。從小樽站走路約 3–5 分。", "hours": "午 11:30–14:30、晚 17:30–20:00；週一公休", "note": "只收現金。晚上最後點餐約 19:30，賣完可能提早關。電話 0134-22-2282。"}, "22%MARKET": {"desc": "白色戀人的 ISHIYA 開的咖啡店和麵包甜點店。", "fullDesc": "在大通站地下，從地下步行空間直接進去。有喫茶店「SIROYA」和烘焙店「Over the moon」，賣麵包、蛋糕和鮮奶油甜點，平日也有早餐。2026 年 2 月重新裝修，座位變多；這裡不賣白色戀人餅乾。", "hours": "平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）", "note": "麵包甜點店每天 10:00 才開。"}};
+const INTRO_OLD={"Fromage Danish Dani LeTAO": {"desc": "LeTAO 的起司丹麥麵包甜點店，冬天整季休息。", "fullDesc": "在 LeTAO 本店對面，賣現烤的起司丹麥麵包，裡面是和雙層起司蛋糕一樣的起司，外皮很酥。店裡有座位。", "hours": "冬季休業（10/21–4/20）；4/21 起 9:00–18:00", "note": "⚠️ LeTAO 的店舖頁寫 10/21–4/20 休業，2/12 應該沒開。想吃 LeTAO 可以改去對面的本店。想確認就打 0134-31-5580。"}, "料理茶屋「風之謌」": {"desc": "水之謌飯店裡的日本料理餐廳，吃會席料理。", "fullDesc": "2/4–2/6 住的水之謌裡面，不用出門。查到的餐廳名稱是「天の謌」，「風の謌」是它的會席套餐名稱，到現場先問一下櫃台。會席用北海道當季食材，一道一道上菜。", "hours": "18:00–21:00（L.O. 20:30）", "note": "晚餐是會席還是自助餐，要看訂房方案，先對一下訂房內容。"}, "鮨処 なごやか亭 発寒店": {"desc": "北海道在地的迴轉壽司，料新鮮、份量大。", "fullDesc": "釧路起家的連鎖迴轉壽司，招牌是灑到滿出來的鮭魚卵軍艦，還有當季海鮮的限定菜單。離地下鐵「宮の沢」站走路約 3 分，可以和白色戀人公園、AEON 發寒排在一起。", "hours": "11:00–22:00（最後點餐依當天）", "note": "不能預約，晚餐時間常要等，早點到比較好。電話 011-661-2233。"}, "札幌東急百貨店": {"desc": "札幌站南口的百貨，地下有食品賣場，樓上有餐廳。", "fullDesc": "地下 1 樓是東急 Food Show，可以買熟食、便當和甜點；10 樓是餐廳街。從札幌站走地下就到，不用走雪地。", "hours": "10:00–20:00；餐廳各店不同"}, "ODORI BISSE": {"desc": "大通公園旁的商場，1 樓有北海道甜點店。", "fullDesc": "1 樓的甜點區有 KINOTOYA、町村農場等店，可以買霜淇淋、蛋糕，也有座位。就在大通公園雪祭會場旁邊，逛累了可以進來休息。", "hours": "商店 10:00–20:00；餐廳各店不同"}, "牛しゃぶ 牛すき 禅 Zen": {"desc": "牛肉涮涮鍋和壽喜燒專門店，有吃到飽和包廂。", "fullDesc": "可以選涮涮鍋或壽喜燒，有單點套餐，也有吃到飽。有包廂，適合全家一起慢慢吃。在二條市場和狸小路附近的地下 1 樓。", "hours": "17:00–23:00（L.O. 22:30）", "note": "只有晚上營業。電話 011-219-6522。"}, "cafe BAAL カフェバール": {"desc": "小樽站附近的小餐館，招牌是牛排丼。", "fullDesc": "店面不大，只有 14 個位子。最多人點的是牛排丼，也有義大利麵和戈貢佐拉起司漢堡排。從小樽站走路約 3–5 分。", "hours": "午 11:30–14:30、晚 17:30–20:00；週一公休", "note": "只收現金。晚上最後點餐約 19:30，賣完可能提早關。電話 0134-22-2282。"}, "22%MARKET": {"desc": "白色戀人的 ISHIYA 開的咖啡店和麵包甜點店。", "fullDesc": "在大通站地下，從地下步行空間直接進去。有喫茶店「SIROYA」和烘焙店「Over the moon」，賣麵包、蛋糕和鮮奶油甜點，平日也有早餐。2026 年 2 月重新裝修，座位變多；這裡不賣白色戀人餅乾。", "hours": "平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）", "note": "麵包甜點店每天 10:00 才開。"}};
 function upgradeIntros(){
   let a=0,b=0;const up=(o,n,f)=>{const was=INTRO_OLD[n],now=CUSTOM_INTRO[n];if(!o||o.deleted||!o.introV||!was||!now)return 0;let c=0;f.forEach(([k,w,v])=>{if(o[k]===w(was)&&w(was)!==v(now)){o[k]=v(now);c=1;}});return c;};
   const g=k=>x=>x[k],full=x=>x.fullDesc+(x.note?'\n'+x.note:'');
@@ -691,7 +692,7 @@ function upgradeIntros(){
 }
 function applyCustomIntros(){
   const nz=x=>String(x||'').normalize('NFKC').toLowerCase().replace(/\(.*?\)|[\s・]/g,'');
-  const find=n=>{const q=nz(n);const k=q&&Object.keys(CUSTOM_INTRO).find(x=>nz(x)===q);return k&&CUSTOM_INTRO[k];};
+  const find=n=>{const q=nz(n);const k=q&&Object.keys(CUSTOM_INTRO).find(x=>nz(x)===q);return k?CUSTOM_INTRO[k]:/^(?!.*(空港|機場|千歳|千歲)).*(Nouvelle ?Vague|ヌーベルバーグ)/i.test(n||'')?CUSTOM_INTRO['Nouvelle Vague LeTAO Chocolatier']:undefined;};
   let spotCh=false,shopCh=false;
   Object.entries(customSpotsStore||{}).forEach(([i,arr])=>(Array.isArray(arr)?arr:[]).forEach((sp,j)=>{
     if(!sp||sp.deleted||sp.introV)return;const k=`d${i}-c${j}`,it=find(currentFieldValue(k,'name',sp.name));
@@ -2358,6 +2359,7 @@ const SHOP_FACTS=[
   {re:/北菓楼.*小樽/,n:'北菓楼 小樽本館',a:'小樽市堺町7-22',x:'JR 南小樽站・地面 6–7 分'},
   {re:/いか太郎/,n:'いか太郎本舗',a:'小樽市堺町6-4',x:'JR 南小樽站・地面 7–8 分'},
   {re:/Dani ?LeTAO|デニルタオ/i,n:'フロマージュデニッシュ デニルタオ',a:'小樽市堺町6-13',x:'JR 南小樽站・地面 5–7 分'},
+  {re:/^(?!.*(空港|機場|千歳|千歲)).*(Nouvelle ?Vague|ヌーベルバーグ)/i,n:'ヌーベルバーグ ルタオ ショコラティエ 小樽本店',a:'小樽市堺町4-19',x:'JR 南小樽站・地面 10 分'},
   {re:/SIROYA/i,n:'菓子と喫茶 SIROYA',a:'札幌市中央区大通西4丁目6-1 札幌大通西4ビル B2F'},
   {re:/^AOAO/i,n:'AOAO SAPPORO',a:'札幌市中央区南2条西3丁目20 moyuk SAPPORO 4F'}
 ];
@@ -4427,7 +4429,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk145-2027-01-01';
+const APP_VERSION='hk146-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5099,7 +5101,7 @@ function areaByPos(pos){
 /* 舊區名：先看地點在哪，看不出來才用對照表 */
 function areaNow(a,key,name){if(!a||!EAT_AREA_OLD[a])return a||'';return areaByPos(placePos(key,name).pos)||EAT_AREA_OLD[a];}
 /* hk121：家人自己加、沒選區域也沒填時間的店，先用這裡的；家人自己選過、填過的優先 */
-const MY_SHOP=[[/SIROYA/i,'札幌站～大通'],[/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i,'大通・狸小路','10:00–21:00'],[/baristart/i,'大通・狸小路','10:00–18:00'],[/HLAHAL|ハラハル/i,'洞爺湖'],[/味処 ?たけだ|アンデリス|北菓楼.*小樽|いか太郎|Dani ?LeTAO|デニルタオ/i,'小樽']];
+const MY_SHOP=[[/^(?!.*(空港|機場|千歳|千歲)).*(Nouvelle ?Vague|ヌーベルバーグ)/i,'小樽'],[/SIROYA/i,'札幌站～大通'],[/(KINOTOYA|きのとや).*(BAKE|ポール|Pole)/i,'大通・狸小路','10:00–21:00'],[/baristart/i,'大通・狸小路','10:00–18:00'],[/HLAHAL|ハラハル/i,'洞爺湖'],[/味処 ?たけだ|アンデリス|北菓楼.*小樽|いか太郎|Dani ?LeTAO|デニルタオ/i,'小樽']];
 function myShop(name){return MY_SHOP.find(x=>x[0].test(name||''))||[];}
 function customArea(c){const a=c.area||myShop(currentFieldValue('es:'+c.id,'name',c.name)||c.name)[1]||'';return !c.area&&a?EAT_AREA_OLD[a]||a:areaNow(a,'es:'+c.id,c.name);}
 let eatAreaCustom=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_eat_area_custom'));return Array.isArray(v)?v:[];}catch(e){return [];}})();
@@ -6387,6 +6389,7 @@ function editResvLink(key){
 }
 /* hk106：食べログ（評分、評價）。內建店家直接開店家頁；家人自己加的店用店名搜尋 */
 const TABELOG={
+ "Nouvelle Vague LeTAO Chocolatier": "A0106/A010601/1003941",
  "SoupCurry HLAHAL-ハラハル-": "A0108/A010801/1062136",
  "市場食堂 味処たけだ": "A0106/A010601/1006902",
  "Un délice アンデリス": "A0106/A010601/1005496",
