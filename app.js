@@ -4408,7 +4408,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk143-2027-01-01';
+const APP_VERSION='hk144-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -4956,7 +4956,7 @@ function openToolsSheet(){
     <section><h4>💬 家庭留言板</h4><p class="sheet-note">有人按「📍 我走散了」，其他人的畫面會跳紅色提醒＋震動（App 開著時十幾秒內；沒開的人一打開就會看到）。允許「跳通知」後，切到背景也比較會響。</p><div class="sheet-row one"><button type="button" data-act="board">打開留言板</button></div></section>
     <section><h4>📱 畫面</h4><p class="sheet-note">如果最上面的按鈕被手機的時間列擋住、或最下面的選單被手機按鈕擋住，按這裡切換。</p><div class="sheet-row one"><button type="button" data-act="syspad">上下留空間：${({auto:'自動',on:'開（一定留空間）',off:'關'})[sysPadMode()]}</button></div></section>
     ${CLOUD_CONFIGURED?`<section><h4>👤 帳號</h4><p class="sheet-note">目前登入：<b>${escHtml(myEmail()||'沒有登入')}</b></p>${mediaMissingNote()}<div class="sheet-row one"><button type="button" data-act="logout">登出／換帳號</button></div></section>`:''}
-    <section><h4>旅途中的首頁</h4><p class="sheet-note">現在是${nwOn()?'新版：今天、天氣、今晚住哪，和「現在怎麼辦？」':'舊版：最上面固定顯示下一站'}。只改這支手機。</p><div class="sheet-row one"><button type="button" data-act="nowtry">${nwOn()?'換回舊版':'換成新版'}</button></div></section>
+    <section><h4>旅途中的首頁</h4><p class="sheet-note">現在是${nwOn()?'新版：搜尋列旁邊有「現在怎麼辦？」':'舊版：最上面固定顯示下一站'}。只改這支手機。</p><div class="sheet-row one"><button type="button" data-act="nowtry">${nwOn()?'換回舊版':'換成新版'}</button></div></section>
     <section><h4>旅途中模式預覽</h4><p class="sheet-note">出發後首頁會換成旅途中的樣子，並標出進行到哪裡。可以先選日期和時間看看樣子；只有這支手機看得到，不會改到資料。</p><div class="sheet-row one"><button type="button" data-act="trippv">預覽旅途中的畫面</button></div></section>
     <section><h4>離線使用</h4><p class="sheet-note" id="offlineStatusRow">檢查中…</p><div class="sheet-row one"><button type="button" data-act="precache">下載全部圖片到這台裝置</button></div><p class="sheet-note" style="margin-top:6px">網頁本身與你的資料會自動保留；圖片需要下載一次，之後沒網路也能看。</p></section>
     <section><h4>小驚喜</h4><div class="sheet-row one"><button type="button" data-act="surprise">來一則小知識／笑話</button></div></section>
@@ -5824,7 +5824,7 @@ function nextStops(i){
 }
 function updateNextStop(){
   const el=document.getElementById('nextStop');if(!el)return;
-  const on=tripNow();document.body.classList.toggle('trip-now',on);if(!on)document.body.classList.remove('trip-more');
+  const on=tripNow();document.body.classList.toggle('trip-now',on&&!nwOn());if(!on||nwOn())document.body.classList.remove('trip-more');
   const i=tvDay();let h='';
   if(on&&!nwOn()&&typeof activeDay==='number')try{
     const L=nextStops(i),n=hhmmToMin(tvNow())-10;let k=L.findIndex(x=>!x.t||hhmmToMin(x.t)>=n);if(k<0)k=L.length-1;

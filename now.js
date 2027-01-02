@@ -196,21 +196,13 @@ async function nwCopy(i){
   catch(e){nwCloseQueue();openFormModal({title:'集合訊息',fields:[{id:'t',label:'請長按文字，全選後複製',type:'textarea',rows:4,value:t}],saveText:'關閉',onSave:()=>{}});}
 }
 
-/* ---------- 首頁第一屏：今天在哪＋天氣、今晚住哪；「現在怎麼辦？」是旁邊的小按鈕 ---------- */
-function nwWeather(i){
-  const r=daySnowInfo(i);if(!r)return '預報還沒出來，出門前再看一次';
-  const t=r.tmin!=null&&r.tmax!=null?`${Math.round(r.tmin)}～${Math.round(r.tmax)}°C，`:'';
-  return t+(r.snow>=10?'大雪，出門前先看 JR 有沒有開':r.gust>=50?'風很大，纜車先查有沒有開':r.snow>=3?'會下雪，走路多留 10 分':r.tmin!=null&&r.tmin<=-10?'很冷，帽子手套都要戴':'雪不大，路滑慢慢走');
-}
+/* ---------- 首頁：標頭維持原樣，只在搜尋列右邊多一顆「現在怎麼辦？」（hk144） ---------- */
 function nwHome(){
-  const on=nwLive(),show=on&&typeof activeDay==='number';document.body.classList.toggle('nw-on',on);
-  let a=document.getElementById('nwTop'),b=document.getElementById('nwMore');
-  if(!show){a?.remove();b?.remove();return;}
-  const ns=document.getElementById('nextStop');if(!ns)return;
-  if(!a){a=document.createElement('div');a.id='nwTop';ns.before(a);}if(!b){b=document.createElement('div');b.id='nwMore';ns.after(b);}
-  const i=tvDay(),d=days[i],s=nwStay(),put=(el,h)=>{if(el._h!==h){el._h=h;el.innerHTML=h;}};
-  put(a,`<div><b>今天 ${d.date}（${d.weekday}）・${wrapName(d.region)}</b><button type="button" class="nw-go" onclick="nwOpen()">現在怎麼辦？</button></div><span>${wrapWords(nwWeather(i))}</span>`);
-  put(b,`<div class="nw-stay"><div><small>今晚住</small><b>${s?wrapName(s.name):'今天回家'}</b></div>${s?`<a href="${escAttr(mapsLink(s.nav))}" target="_blank" rel="noopener">導航</a>`:''}</div>`);
+  const on=nwLive();document.body.classList.toggle('nw-on',on);
+  const w=document.querySelector('#view-itinerary .global-search-input-wrap'),q=document.getElementById('globalSearchMobile');let b=document.querySelector('.nw-go');if(!w)return;
+  if(on&&!b){b=document.createElement('button');b.type='button';b.className='nw-go';b.textContent='現在怎麼辦？';b.onclick=()=>nwOpen();w.after(b);}
+  else if(!on)b?.remove();
+  if(q)q.placeholder=on?'搜尋行程…':'搜尋全部 11 天行程…';
 }
 
 /* ---------- 搜尋：當天城市優先，附走路時間和營業狀態 ---------- */
