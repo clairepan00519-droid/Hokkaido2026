@@ -4408,7 +4408,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk142-2027-01-01';
+const APP_VERSION='hk143-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -5791,13 +5791,15 @@ let nsOff=0,nsBase='';
 let tripPv=null,_pvMode='';
 function tvDay(){return tripPv?tripPv.day:tripTodayIndex();}
 function tvNow(){return tripPv?tripPv.time:nowHHMM();}
+/* hk143：切日期會自動滑到行程那段，會把「現在怎麼辦？」滑出畫面；預覽時改停在最上面 */
+function tripPvTop(){if(!nwOn())return;const f=()=>{if(tripPv)window.scrollTo({top:0,behavior:'instant'});};f();requestAnimationFrame(()=>requestAnimationFrame(f));setTimeout(f,120);}
 function startTripPreview(){
   const d=typeof activeDay==='number'?activeDay:0,f=parseTimeline(timelineText(d)).find(r=>r.t);
   _pvMode=currentUiMode();if(_pvMode==='edit')setUiMode('travel',{persist:false});
-  tripPv={day:d,time:f?f.t:'09:00'};setTab('itinerary');setActiveDay(d);drawTripPv();
+  tripPv={day:d,time:f?f.t:'09:00'};setTab('itinerary');setActiveDay(d);drawTripPv();tripPvTop();
 }
 function setTripPv(k,v){if(!tripPv||v==='')return;tripPv[k]=k==='day'?Number(v):v;nsBase='';nsOff=0;
-  if(k==='day'){const f=parseTimeline(timelineText(tripPv.day)).find(r=>r.t);tripPv.time=f?f.t:'09:00';setActiveDay(tripPv.day);}else safeRenderDayContent();drawTripPv();}
+  if(k==='day'){const f=parseTimeline(timelineText(tripPv.day)).find(r=>r.t);tripPv.time=f?f.t:'09:00';setActiveDay(tripPv.day);}else safeRenderDayContent();drawTripPv();if(k==='day')tripPvTop();}
 function stepTripPv(n){const L=parseTimeline(timelineText(tripPv.day)).filter(r=>r.t).map(r=>r.t),i=L.findIndex(x=>x>=tripPv.time),k=(i<0?L.length:i)+(n<0?-1:L[i]===tripPv.time?1:0);if(L[k])setTripPv('time',L[k]);}
 function endTripPreview(){tripPv=null;nsBase='';nsOff=0;document.getElementById('tripPv')?.remove();if(_pvMode==='edit')setUiMode('edit',{persist:false});safeRenderDayContent();renderDayChips();updateNextStop();}
 function drawTripPv(){
