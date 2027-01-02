@@ -483,23 +483,39 @@ function renderPlaceMapView(){
   if(mapUI.wantDay!=null){mapUI.day=mapUI.wantDay;mapUI.view=null;pmDayRegion();mapUI.wantDay=null;}
   else if(!mapUI.view&&mapUI.day==null&&tripTodayIndex()>=0)pmDayRegion();
   if(mapUI.focusSel&&mapUI.sel){const o=placeByKey(mapUI.sel);if(o&&o.pos)mapUI.region=pmRegionAt(o.pos)||mapUI.region;}
-  dayContent.innerHTML='<div class="empty">逛吃地圖</div>';
+  dayContent.innerHTML='<div class="empty">地圖</div>';
   document.getElementById('pmFull')?.remove();
   const w=document.createElement('div');w.id='pmFull';w.className='px pm-card';
   w.innerHTML=`<div id="placeMap"></div>
-  <div class="px-top"><button type="button" class="px-back" onclick="pmLeave()">${PM_SVG(PM_IC.back,18)}行程</button><div class="px-chips" id="pxChips"></div></div>
+  <div class="px-top"><button type="button" class="px-back" onclick="pmLeave()">${PM_SVG(PM_IC.back,18)}${mapUI.back&&typeof mapUI.back.v==='string'?'返回':'行程'}</button><div class="px-chips" id="pxChips"></div></div>
   <div class="px-side"><button type="button" id="pxLoc" onclick="pmLocate()" aria-label="我在這裡">${PM_SVG(PM_IC.loc)}<small>我在這裡</small></button><button type="button" onclick="pmGoHotel()" aria-label="回到飯店">${PM_SVG(PM_IC.hotel)}<small>飯店</small></button><button type="button" onclick="pmPanel('layers')" aria-label="圖層">${PM_SVG(PM_IC.layers)}<small>圖層</small></button><button type="button" id="pxFam" onclick="pmPanel('family')" aria-label="家人位置">${PM_SVG(PM_IC.people)}<small>家人</small></button></div>
   <div class="pm-pickbar" id="placePickBar" hidden></div><div class="pm-loading" id="placeMapLoading">地圖載入中…</div>
   <section class="px-sheet min" id="pxSheet"><button type="button" class="px-grab" id="pxGrab" aria-label="拉起或收起清單"><i></i></button><div class="px-body" id="pxBody"></div></section>`;
   document.body.appendChild(w);pmSync();
   pmSheet(mapUI.sel?'half':mapUI.sheet==='full'?'half':mapUI.sheet);pmBindGrab();renderPmSheet();renderPmChips();initPlaceMap();
 }
-function pmLeave(){mapUI.panel=null;mapUI.play=false;navItinerary();}
+/* hk137：從哪裡打開地圖，按返回就回到那裡（同一天、同一頁、同一個高度） */
+function pmMarkBack(){if(activeDay!=='map')mapUI.back={v:activeDay,y:window.scrollY,a:window.scrollY>4?routeAnchor():null,d:lastNumericDay,sub:typeof activeDay==='number'?activeSubTabStore[activeDay]:''};}
+function pmLeave(){
+  mapUI.panel=null;mapUI.play=false;const b=mapUI.back;mapUI.back=null;
+  if(!b||(typeof b.v==='number'&&lastNumericDay!==b.d)){navItinerary();return;}   /* 在地圖裡換過日期：回到新的那天 */
+  routeTouch();activeDay=b.v;renderDayChips();renderDayContent();centerDayChip();
+  if(typeof b.v==='number')switchSubTab(b.v,b.sub||'main');
+  window.scrollTo({top:b.y,behavior:'instant'});setTimeout(()=>routeRestoreY(b.y,b.a),0);
+}
+function pmOpen(){routeTouch();pmMarkBack();if(typeof closeSpotDetail==='function')closeSpotDetail();activeDay='map';renderDayChips();renderDayContent();syncNavState();window.scrollTo({top:0,behavior:'instant'});}
+function pmFresh(){pmFindReset();Object.keys(mapUI.kinds).forEach(k=>mapUI.kinds[k]=1);mapUI.f={};mapUI.panel=null;mapUI.play=false;mapUI.sel=null;mapUI.fitPts=null;mapUI.sheet='min';}
+/* 每天上方的「地圖」：開在那一天的地區 */
+function openDayMap(){pmFresh();mapUI.dayOn=null;mapUI.wantDay=typeof activeDay==='number'?activeDay:lastNumericDay;pmOpen();}
+/* 吃／逛清單每一區的「看地圖」：只標那一種店，畫面剛好裝下這一區 */
+function openAreaOnMap(area,kind){
+  const k=kind==='shop'?'shop':'eat',L=[...collectEatShop(k),...eatShopStore.filter(c=>c.kind===kind&&customArea(c)===area).map(c=>({...esCardData(c),area}))].filter(o=>o.area===area).map(o=>placePos(o.key,o.name).pos).filter(Boolean);
+  if(!L.length){showToast('這一區的店還沒有標位置');return;}
+  pmFresh();Object.keys(mapUI.kinds).forEach(x=>mapUI.kinds[x]=x===k?1:0);
+  mapUI.region=pmRegionAt(L[0])||mapUI.region;mapUI.from='home';mapUI.dayOn=false;mapUI.wantDay=null;mapUI.fitPts=L;pmOpen();
+}
 function openPlaceOnMap(key,pick){
-  mapUI.sel=key;mapUI.focusSel=true;mapUI.panel=null;mapUI.play=false;
-  const o=placeByKey(key);if(o)mapUI.kinds[o.kind]=1;
-  if(typeof closeSpotDetail==='function')closeSpotDetail();
-  activeDay='map';renderDayChips();renderDayContent();syncNavState();
+  pmFresh();mapUI.sel=key;mapUI.focusSel=true;mapUI.wantDay=null;pmOpen();
   if(pick)setTimeout(()=>placePickFor(key),300);
 }
 function destroyPlaceMap(){
@@ -722,7 +738,7 @@ async function initPlaceMap(){
     updatePickBar();
   });
   const ld=document.getElementById('placeMapLoading');if(ld)ld.hidden=true;
-  setTimeout(()=>{try{map.invalidateSize();if(mapUI.play)pmPlayFit();else if(first&&pmDayOn()){pmDayRegion();pmRefresh();pmFitDay();}else if(s&&s.pos)pmCenter(s.pos);}catch(e){}},120);
+  setTimeout(()=>{try{map.invalidateSize();if(mapUI.play)pmPlayFit();else if(mapUI.fitPts){pmFit(mapUI.fitPts);mapUI.fitPts=null;}else if(first&&pmDayOn()){pmDayRegion();pmRefresh();pmFitDay();}else if(s&&s.pos)pmCenter(s.pos);}catch(e){}},120);
   updatePickBar();pmRefresh();
   if(navigator.permissions&&navigator.permissions.query)navigator.permissions.query({name:'geolocation'}).then(r=>{if(r.state==='granted'&&mapUI.map===map){startWatch();}}).catch(()=>{});
 }
