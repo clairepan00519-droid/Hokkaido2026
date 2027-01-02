@@ -668,7 +668,7 @@ Object.assign(CUSTOM_INTRO,{   /* hk138 */
   "厚鬆餅 円山Pancake 円山ぱんけーき":{desc:"口感像舒芙蕾的厚鬆餅專門店。",fullDesc:"鬆餅又厚又軟，有瑞可塔起司口味的「天使」、舒芙蕾口感的「惡魔」，還有季節限定。現點現做，要等一下。離地下鐵「西18丁目」站走路約 7–8 分。",hours:"11:00–18:30（L.O. 18:00）；週三公休",note:"只收現金。人多時要在門口寫名字排隊，限定口味下午可能就賣完。"},
   "MarieLaurencin 喫茶店 マリーローランサン喫茶店":{desc:"小樽站旁的老牌喫茶店，藍莓塔最有名。",fullDesc:"小樽人常去的蛋糕咖啡店，招牌是藍莓塔，洋梨塔也很受歡迎。在 Dormy Inn 小樽那棟樓的 1 樓，等車或剛到小樽時很方便。",hours:"9:00–19:00（L.O. 18:30）；週二公休",note:"2/11 是日本國定假日，可能休息，去之前先打電話。電話 0134-32-4222。"},
   "Donguriどんぐり 大通店":{desc:"札幌人從小吃到大的麵包店，必買竹輪麵包。",fullDesc:"招牌「ちくわパン」是整根竹輪塞鮪魚沙拉再包進麵包烤。種類很多，不停有剛出爐的，適合當早餐或點心。在 Le Trois 1 樓，從地下鐵大通站地下直接進去。",hours:"10:00–21:00",note:"電話 011-210-5252。"},
-  "22%MARKET":{desc:"白色戀人的 ISHIYA 開的咖啡店和麵包甜點店。",fullDesc:"「22%」是北海道占日本國土面積的比例。在大通站地下，從地下步行空間直接進去。有喫茶店「SIROYA」和烘焙店「Over the moon」，賣麵包、蛋糕和鮮奶油甜點，平日也有早餐。2026 年 2 月重新裝修，座位變多；這裡不賣白色戀人餅乾。",hours:"平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）",note:"麵包甜點店每天 10:00 才開。"},
+  "22%MARKET":{desc:"白色戀人的 ISHIYA 開的咖啡店和麵包甜點店，在大通站地下。",fullDesc:"從地下步行空間直接進去，不用走雪地。裡面有兩家：喫茶店「SIROYA」可以坐下來吃鬆餅、白色戀人霜淇淋芭菲、義大利麵和漢堡排，平日早上有可頌配咖啡的早餐；烘焙店「Over the moon」賣麵包、蛋糕和鮮奶油甜點，可以外帶。「22%」是北海道占日本國土面積的比例。",hours:"平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）",note:"麵包甜點店每天 10:00 才開。SIROYA 不能訂位。這裡不賣白色戀人餅乾。電話 080-8286-3289。"},
 });
 Object.assign(CUSTOM_INTRO,{   /* hk145 */
   "SoupCurry HLAHAL-ハラハル-":{desc:"洞爺湖邊的湯咖哩店，可以看著湖吃。",fullDesc:"在洞爺湖溫泉街，萬世閣飯店旁邊。湯頭濃，可以自己選辣度，份量大，配料有雞腿、牛排等。窗邊座位看得到洞爺湖。",hours:"11:00–15:00（L.O. 14:00）",note:"觀光協會寫冬天開到 16:00，飯店公告寫到 15:00，照早的比較保險。有的網站寫週三公休；2/8 是週一，不受影響。偶爾臨時休息，去之前先打電話 0142-82-8003。"},
@@ -680,11 +680,12 @@ Object.assign(CUSTOM_INTRO,{   /* hk145 */
   "Nouvelle Vague LeTAO Chocolatier":{desc:"LeTAO 的巧克力甜點專門店，可以試吃。",fullDesc:"在堺町通，離 LeTAO 本店不遠。招牌是金字塔形的紅茶巧克力「ロイヤルモンターニュ」，白巧克力「ナイアガラ」也很受歡迎。店裡也賣霜淇淋，座位不多。適合買伴手禮。",hours:"9:00–18:00",note:"2 月中情人節前後人可能比較多。新千歲機場也有分店，來不及買可以回程再買。電話 0134-31-4511。"},
   "AOAO SAPPORO":{desc:"狸小路旁大樓裡的水族館，看得到企鵝，下雪天也能逛。",fullDesc:"在 moyuk SAPPORO 的 4–6 樓，全程室內。有小藍企鵝、跳岩企鵝和水草造景的大水槽，可以買飲料坐著慢慢看。2/21 前有企鵝與雪的特展；雪初音的活動到 3/15。",hours:"10:00–22:00（最後入館 21:00）",note:"大人約 ¥2,000–2,200、中小學生約 ¥1,000–1,100、3 歲以上約 ¥200，每天票價不同，以官網為準。開到很晚，晚餐後再去也可以。"},
 });
-['SIROYA','菓子と喫茶 SIROYA','ISHIYA 菓子と喫茶 SIROYA','SIROYA 22%MARKET'].forEach(n=>CUSTOM_INTRO[n]={desc:"白色戀人的 ISHIYA 開的喫茶店，有鬆餅和芭菲。",fullDesc:"在大通站地下的「22%MARKET」裡面。可以吃 ISHIYA 鬆餅、用白色戀人霜淇淋做的芭菲，也有義大利麵和漢堡排。平日早上有可頌配咖啡的早餐。從地下步行空間直接進去，不用走雪地。",hours:"平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）",note:"早餐 8:00 開始，週末和假日 10:00 才開門。不能訂位。電話 080-8286-3289。"});
+['SIROYA','菓子と喫茶 SIROYA','ISHIYA 菓子と喫茶 SIROYA'].forEach(n=>CUSTOM_INTRO[n]={desc:"白色戀人的 ISHIYA 開的喫茶店，有鬆餅和芭菲。",fullDesc:"在大通站地下的「22%MARKET」裡面。可以吃 ISHIYA 鬆餅、用白色戀人霜淇淋做的芭菲，也有義大利麵和漢堡排。平日早上有可頌配咖啡的早餐。從地下步行空間直接進去，不用走雪地。",hours:"平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）",note:"早餐 8:00 開始，週末和假日 10:00 才開門。不能訂位。電話 080-8286-3289。"});
+['22%MARKET SIROYA','SIROYA 22%MARKET'].forEach(n=>CUSTOM_INTRO[n]=CUSTOM_INTRO['22%MARKET']);
 /* hk139：上一版填進去的文字，一字不差的才換成新版；家人改過的不動 */
-const INTRO_OLD={"Fromage Danish Dani LeTAO": {"desc": "LeTAO 的起司丹麥麵包甜點店，冬天整季休息。", "fullDesc": "在 LeTAO 本店對面，賣現烤的起司丹麥麵包，裡面是和雙層起司蛋糕一樣的起司，外皮很酥。店裡有座位。", "hours": "冬季休業（10/21–4/20）；4/21 起 9:00–18:00", "note": "⚠️ LeTAO 的店舖頁寫 10/21–4/20 休業，2/12 應該沒開。想吃 LeTAO 可以改去對面的本店。想確認就打 0134-31-5580。"}, "料理茶屋「風之謌」": {"desc": "水之謌飯店裡的日本料理餐廳，吃會席料理。", "fullDesc": "2/4–2/6 住的水之謌裡面，不用出門。查到的餐廳名稱是「天の謌」，「風の謌」是它的會席套餐名稱，到現場先問一下櫃台。會席用北海道當季食材，一道一道上菜。", "hours": "18:00–21:00（L.O. 20:30）", "note": "晚餐是會席還是自助餐，要看訂房方案，先對一下訂房內容。"}, "鮨処 なごやか亭 発寒店": {"desc": "北海道在地的迴轉壽司，料新鮮、份量大。", "fullDesc": "釧路起家的連鎖迴轉壽司，招牌是灑到滿出來的鮭魚卵軍艦，還有當季海鮮的限定菜單。離地下鐵「宮の沢」站走路約 3 分，可以和白色戀人公園、AEON 發寒排在一起。", "hours": "11:00–22:00（最後點餐依當天）", "note": "不能預約，晚餐時間常要等，早點到比較好。電話 011-661-2233。"}, "札幌東急百貨店": {"desc": "札幌站南口的百貨，地下有食品賣場，樓上有餐廳。", "fullDesc": "地下 1 樓是東急 Food Show，可以買熟食、便當和甜點；10 樓是餐廳街。從札幌站走地下就到，不用走雪地。", "hours": "10:00–20:00；餐廳各店不同"}, "ODORI BISSE": {"desc": "大通公園旁的商場，1 樓有北海道甜點店。", "fullDesc": "1 樓的甜點區有 KINOTOYA、町村農場等店，可以買霜淇淋、蛋糕，也有座位。就在大通公園雪祭會場旁邊，逛累了可以進來休息。", "hours": "商店 10:00–20:00；餐廳各店不同"}, "牛しゃぶ 牛すき 禅 Zen": {"desc": "牛肉涮涮鍋和壽喜燒專門店，有吃到飽和包廂。", "fullDesc": "可以選涮涮鍋或壽喜燒，有單點套餐，也有吃到飽。有包廂，適合全家一起慢慢吃。在二條市場和狸小路附近的地下 1 樓。", "hours": "17:00–23:00（L.O. 22:30）", "note": "只有晚上營業。電話 011-219-6522。"}, "cafe BAAL カフェバール": {"desc": "小樽站附近的小餐館，招牌是牛排丼。", "fullDesc": "店面不大，只有 14 個位子。最多人點的是牛排丼，也有義大利麵和戈貢佐拉起司漢堡排。從小樽站走路約 3–5 分。", "hours": "午 11:30–14:30、晚 17:30–20:00；週一公休", "note": "只收現金。晚上最後點餐約 19:30，賣完可能提早關。電話 0134-22-2282。"}, "22%MARKET": {"desc": "白色戀人的 ISHIYA 開的咖啡店和麵包甜點店。", "fullDesc": "在大通站地下，從地下步行空間直接進去。有喫茶店「SIROYA」和烘焙店「Over the moon」，賣麵包、蛋糕和鮮奶油甜點，平日也有早餐。2026 年 2 月重新裝修，座位變多；這裡不賣白色戀人餅乾。", "hours": "平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）", "note": "麵包甜點店每天 10:00 才開。"}};
+const INTRO_OLD={"Fromage Danish Dani LeTAO": {"desc": "LeTAO 的起司丹麥麵包甜點店，冬天整季休息。", "fullDesc": "在 LeTAO 本店對面，賣現烤的起司丹麥麵包，裡面是和雙層起司蛋糕一樣的起司，外皮很酥。店裡有座位。", "hours": "冬季休業（10/21–4/20）；4/21 起 9:00–18:00", "note": "⚠️ LeTAO 的店舖頁寫 10/21–4/20 休業，2/12 應該沒開。想吃 LeTAO 可以改去對面的本店。想確認就打 0134-31-5580。"}, "料理茶屋「風之謌」": {"desc": "水之謌飯店裡的日本料理餐廳，吃會席料理。", "fullDesc": "2/4–2/6 住的水之謌裡面，不用出門。查到的餐廳名稱是「天の謌」，「風の謌」是它的會席套餐名稱，到現場先問一下櫃台。會席用北海道當季食材，一道一道上菜。", "hours": "18:00–21:00（L.O. 20:30）", "note": "晚餐是會席還是自助餐，要看訂房方案，先對一下訂房內容。"}, "鮨処 なごやか亭 発寒店": {"desc": "北海道在地的迴轉壽司，料新鮮、份量大。", "fullDesc": "釧路起家的連鎖迴轉壽司，招牌是灑到滿出來的鮭魚卵軍艦，還有當季海鮮的限定菜單。離地下鐵「宮の沢」站走路約 3 分，可以和白色戀人公園、AEON 發寒排在一起。", "hours": "11:00–22:00（最後點餐依當天）", "note": "不能預約，晚餐時間常要等，早點到比較好。電話 011-661-2233。"}, "札幌東急百貨店": {"desc": "札幌站南口的百貨，地下有食品賣場，樓上有餐廳。", "fullDesc": "地下 1 樓是東急 Food Show，可以買熟食、便當和甜點；10 樓是餐廳街。從札幌站走地下就到，不用走雪地。", "hours": "10:00–20:00；餐廳各店不同"}, "ODORI BISSE": {"desc": "大通公園旁的商場，1 樓有北海道甜點店。", "fullDesc": "1 樓的甜點區有 KINOTOYA、町村農場等店，可以買霜淇淋、蛋糕，也有座位。就在大通公園雪祭會場旁邊，逛累了可以進來休息。", "hours": "商店 10:00–20:00；餐廳各店不同"}, "牛しゃぶ 牛すき 禅 Zen": {"desc": "牛肉涮涮鍋和壽喜燒專門店，有吃到飽和包廂。", "fullDesc": "可以選涮涮鍋或壽喜燒，有單點套餐，也有吃到飽。有包廂，適合全家一起慢慢吃。在二條市場和狸小路附近的地下 1 樓。", "hours": "17:00–23:00（L.O. 22:30）", "note": "只有晚上營業。電話 011-219-6522。"}, "cafe BAAL カフェバール": {"desc": "小樽站附近的小餐館，招牌是牛排丼。", "fullDesc": "店面不大，只有 14 個位子。最多人點的是牛排丼，也有義大利麵和戈貢佐拉起司漢堡排。從小樽站走路約 3–5 分。", "hours": "午 11:30–14:30、晚 17:30–20:00；週一公休", "note": "只收現金。晚上最後點餐約 19:30，賣完可能提早關。電話 0134-22-2282。"}, "22%MARKET": [{"desc": "白色戀人的 ISHIYA 開的咖啡店和麵包甜點店。", "fullDesc": "在大通站地下，從地下步行空間直接進去。有喫茶店「SIROYA」和烘焙店「Over the moon」，賣麵包、蛋糕和鮮奶油甜點，平日也有早餐。2026 年 2 月重新裝修，座位變多；這裡不賣白色戀人餅乾。", "hours": "平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）", "note": "麵包甜點店每天 10:00 才開。"}, {"desc": "白色戀人的 ISHIYA 開的咖啡店和麵包甜點店。", "fullDesc": "「22%」是北海道占日本國土面積的比例。在大通站地下，從地下步行空間直接進去。有喫茶店「SIROYA」和烘焙店「Over the moon」，賣麵包、蛋糕和鮮奶油甜點，平日也有早餐。2026 年 2 月重新裝修，座位變多；這裡不賣白色戀人餅乾。", "hours": "平日 8:00–19:00；週六、週日、假日 10:00–19:00（L.O. 18:30）", "note": "麵包甜點店每天 10:00 才開。"}]};
 function upgradeIntros(){
-  let a=0,b=0;const up=(o,n,f)=>{const was=INTRO_OLD[n],now=CUSTOM_INTRO[n];if(!o||o.deleted||!o.introV||!was||!now)return 0;let c=0;f.forEach(([k,w,v])=>{if(o[k]===w(was)&&w(was)!==v(now)){o[k]=v(now);c=1;}});return c;};
+  let a=0,b=0;const up=(o,n,f)=>{const now=CUSTOM_INTRO[n];if(!o||o.deleted||!o.introV||!INTRO_OLD[n]||!now)return 0;let c=0;f.forEach(([k,w,v])=>{if([].concat(INTRO_OLD[n]).some(was=>o[k]===w(was)&&w(was)!==v(now))){o[k]=v(now);c=1;}});return c;};
   const g=k=>x=>x[k],full=x=>x.fullDesc+(x.note?'\n'+x.note:'');
   Object.values(customSpotsStore||{}).forEach(l=>(Array.isArray(l)?l:[]).forEach(s=>{a+=up(s,s&&s.name,['desc','fullDesc','hours','note'].map(k=>[k,g(k),g(k)]));}));
   eatShopStore.forEach(c=>{b+=up(c,c&&c.name,[['note',g('desc'),g('desc')],['fullDesc',full,full],['hours',g('hours'),g('hours')]]);});
@@ -978,15 +979,26 @@ function isSumiyoshi(name){
   const s=String(name||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'');
   return /住吉神社|住吉大社|^(小樽)?\s*住吉$|sumiyoshi/.test(s)&&s.replace(/小樽|住吉|神社|大社|sumiyoshi|shrine|otaru|總鎮守|[\s・·\-]/g,'').length<=2;
 }
+/* hk147：22%MARKET 和裡面的喫茶店 SIROYA */
+function is22Market(name){
+  const s=String(name||'').normalize('NFKC').toLowerCase().replace(/\([^)]*\)/g,'');
+  return /^22 ?(%|percent)|siroya/.test(s)&&s.replace(/22|%|percent|market|マーケット|siroya|シロヤ|菓子と喫茶|喫茶店?|ishiya|石屋製菓|札幌|大通|店|[\s・·\-&+]/g,'').length<=2;
+}
+/* 合併後改名；介紹還是網站寫的那份才換成合併版，家人改過的不動 */
+function name22(keep){
+  const it=keep.sp||keep.c,now=CUSTOM_INTRO['22%MARKET'],was=[...[].concat(INTRO_OLD['22%MARKET']),now,CUSTOM_INTRO.SIROYA],full=x=>x.fullDesc+(x.note?'\n'+x.note:'');
+  const N='22%MARKET SIROYA';it.name=N;delete fieldOverrideStore[keep.key+'::name'];if(!it.introV)return;
+  (keep.sp?['desc','fullDesc','hours','note'].map(k=>[k,x=>x[k]]):[['note',x=>x.desc],['fullDesc',full],['hours',x=>x.hours]]).forEach(([k,g])=>{if(was.some(w=>it[k]===g(w)))it[k]=g(now);});
+}
 /* hk134、hk135：同一個地方合併成一張（家人要求：大丸、住吉神社）。行程卡、吃逛卡、內建卡都算；照片、筆記搬到留下的那張，兩邊寫得不一樣的文字另存成筆記。做一次，可復原 */
-const MERGE_PLACES=[{label:'大丸',flag:'mig::hk134daimaru',match:isDaimaru,day:6,shop:true},{label:'住吉神社',flag:'mig::hk135sumiyoshi',match:isSumiyoshi,day:8}];
+const MERGE_PLACES=[{label:'大丸',flag:'mig::hk134daimaru',match:isDaimaru,day:6,shop:true},{label:'住吉神社',flag:'mig::hk135sumiyoshi',match:isSumiyoshi,day:8},{label:'22%MARKET 和 SIROYA',flag:'mig::hk147siroya',match:is22Market,day:-1,prefer:/22/,after:name22}];
 function mergeDupPlaces(){
   const done=MERGE_PLACES.map(m=>{try{const undo=mergeDupPlace(m);return undo&&{label:m.label,undo};}catch(e){console.warn(e);return null;}}).filter(Boolean);
   if(!done.length)return false;
   offerUndo(`${done.map(x=>x.label).join('、')}合併成一張，照片和筆記都搬過去了`,()=>{done.reverse().forEach(x=>x.undo());renderDayContent();updateSpotCount();});
   return true;
 }
-function mergeDupPlace({flag:FLAG,match,day:DAY,shop}){
+function mergeDupPlace({flag:FLAG,match,day:DAY,shop,prefer,after}){
   if(fieldOverrideStore[FLAG])return null;
   const nm=(k,n)=>currentFieldValue(k,'name',n)||n,own=[];
   Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
@@ -996,6 +1008,7 @@ function mergeDupPlace({flag:FLAG,match,day:DAY,shop}){
   eatShopStore.forEach(c=>{const key='es:'+c.id;if(!c.deleted&&match(nm(key,c.name)))own.push({key,c,score:planOf(key)===DAY?4:0});});
   const b='d2-s'+days[2].moreSpots.findIndex(s=>s&&s.builtinDaimaru),builtin=!!shop&&!hasOwnDaimaru();
   if(!own.length||(own.length===1&&!builtin))return null;
+  if(prefer)own.forEach(x=>{if(prefer.test(nm(x.key,(x.sp||x.c).name)))x.score+=6;});
   const keep=own.reduce((x,y)=>y.score>x.score?y:x),src=own.filter(x=>x!==keep),K=keep.key;
   /* 先記下留下的那張原本的內容，復原用 */
   const stores=[photoStore,coverStore,notesStore,infoOverrideStore,fieldOverrideStore,detailCoverStore,marksStore,mamaStore,subSpotStore,hiddenOrigStore,placePosStore,placeUgStore,blockOrderStore,eatAreaStore,eatPlanStore];
@@ -1019,6 +1032,7 @@ function mergeDupPlace({flag:FLAG,match,day:DAY,shop}){
   if(shop&&eatAreaStore[K]==='none')delete eatAreaStore[K];
   src.forEach(x=>{if(x.sp)customSpotsStore[x.i][x.j]={...customSpotsStore[x.i][x.j],deleted:true};});
   const drop=new Set(src.filter(x=>x.c).map(x=>x.c.id));if(drop.size)eatShopStore=eatShopStore.filter(c=>!drop.has(c.id));
+  if(after)after(keep);
   fieldOverrideStore[FLAG]='1';save();
   return ()=>{
     stores.forEach((s,n)=>{Object.keys(s||{}).forEach(k=>{if(re.test(k))delete s[k];});JSON.parse(snap[n]).forEach(([k,v])=>{s[k]=v;});});
@@ -4429,7 +4443,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk146-2027-01-01';
+const APP_VERSION='hk147-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6405,6 +6419,7 @@ const TABELOG={
  "MarieLaurencin 喫茶店 マリーローランサン喫茶店": "A0106/A010601/1019597",
  "Donguriどんぐり 大通店": "A0101/A010102/1050116",
  "22%MARKET": "A0101/A010102/1071412",
+ "22%MARKET SIROYA": "A0101/A010102/1071412",
  "スープカレーGARAKU sitatte sapporo店": "A0101/A010102/1077964",
  "極上だしスープカレー おだし食堂 札幌大通狸小路 本店": "A0101/A010102/1066496",
  "Soul Store Sapporo Odori": "A0101/A010103/1058838",
