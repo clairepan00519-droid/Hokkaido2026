@@ -3138,7 +3138,7 @@ body{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));}
 body.sys-pad{padding-bottom:calc(76px + var(--sys-bottom,0px));}
 /* 平板與電腦：底色鋪滿整條，按鈕集中在中間 */
 @media(min-width:520px){.bottom-nav{padding-left:calc(50% - 250px)!important;padding-right:calc(50% - 250px)!important;}}
-@media(min-width:1050px){.bottom-nav{width:var(--phone-preview-width)!important;padding-left:6px!important;padding-right:6px!important;}body.layout-wide .bottom-nav{width:var(--wide-w)!important;padding-left:calc(50% - 300px)!important;padding-right:calc(50% - 300px)!important;}}
+@media(min-width:1050px){.bottom-nav{width:var(--phone-preview-width)!important;padding-left:6px!important;padding-right:6px!important;}/* hk133：固定在畫面上的元素，% 是照整個視窗算，不是照自己的寬度；要用 --wide-w 算，不然視窗越寬按鈕越擠 */body.layout-wide .bottom-nav{width:var(--wide-w)!important;padding-left:max(6px,calc((var(--wide-w) - 600px) / 2))!important;padding-right:max(6px,calc((var(--wide-w) - 600px) / 2))!important;}}
 #dayTools,.eatshop-group,.pm-card,#todoSection,.day-timeline,.transport-plan{scroll-margin-top:calc(62px + var(--sys-top,0px));}
 body.mode-edit :is(#dayTools,.eatshop-group,.pm-card,#todoSection,.day-timeline,.transport-plan){scroll-margin-top:calc(118px + var(--sys-top,0px));}
 /* 狀態列那一條也要不透明，內容才不會從工具列上方露出來 */
