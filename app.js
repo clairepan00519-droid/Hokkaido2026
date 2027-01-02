@@ -880,6 +880,36 @@ function addSankaku124(){
     const n=t.replace(/^07:30 飯店早餐.*$/m,()=>timelineSeed(8).split('\n').slice(0,3).join('\n'));if(n!==t){timelineStore[k]=n;ch=true;}});
   if(ch)persistTimeline();fieldOverrideStore[FLAG]='1';persistFieldOverrides();return ch;
 }
+/* hk131：2/10 早上改去二條市場。家人存過的時間表只動早上市場那一段，做一次 */
+const NIJO131='09:00 計程車往二條市場｜約 10 分；走地下也可以，約 25 分，從大通站 34 號出口出來\n09:15 二條市場｜海鮮丼、看螃蟹和海產；大磯本店週三公休，可以吃丼兵衛或蟹工船。10:30 前往回走，趕 11:00 退房。想改去札幌場外市場也可以，二選一'.split('\n');
+function addNijo131(){
+  const FLAG='mig::hk131nijo';if(fieldOverrideStore[FLAG])return false;let ch=false;const t=timelineStore['6'];
+  if(typeof t==='string'&&t.trim()&&!/二[條条]市場/.test(t)){
+    const l=t.split('\n'),m=l.findIndex(x=>/^\s*(0[89]|10):\d\d\s*札幌場外市場/.test(x));
+    if(m>=0)l.splice(m,1,...NIJO131);else{const j=l.findIndex(x=>/^\s*\d\d:\d\d/.test(x)&&x.trim().slice(0,5)>'09:00');l.splice(j<0?l.length:j,0,...NIJO131);}
+    timelineStore['6']=l.join('\n');persistTimeline();ch=true;}
+  fieldOverrideStore[FLAG]='1';persistFieldOverrides();return ch;
+}
+/* hk131：同一天有兩張諏訪神社時，收掉沒人寫過、沒放照片的那張（家人要求）。只標記刪除，編號不變；復原後不會再收 */
+function spotHasFamilyData(key,sp){
+  const re=new RegExp('^'+key+'(?!\\d)'),full=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.keys(v).length>0:!!v;
+  if(sp.genSource==='edited'||sp.introV||sp.note||sp.mapQuery&&sp.mapQuery!==sp.name)return true;
+  if(!/^您親自新增的/.test(String(currentFieldValue(key,'desc',sp.desc)||'')))return true;
+  if(Object.keys(fieldOverrideStore).some(k=>re.test(k)&&!/::(name|hours)$/.test(k)&&full(fieldOverrideStore[k])))return true;
+  return [photoStore,coverStore,detailCoverStore,notesStore,infoOverrideStore,reviewStore,subSpotStore,marksStore,visitStore,eatPlanStore,routeMapStore].some(s=>Object.keys(s||{}).some(k=>re.test(k)&&full(s[k])));
+}
+function dropBlankSuwa131(){
+  const FLAG='mig::hk131suwa';if(fieldOverrideStore[FLAG])return false;const by={};
+  Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
+    const k=`d${i}-c${j}`;if(!sp||sp.deleted||!/諏訪神社/.test(currentFieldValue(k,'name',sp.name)||''))return;
+    (by[spotDayOf(k)]=by[spotDayOf(k)]||[]).push({i,j,blank:!spotHasFamilyData(k,sp)});}));
+  const gone=[];Object.values(by).forEach(g=>{if(g.some(x=>!x.blank))gone.push(...g.filter(x=>x.blank));});
+  if(!gone.length)return false;
+  gone.forEach(({i,j})=>{customSpotsStore[i][j]={...customSpotsStore[i][j],deleted:true};});
+  fieldOverrideStore[FLAG]='1';persistFieldOverrides();persistCustomSpots();
+  offerUndo('已收掉空白的諏訪神社卡片',()=>{gone.forEach(({i,j})=>{const a=customSpotsStore[i];if(!a||!a[j])return;const r={...a[j]};delete r.deleted;a[j]=r;});persistCustomSpots();renderDayContent();updateSpotCount();});
+  return true;
+}
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
   try{
@@ -896,6 +926,8 @@ async function initCloudSync(){
     try{if(addSankaku124())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixFacts126())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixHours130())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(addNijo131())safeRenderDayContent();}catch(e){console.warn(e);}
+    try{if(dropBlankSuwa131()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
@@ -1190,7 +1222,7 @@ const days = [
   ],moreSpots:[
     hotel(H_NIKKO,"回到札幌站的飯店。")
   ]},
-{dayNum:"7",date:"2/10",weekday:"三",region:"札幌 → 錢函",enRegion:"札幌 → 錢函",drive:"🚆 JR 往錢函站，再搭住宿接駁車",title:"吃飽，住進山鄉",dayDesc:"大丸逛逛，錢函小住",wear:"早晨冷，海邊風大",weatherIco:"🦀",spots:[
+{dayNum:"7",date:"2/10",weekday:"三",region:"札幌 → 錢函",enRegion:"札幌 → 錢函",drive:"🚆 JR 往錢函站，再搭住宿接駁車",title:"吃飽，住進山鄉",dayDesc:"二條市場、大丸逛逛，錢函小住",wear:"早晨冷，海邊風大",weatherIco:"🦀",spots:[
     S("札幌場外市場","attraction","時間夠再去：海鮮丼與帝王蟹的市場街。",{hours:"多數店家約 6:00–14:00（出發前確認）",tags:["早餐"],dur:"約1–1.5小時",fullDesc:"一早來吃海鮮丼最划算，許多店家下午就收攤。螃蟹可以請店家現場處理。",img:SCENE.crab}),
     S("マルサン三上商店","attraction","可現場挑活蟹請店家處理的鮮魚店，附設食堂。",{tags:["活蟹"],dur:"約1小時",hours:"打烊約 15:00（出發前確認）",fullDesc:"可以在水槽挑選活螃蟹，請店家幫忙剪殼方便食用。附設的まるさん亭可以吃市場定食，評論常推薦加價升級半隻蟹的味噌湯。下午 3 點左右打烊，早點去選擇較多。",mapQuery:"マルサン三上商店",img:SCENE.crab})
   ],moreSpots:[
@@ -1373,7 +1405,7 @@ days[8].spots.push(S("北一硝子三號館 煤油燈點燈","attraction","早�
 days[2].moreSpots.find(sp=>sp&&sp.name==='小樽 三角市場').planDay=8;
 days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
 /* hk123：二條市場（2/6、2/9 都出現同一張卡）。五家店是它的副景點：不列在吃·北海道，但編號不變，照片、筆記、地圖都照舊 */
-days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[5],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/scene-crab.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
+days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[5,6],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/scene-crab.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
 const SUB_SHOPS={'二條市場':['二條市場 大磯','二條市場 丼兵衛','二條市場 DONBURI茶屋','二條市場 寿司処けいらん','二條市場 蟹工船']};
 const NIJO_KEY='d2-m'+(days[2].spots.length-1),SUB_OF={};
 SUB_SHOPS['二條市場'].forEach(n=>{const x=days[2].moreSpots.findIndex(sp=>sp&&sp.name===n);if(x>=0)SUB_OF['d2-s'+x]=NIJO_KEY;});
@@ -1503,8 +1535,9 @@ const transportPlans = [
     {from:'東町',to:'札幌站前（北 2 西 3）',mode:'🚌 道南巴士 札幌洞爺湖線',time:'12:40 → 15:30',note:'大行李放車底，經中山峠，也停すすきの（15:20）。其他班次：東町 9:40、17:00'},
     {from:'札幌站前',to:'日航札幌',mode:'🚕 計程車（或 🚶 走路約 8 分）',time:'約 5 分',note:'帶大行李建議計程車；也可以走札幌站地下通道'},
     {from:'日航札幌',to:'白色戀人公園',mode:'🚕 計程車（或 🚇 地下鐵到宮の沢站）',time:'約 20–30 分',note:'付費區 16:30 最後入場，搭計程車比較來得及；回程可搭地下鐵東西線到大通轉車'}]},
-  {summary:'上午時間夠再去場外市場，中午逛大丸，下午 JR 到錢函，再搭住宿接駁車。', alert:'錢函站接駁車 14:20 開，不要錯過；有行李時可先把行李寄在札幌站飯店或用置物櫃。', routes:[
-    {from:'札幌站',to:'場外市場',mode:'🚇 地下鐵東西線',time:'約 15 分＋步行 7 分',note:'二十四軒站；也可搭計程車'},
+  {summary:'早上去二條市場吃海鮮丼（想改去場外市場也可以，二選一），中午逛大丸，下午 JR 到錢函，再搭住宿接駁車。', alert:'錢函站接駁車 14:20 開，不要錯過；有行李時可先把行李寄在札幌站飯店或用置物櫃。', routes:[
+    {from:'日航札幌',to:'二條市場',mode:'🚕 計程車（或走地下街）',time:'約 10 分（走路約 25 分）',note:'走地下從大通站 34 號出口出來；10:30 前往回走，趕 11:00 退房'},
+    {from:'札幌站',to:'場外市場（二選一）',mode:'🚇 地下鐵東西線',time:'約 15 分＋步行 7 分',note:'二十四軒站；也可搭計程車'},
     {from:'JR 札幌站',to:'JR 錢函站',mode:'🚆 JR 函館本線',time:'約 25–30 分',note:'往小樽方向'},
     {from:'錢函站',to:'山鄉春 Villa -SHUN',mode:'🚐 住宿接駁',time:'14:20',note:'13:30 從札幌站搭 JR，趕得上'}]},
   {summary:'住宿接駁到錢函站，JR 往小樽，先到 OMO5 寄行李。', alert:'小樽坡道與人行道容易結冰，帶行李走路要小心。', routes:[
@@ -4250,7 +4283,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk130-2027-01-01';
+const APP_VERSION='hk131-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6541,6 +6574,7 @@ const DRIVER_INFO=[
   ['新千歲',{ja:'新千歳空港',drop:'国際線ターミナルでお願いします。',dropZh:'到國際線航廈。'}],
   ['北海道廳',{ja:'北海道庁旧本庁舎（赤れんが庁舎）'}],
   ['莫埃來沼',{ja:'モエレ沼公園',drop:'ガラスのピラミッドの近くの駐車場でお願いします。',dropZh:'到玻璃金字塔附近的停車場。'}],
+  ['二條市場',{ja:'札幌二条市場'}],
   ['場外市場',{ja:'札幌場外市場'}],
   ['三上商店',{ja:'マルサン三上商店（札幌場外市場）'}],
   ['花窗玻璃',{ja:'小樽芸術村 ステンドグラス美術館'}],
@@ -6984,8 +7018,9 @@ const DAY_TIMELINE=[
 20:30 洞爺湖溫泉花火｜約 8 分鐘，湖畔或房間看`,
 '',
 '',
-`08:00 早餐
-09:30 札幌場外市場（可選）｜時間夠再去：海鮮丼、三上商店挑活蟹；10:30 前往回走，趕 11:00 退房。不去就在飯店慢慢來
+`08:00 早餐｜想在市場吃海鮮丼就少吃一點
+09:00 計程車往二條市場｜約 10 分；走地下也可以，約 25 分，從大通站 34 號出口出來
+09:15 二條市場｜海鮮丼、看螃蟹和海產；大磯本店週三公休，可以吃丼兵衛或蟹工船。10:30 前往回走，趕 11:00 退房。想改去札幌場外市場也可以，二選一
 11:00 日航札幌退房｜行李先寄櫃台，札幌站附近走走
 12:15 大丸札幌店｜地下 1 樓買甜點、便當，帶去 Villa 當晚餐
 13:10 回日航札幌拿行李
@@ -7537,7 +7572,7 @@ const MEET_SUGGEST={
   3:'湖の栖 飯店大廳',
   4:'湖の栖 飯店大廳',
   5:'湖の栖 飯店大廳（上午）／白色戀人公園 鐘塔正門（傍晚）',
-  6:'日航札幌 飯店大廳（去場外市場時：市場正門大招牌下）',
+  6:'日航札幌 飯店大廳（去二條市場時：大通站 34 號出口）',
   7:'小樽運河 淺草橋（運河觀光案內所前）',
   8:'南樽市場 入口',
   9:'北海道神宮 本殿前的手水舍',
@@ -7621,7 +7656,7 @@ const BACK_PRESET={
   1:{place:'冰濤祭會場（旅泊者限定券 白天重遊）',target:'10:00',travel:10,wait:0,checkout:0,tip:'從水之謌走過去很近；憑 2/4 晚上同一張票入場，10:00–12:00'},
   3:{place:'カナモトホール前（湖の栖接駁車，大通西 1 丁目）',target:'12:45',travel:15,wait:10,checkout:15,tip:'12:45 集合、13:00 出發（以飯店確認為準）；從日航搭計程車約 10 分，已多留 10 分提早到'},
   5:{place:'湖の栖 早餐',target:'08:00',travel:0,wait:0,checkout:0,bf:0,tip:'這天在飯店待到退房時間，不用早起；退房後逛溫泉街，12:40 在東町搭巴士'},
-  6:{place:'札幌場外市場',target:'09:30',travel:25,wait:5,checkout:0,tip:'場外市場是可選的，不去就不用早起。地下鐵＋走路約 25 分；計程車約 15 分'},
+  6:{place:'二條市場',target:'09:15',travel:10,wait:5,checkout:0,tip:'計程車約 10 分，走地下約 25 分。改去場外市場的話，地下鐵＋走路約 25 分'},
   7:{place:'錢函站（搭 JR 往小樽）',target:'10:30',travel:15,wait:10,checkout:15,tip:'住宿接駁車到車站；在車站買票、等車留 10 分'},
   8:{place:'元祖雷除志ん古',target:'08:45',travel:15,wait:0,checkout:0,bf:90,tip:'早餐先在飯店吃一點（6:30 開始），7:40 走去三角市場吃海鮮丼；計程車約 10 分；南樽市場 9:00 才開。選 B（先看煤油燈）的話，目標改成 08:40 北一硝子三號館'},
   9:{place:'小樽站（JR 往札幌）',target:'10:00',travel:15,wait:10,checkout:15,tip:'飯店這天沒有含早餐，前一晚先買好；OMO5 走到小樽站約 15 分，下雪路滑'},
