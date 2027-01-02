@@ -3686,13 +3686,11 @@ body.large-text .px-fest{font-size:15px;}body.large-text .px-fest small{font-siz
 
 /* hk140：「現在怎麼辦？」（旅途中才會出現） */
 body.nw-on :is(#offCard,#todoBanner){display:none!important;}
-#nwTop{margin:0 0 10px;padding:2px 4px;color:#26304A;}
-#nwTop b{display:block;font-size:20px;line-height:1.35;}#nwTop>span{display:block;margin-top:2px;font-size:16px;line-height:1.5;}
-.nw-stay{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin:0 0 10px;padding:10px 12px;border:1px solid #C3D1EC;border-radius:16px;background:#fff;color:#26304A;}
-.nw-stay small{display:block;font-size:13px;color:#55617E;}.nw-stay b{display:block;font-size:17px;line-height:1.35;}
-.nw-stay a,.nw-card>a,.nw-card>button:not(.nw-c-main){display:flex;align-items:center;justify-content:center;min-width:72px;min-height:48px;padding:0 10px;border:0;border-radius:14px;background:#27478C;color:#fff!important;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;}
+.nw-card>a,.nw-card>button:not(.nw-c-main){display:flex;align-items:center;justify-content:center;min-width:72px;min-height:48px;padding:0 10px;border:0;border-radius:14px;background:#27478C;color:#fff!important;font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;}
 .nw-card>button.warn:not(.nw-c-main){background:#B8271C;}
-#nwTop>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;}
+body.nw-on .mobile-global-search{grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;}
+body.nw-on .mobile-global-search{display:grid;}body.nw-on .mobile-global-search>.global-search-results{grid-column:1/-1;}
+@media(min-width:1050px){body.nw-on .mobile-global-search{grid-template-columns:auto;justify-content:end;}body.nw-on .mobile-global-search>.global-search-input-wrap,body.nw-on .mobile-global-search>.global-search-results{display:none;}}
 .nw-go{min-height:44px;padding:0 14px;border:1px solid #C3D1EC;border-radius:999px;background:#fff;color:#27478C;font:inherit;font-size:15px;white-space:nowrap;cursor:pointer;}
 .nw-wrap .sheet{color:#26304A;}.nw-wrap .sheet-head b{font-size:20px;}.nw-wrap .sheet-head button{width:46px;height:46px;}
 .nw-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
