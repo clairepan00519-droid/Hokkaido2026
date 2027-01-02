@@ -890,25 +890,49 @@ function addNijo131(){
     timelineStore['6']=l.join('\n');persistTimeline();ch=true;}
   fieldOverrideStore[FLAG]='1';persistFieldOverrides();return ch;
 }
-/* hk131：同一天有兩張諏訪神社時，收掉沒人寫過、沒放照片的那張（家人要求）。只標記刪除，編號不變；復原後不會再收 */
+/* hk131、hk132：同一天同一個地方有兩張家人加的卡時，收掉沒放照片、沒人寫過的那張（家人要求：諏訪神社、大丸、住吉神社）。
+   只標記刪除，編號不變；每個地方只做一次，復原後不會再收。兩張都有家人內容就都留著 */
+const DUP_PLACES=[['諏訪神社',/諏訪神社/,'mig::hk131suwa'],['大丸',/大丸/,'mig::hk132daimaru'],['住吉神社',/住吉神社/,'mig::hk132sumiyoshi']];
 function spotHasFamilyData(key,sp){
   const re=new RegExp('^'+key+'(?!\\d)'),full=v=>Array.isArray(v)?v.length>0:v&&typeof v==='object'?Object.keys(v).length>0:!!v;
-  if(sp.genSource==='edited'||sp.introV||sp.note||sp.mapQuery&&sp.mapQuery!==sp.name)return true;
-  if(!/^您親自新增的/.test(String(currentFieldValue(key,'desc',sp.desc)||'')))return true;
+  /* introV＝簡介、提醒、導航都是網站套上去的，不算家人寫的 */
+  if(sp.genSource==='edited')return true;
+  if(!sp.introV&&(sp.note||(sp.mapQuery&&sp.mapQuery!==sp.name)||!/^您親自新增的/.test(String(sp.desc||''))))return true;
   if(Object.keys(fieldOverrideStore).some(k=>re.test(k)&&!/::(name|hours)$/.test(k)&&full(fieldOverrideStore[k])))return true;
   return [photoStore,coverStore,detailCoverStore,notesStore,infoOverrideStore,reviewStore,subSpotStore,marksStore,visitStore,eatPlanStore,routeMapStore].some(s=>Object.keys(s||{}).some(k=>re.test(k)&&full(s[k])));
 }
-function dropBlankSuwa131(){
-  const FLAG='mig::hk131suwa';if(fieldOverrideStore[FLAG])return false;const by={};
-  Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
-    const k=`d${i}-c${j}`;if(!sp||sp.deleted||!/諏訪神社/.test(currentFieldValue(k,'name',sp.name)||''))return;
-    (by[spotDayOf(k)]=by[spotDayOf(k)]||[]).push({i,j,blank:!spotHasFamilyData(k,sp)});}));
-  const gone=[];Object.values(by).forEach(g=>{if(g.some(x=>!x.blank))gone.push(...g.filter(x=>x.blank));});
+function dropBlankDups(){
+  const gone=[],done=[];
+  DUP_PLACES.forEach(([label,re,flag])=>{
+    if(fieldOverrideStore[flag])return;const by={};let hit=false;
+    Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
+      const k=`d${i}-c${j}`;if(!sp||sp.deleted||!re.test(currentFieldValue(k,'name',sp.name)||''))return;
+      (by[spotDayOf(k)]=by[spotDayOf(k)]||[]).push({i,j,blank:!spotHasFamilyData(k,sp)});}));
+    Object.values(by).forEach(g=>{if(g.length<2)return;const keep=g.find(x=>!x.blank)||g[0],out=g.filter(x=>x.blank&&x!==keep);if(out.length){gone.push(...out);hit=true;}});
+    if(hit){done.push(label);fieldOverrideStore[flag]='1';}
+  });
   if(!gone.length)return false;
   gone.forEach(({i,j})=>{customSpotsStore[i][j]={...customSpotsStore[i][j],deleted:true};});
-  fieldOverrideStore[FLAG]='1';persistFieldOverrides();persistCustomSpots();
-  offerUndo('已收掉空白的諏訪神社卡片',()=>{gone.forEach(({i,j})=>{const a=customSpotsStore[i];if(!a||!a[j])return;const r={...a[j]};delete r.deleted;a[j]=r;});persistCustomSpots();renderDayContent();updateSpotCount();});
+  persistFieldOverrides();persistCustomSpots();
+  offerUndo(`已收掉重複的卡片：${done.join('、')}`,()=>{gone.forEach(({i,j})=>{const a=customSpotsStore[i];if(!a||!a[j])return;const r={...a[j]};delete r.deleted;a[j]=r;});persistCustomSpots();renderDayContent();updateSpotCount();});
   return true;
+}
+/* hk132：諏訪神社移到 2/13（家人要求）。卡片改日期一次，之後家人再改就照家人的；存過的時間表只插入兩行 */
+const SUWA132='11:15 計程車往諏訪神社｜約 5 分；走路約 15–20 分，路滑慢慢走\n11:25 札幌諏訪神社｜參拜、求御朱印；社務所 9:00–17:00'.split('\n');
+function moveSuwa132(){
+  let ch=false,fo=false;const F1='mig::hk132suwaDay',F2='mig::hk132suwaTl';
+  if(!fieldOverrideStore[F1]){
+    let n=0;Object.entries(customSpotsStore||{}).forEach(([i,l])=>(Array.isArray(l)?l:[]).forEach((sp,j)=>{
+      const k=`d${i}-c${j}`;if(!sp||sp.deleted||!/諏訪神社/.test(currentFieldValue(k,'name',sp.name)||''))return;
+      n++;if(naturalDayOf(k)===9)delete spotDayStore[k];else spotDayStore[k]=9;}));
+    if(n){persistSpotDay();fieldOverrideStore[F1]='1';fo=ch=true;}
+  }
+  if(!fieldOverrideStore[F2]){
+    let tl=false;['9','9_A','9_B'].forEach(k=>{const t=timelineStore[k];if(typeof t!=='string'||!t.trim()||/諏訪神社/.test(t))return;
+      const l=t.split('\n'),j=l.findIndex(x=>/^\s*\d\d:\d\d/.test(x)&&x.trim().slice(0,5)>'11:15');l.splice(j<0?l.length:j,0,...SUWA132);timelineStore[k]=l.join('\n');tl=true;});
+    if(tl){persistTimeline();ch=true;}fieldOverrideStore[F2]='1';fo=true;
+  }
+  if(fo)persistFieldOverrides();return ch;
 }
 async function initCloudSync(){
   updateSyncStatus(null,'connecting');
@@ -927,7 +951,8 @@ async function initCloudSync(){
     try{if(fixFacts126())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixHours130())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(addNijo131())safeRenderDayContent();}catch(e){console.warn(e);}
-    try{if(dropBlankSuwa131()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
+    try{if(dropBlankDups()){safeRenderDayContent();updateSpotCount();}}catch(e){console.warn(e);}
+    try{if(moveSuwa132())safeRenderDayContent();}catch(e){console.warn(e);}
     try{addSeico107();fixSeicoNotes();}catch(e){console.warn(e);}
     try{if(dropBearPark())safeRenderDayContent();}catch(e){console.warn(e);}
     try{if(fixUserTexts())safeRenderDayContent();}catch(e){console.warn(e);}
@@ -1404,8 +1429,8 @@ days[8].spots.push(S("北一硝子三號館 煤油燈點燈","attraction","早�
 /* hk124：三角市場排進 2/12 早餐；家人自己改過日期的優先 */
 days[2].moreSpots.find(sp=>sp&&sp.name==='小樽 三角市場').planDay=8;
 days[7].spots.push(S("小樽雪あかりの路（雪燈之路）","attraction","運河與手宮線舊鐵道沿線點滿雪燈籠與蠟燭，2027 年是 2/6–2/13。",{tags:["祭典","夜間點燈"],dur:"約1小時",fullDesc:"小樽冬季的燭光活動，小樽運河與手宮線舊鐵道沿線擺滿雪燈籠，傍晚點燈後非常安靜美麗。2027 年第 29 屆是 2/6（六）–2/13（六），我們 2/11、2/12 住小樽都在會期內，從 OMO5 散步過去即可。運河邊路面容易結冰。",mapQuery:"小樽運河",link:"https://yukiakarinomichi.org/",linkLabel:"雪燈之路官網",img:SCENE.cheesecake}));
-/* hk123：二條市場（2/6、2/9 都出現同一張卡）。五家店是它的副景點：不列在吃·北海道，但編號不變，照片、筆記、地圖都照舊 */
-days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[5,6],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/scene-crab.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
+/* hk123：二條市場（hk132 起只放 2/10，見 SPOT_DAY_DEFAULT）。五家店是它的副景點：不列在吃·北海道，但編號不變，照片、筆記、地圖都照舊 */
+days[2].spots.push(S("二條市場","attraction","札幌市中心的老市場，可以吃海鮮丼、看螃蟹和海產。",{alsoDays:[6],tags:["市場","海鮮丼","螃蟹"],dur:"約1小時",hours:"約 7:00–17:00；各店不同",mapQuery:"札幌二条市場",img:"images/scene-crab.webp",fullDesc:"明治初期，石狩的漁夫到這一帶賣魚，後來慢慢變成市場。現在有海產店、乾貨店和海鮮丼店，在創成川旁邊，走路就能逛完。想吃的店放在下面的副景點，點一下就能看時間和出口。",note:"南 3 條東 1～2 丁目。海產店大多下午 5 點前收，想看海產、挑螃蟹要早點去；晚一點只剩部分餐廳有開。"}));
 const SUB_SHOPS={'二條市場':['二條市場 大磯','二條市場 丼兵衛','二條市場 DONBURI茶屋','二條市場 寿司処けいらん','二條市場 蟹工船']};
 const NIJO_KEY='d2-m'+(days[2].spots.length-1),SUB_OF={};
 SUB_SHOPS['二條市場'].forEach(n=>{const x=days[2].moreSpots.findIndex(sp=>sp&&sp.name===n);if(x>=0)SUB_OF['d2-s'+x]=NIJO_KEY;});
@@ -4283,7 +4308,7 @@ const TENKI_LINKS={
 /* =====================================================================
    v48：收藏／預約狀態／提醒、自駕即時路況、版本與同步比對
    ===================================================================== */
-const APP_VERSION='hk131-2027-01-01';
+const APP_VERSION='hk132-2027-01-01';
 
 /* ---------- 收藏 ★／預約狀態／提醒 ---------- */
 let marksStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_marks'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
@@ -6587,6 +6612,7 @@ const DRIVER_INFO=[
   ['藻岩山',{ja:'もいわ山ロープウェイ 山麓駅',drop:'もいわ山ロープウェイの山麓駅でお願いします。',dropZh:'到藻岩山纜車山麓站。'}],
   ['昭和新山',{ja:'昭和新山熊牧場',drop:'熊牧場の入口までお願いします。',dropZh:'到熊牧場入口。'}],
   ['住吉神社',{ja:'住吉神社（小樽市住ノ江）'}],
+  ['諏訪神社',{ja:'札幌諏訪神社'}],
   ['志ん古',{ja:'雷除志ん古（小樽市若松1-5-13）'}],
   ['有珠山',{ja:'有珠山ロープウェイ 山麓駅'}],
   ['白色戀人',{ja:'白い恋人パーク',addr:'札幌市西区宮の沢2条2丁目11-36'}],
@@ -6799,7 +6825,7 @@ function deleteSubSpot(key,id,skipConfirm){
 var spotDayStore=(()=>{try{const v=JSON.parse(localStorage.getItem('hokkaido_spot_day'));return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch(e){return {};}})();
 function persistSpotDay(){safeSetItem('hokkaido_spot_day',spotDayStore);}
 /* hk84：莫埃來沼改到 2/14、白色戀人公園改到 2/9（卡片編號不變，照片、筆記、評論都跟著走） */
-const SPOT_DAY_DEFAULT={'d5-m0':10,'d10-m0':5};
+const SPOT_DAY_DEFAULT={'d5-m0':10,'d10-m0':5,[NIJO_KEY]:6};
 function naturalDayOf(key){if(Object.prototype.hasOwnProperty.call(SPOT_DAY_DEFAULT,key))return SPOT_DAY_DEFAULT[key];const m=String(key).match(/^d(\d+)-[msc]\d+$/);return m&&days[Number(m[1])]?Number(m[1]):null;}
 function spotDayOf(key){
   const v=(spotDayStore||{})[key];
@@ -7137,9 +7163,11 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 17:30 雪あかりの路再逛一次（可選）
 19:00 晚餐`}],
 9:[
-  {id:'A',name:'晴天・藻岩山',sub:'圓山公園、北海道神宮、中島公園、藻岩山夜景',level:'纜車要天氣好',tl:`09:00 早餐、退房｜飯店這天沒有含早餐，前一晚先買好
+  {id:'A',name:'晴天・藻岩山',sub:'諏訪神社、圓山公園、北海道神宮、中島公園、藻岩山夜景',level:'纜車要天氣好',tl:`09:00 早餐、退房｜飯店這天沒有含早餐，前一晚先買好
 10:00 JR 小樽 → 札幌｜約 40 分
 11:00 日航札幌寄放行李
+11:15 計程車往諏訪神社｜約 5 分；走路約 15–20 分，路滑慢慢走
+11:25 札幌諏訪神社｜參拜、求御朱印；社務所 9:00–17:00
 12:00 午餐
 13:00 圓山公園｜雪林散步
 13:45 北海道神宮｜雪中參拜
@@ -7147,9 +7175,11 @@ const DAY_PLANS={4:[ /* hk91：有珠山纜車 2027/1/12–3/7 確定停駛，hk
 17:00 藻岩山 山頂展望台｜纜車＋迷你纜車，看夜景
 19:30 晚餐
 21:00 回飯店`},
-  {id:'B',name:'風雪・JR塔',sub:'纜車停駛時：北海道神宮＋JR塔 T38 展望室夜景',level:'室內為主',tl:`09:00 早餐、退房｜飯店這天沒有含早餐，前一晚先買好
+  {id:'B',name:'風雪・JR塔',sub:'纜車停駛時：諏訪神社、北海道神宮＋JR塔 T38 展望室夜景',level:'室內為主',tl:`09:00 早餐、退房｜飯店這天沒有含早餐，前一晚先買好
 10:00 JR 小樽 → 札幌｜大雪時可能延誤，出發前查運行
 11:00 日航札幌寄放行李
+11:15 計程車往諏訪神社｜約 5 分；走路約 15–20 分，路滑慢慢走
+11:25 札幌諏訪神社｜參拜、求御朱印；社務所 9:00–17:00
 12:00 午餐
 13:30 北海道神宮｜地下鐵圓山公園站，雪大就縮短
 15:30 回札幌站，地下街逛逛
